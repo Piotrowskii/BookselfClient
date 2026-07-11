@@ -1,0 +1,21 @@
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
+import { Bookshelf } from './bookshelf.entity';
+import { ShelfBook } from './shelf-book.entity';
+import { SyncEntity } from './abstractions/sync-entity';
+
+@Entity('Shelves')
+export class Shelf extends SyncEntity{
+
+  @Column({type: 'integer', nullable: false})
+  order!: number;
+
+  @Column({type: 'text', nullable: false })
+  bookshelfId!: string;
+
+  @ManyToOne(() => Bookshelf, b => b.shelves, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'bookshelfId' })
+  bookshelf!: Bookshelf;
+
+  @OneToMany(() => ShelfBook, sb => sb.shelf)
+  shelfBooks!: ShelfBook[];
+}

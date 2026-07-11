@@ -1,0 +1,32 @@
+import { Component, inject, signal } from '@angular/core';
+import { IonContent, IonInput, IonToggle } from '@ionic/angular/standalone';
+import { ApiConnectivityTest } from "../../features/testing/api-connectivity-test/api-connectivity-test";
+import { Environment } from '../../environments/environment.development';
+import { ToggleCustomEvent } from '@ionic/angular';
+import { JsonPipe } from '@angular/common';
+import { SeedDatabaseTest } from "../../features/testing/seed-database-test/seed-database-test";
+import { ShowAllBooksTest } from "../../features/testing/show-all-books-test/show-all-books-test";
+
+@Component({
+  selector: 'app-testing-page',
+  imports: [IonContent, ApiConnectivityTest, IonInput, IonToggle, JsonPipe, SeedDatabaseTest, ShowAllBooksTest],
+  templateUrl: './testing-page.html',
+  styleUrl: './testing-page.css',
+})
+export class TestingPage {
+  protected environment = inject(Environment);
+  protected result = signal<Object>({});
+
+  onHostIpChange(event: Event){
+    const inputElement = event.target as HTMLInputElement;
+    this.environment.host.set(inputElement.value);
+  }
+
+  onHttpsChange(event: ToggleCustomEvent) {
+    this.environment.useHttps.set(event.detail.checked);
+  }
+
+  onResult(result: Object){
+    this.result.set(result);
+  }
+}

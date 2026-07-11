@@ -1,0 +1,18 @@
+<ion-content [fullscreen]="true">
+    <div class="relative w-full h-full">
+    
+        <ngt-canvas [shadows]="true" [frameloop]="frameloop()" class="w-full h-full">
+            <ng-template canvasContent let-canvas let-host="host">
+                <app-bookshelf-scene></app-bookshelf-scene>
+            </ng-template>
+        </ngt-canvas>
+
+        <!-- Overlay -->
+        <div class="absolute inset-0 z-10 pointer-events-none">
+            <div class="pointer-events-auto">
+                <!-- Overlay conent -->
+            </div>
+        </div>
+
+    </div>
+</ion-content>

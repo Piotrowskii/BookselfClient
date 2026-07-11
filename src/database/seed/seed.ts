@@ -1,0 +1,113 @@
+import { DataSource } from 'typeorm';
+import { Bookshelf } from '../entities/bookshelf.entity';
+import { IsbnBook } from '../entities/isbn-book.entity';
+import { MemberBook } from '../entities/member-book.entity';
+import { Shelf } from '../entities/shelf.entity';
+import { ShelfBook } from '../entities/shelf-book.entity';
+import { SyncInfo } from '../entities/sync-info.entity';
+import { SyncStatus } from '../entities/enums/sync-status';
+import { MemberBookStatus } from '../entities/enums/member-book-status';
+import { v7 as uuidv7} from 'uuid';
+
+const generateGuidV7 = () => uuidv7();
+
+export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
+  const bookshelfRepo = dataSource.getRepository(Bookshelf);
+  const isbnBookRepo = dataSource.getRepository(IsbnBook);
+  const memberBookRepo = dataSource.getRepository(MemberBook);
+  const shelfRepo = dataSource.getRepository(Shelf);
+  const shelfBookRepo = dataSource.getRepository(ShelfBook);
+  const syncInfoRepo = dataSource.getRepository(SyncInfo);
+
+  // Prevent re-seeding if data already exists
+  const existingBookshelves = await bookshelfRepo.count();
+  if (existingBookshelves > 0) return;
+
+  const now = new Date();
+
+  // 1. Create SyncInfo for the local app
+  await syncInfoRepo.save({
+    id: 1,
+    hasPendingChanges: false,
+    lastSyncAt: now,
+    syncToken: generateGuidV7()
+  });
+
+  // 2. Create the ISBN Book
+  const isbnBook = isbnBookRepo.create({
+    isbn: "978-3-16-148410-0",
+    title: "Mastering Entity Framework",
+    authors: ["Jane Doe"],
+  });
+  await isbnBookRepo.save(isbnBook);
+
+  // 3. Create Bookshelf
+  const bookshelfId = generateGuidV7();
+  const bookshelf = bookshelfRepo.create({
+    id: bookshelfId,
+    name: "My Main Bookshelf",
+    updatedAt: now,
+    isDeleted: false,
+    syncStatus: SyncStatus.Synced
+  });
+  await bookshelfRepo.save(bookshelf);
+
+  // 4. Create 6 Shelves
+  const shelves: Shelf[] = [];
+  for (let i = 1; i <= 6; i++) {
+    shelves.push(shelfRepo.create({
+      id: generateGuidV7(),
+      order: i,
+      bookshelfId: bookshelfId, 
+      updatedAt: now,
+      isDeleted: false,
+      syncStatus: SyncStatus.Synced
+    }));
+  }
+  await shelfRepo.save(shelves);
+
+  // 5. Generate 20 MemberBooks and ShelfBooks
+  const memberBooks: MemberBook[] = [];
+  const shelfBooks: ShelfBook[] = [];
+
+  for (let i = 1; i <= 20; i++) {
+    const bookId = generateGuidV7();
+    const shelfBookId = generateGuidV7();
+    
+    // Put first 15 books in Shelf 1, and 1 book in each of the remaining 5 shelves
+    const targetShelfId = i <= 15 ? shelves[0].id : shelves[i - 15].id;
+    const isSpecialIsbnBook = i === 1; // First book gets the ISBN reference
+    
+    const randomStatus = Math.floor(Math.random() * 5) as MemberBookStatus;
+    const randomAuthor = Math.random() < 0.5 ? "Author 1" : "Author 2";
+
+    // Create MemberBook
+    memberBooks.push(memberBookRepo.create({
+      id: bookId,
+      title: `Seeded Book ${i}`,
+      authors: [randomAuthor],
+      bookStatus: randomStatus,
+      isFavourite: false,
+      addedAt: now,
+      updatedAt: now,
+      isDeleted: false,
+      syncStatus: SyncStatus.Synced,
+      isbn: isSpecialIsbnBook ? isbnBook.isbn : null
+    }));
+
+    // Create corresponding ShelfBook link
+    shelfBooks.push(shelfBookRepo.create({
+      id: shelfBookId,
+      order: i,
+      memberBookId: bookId, 
+      shelfId: targetShelfId,
+      updatedAt: now,
+      isDeleted: false,
+      syncStatus: SyncStatus.Synced
+    }));
+  }
+
+  // Save all books and their relationships
+  await memberBookRepo.save(memberBooks);
+  await shelfBookRepo.save(shelfBooks);
+}

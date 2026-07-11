@@ -1,0 +1,16 @@
+import { Component, OnInit } from '@angular/core';
+import { IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon } from "@ionic/angular/standalone";
+import { addIcons } from 'ionicons';
+import { book, flask, library, person, personOutline } from 'ionicons/icons';
+
+@Component({
+  selector: 'app-navigation-tabs',
+  imports: [IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon],
+  templateUrl: './navigation-tabs.html',
+  styleUrl: './navigation-tabs.css',
+})
+export class NavigationTabs {
+  constructor() {
+    addIcons({ library, book, person, flask });
+  }
+}
