@@ -1,12 +1,18 @@
-<!-- <app-bookshelf-component [bookshelf]="bookshelf"></app-bookshelf-component>
-<app-fox-model [positionX]="5" [positionZ]="5" [positionY]="0"></app-fox-model> -->
+<!-- Objects -->
+@if (currentBookshelf.hasValue() && currentBookshelf.value() != null) {
+  @for (shelf of currentBookshelf.value()?.shelves; track shelf.id; let i = $index) {
+    <library-shelf-object [pX]="0" [pY]="i * PARAMS.SHELF_SPACING" [pZ]="5" [shelf]="shelf"></library-shelf-object>
+  }
+}
 
 <!-- Grid and making stuff look nice -->
 <ngts-grid [options]="{cellSize: 1,cellColor: '#6f6f6f',sectionSize: 3,sectionColor: '#9d4b4b',fadeDistance: 200,infiniteGrid: true}"></ngts-grid>
 <!-- <ngts-environment [options]="{ preset: 'sunset', background: true, blur: 0.5 }" /> -->
 <!-- <ngts-contact-shadows [options]="{ opacity: 1, scale: 10, blur: 1, far: 10, resolution: 512, color: '#000000'}"/> -->
+
+
 <ngt-mesh #mesh castShadow receiveShadow [position.y]="-0.3">
-    <ngt-box-geometry *args="[200,0.5,200]"  />
+    <ngt-box-geometry *args="[200,0.1,200]"  />
     <ngt-mesh-basic-material color="#ffffff"/>
 </ngt-mesh>
 <ngts-gizmo-helper>
