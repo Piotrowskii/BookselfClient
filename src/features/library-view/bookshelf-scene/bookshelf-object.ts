@@ -9,16 +9,17 @@ import { ShelfObject } from "./shelf-object";
 @Component({
   selector: 'library-bookshelf-object',
   template: `
+    <!-- With y offset -->
     <ngt-mesh #mesh castShadow receiveShadow 
       [position.x]="position().x" 
-      [position.y]="position().y" 
+      [position.y]="position().y - PARAMS.SHELF_HEIGHT/2" 
       [position.z]="position().z"
       (click)="onClick($event)"
     >
 
       <!-- Back -->
       <ngt-mesh [position.x]="backPosition.x" [position.y]="backPosition.y" [position.z]="backPosition.z" >
-        <ngts-rounded-box [options]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS, radius: 0.03, material: material}">
+        <ngts-rounded-box [options]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS - PARAMS.SHELF_DEPTH_GAP, radius: 0.03, material: material}">
         </ngts-rounded-box>
       </ngt-mesh>
 
@@ -67,8 +68,7 @@ export class BookshelfObject {
   public position = input.required<Position3D>();
 
   protected PARAMS = LIBRARY_CONSTANTS;
-  protected material = new THREE.MeshStandardMaterial({color: 'orange'});
-  protected material2 = new THREE.MeshStandardMaterial({color: 'pink'});
+  protected material = new THREE.MeshStandardMaterial({color: 0xFC7100});
 
   protected get leftPosition(): Position3D {
     return {x: this.leftPositionX, y: this.sidesPositionY, z: this.leftPositionZ}
@@ -77,7 +77,7 @@ export class BookshelfObject {
     return {x: -this.leftPositionX, y: this.sidesPositionY, z: this.leftPositionZ}
   };
   protected get topPosition(): Position3D {
-    return {x: 0, y: this.backHeight + this.PARAMS.SHELF_HEIGHT, z: this.leftPositionZ}
+    return {x: 0, y: this.backHeight + this.PARAMS.SHELF_HEIGHT*3/2, z: this.leftPositionZ}
   };
   protected get bottomPosition(): Position3D {
     return {x: 0, y: this.bottomPositionY, z: this.leftPositionZ}
@@ -95,12 +95,12 @@ export class BookshelfObject {
   }
 
   get backPositionZ(): number{
-    return -this.PARAMS.BOOK_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS;
+    return -this.PARAMS.BOOK_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS - this.PARAMS.SHELF_DEPTH_GAP/2;
   }
 
   get backHeight(): number{
     var shelfsCombinedHeight = this.bookshelf().shelves.length * (this.PARAMS.SHELF_SPACING);
-    return shelfsCombinedHeight - this.PARAMS.SHELF_HEIGHT/2;
+    return shelfsCombinedHeight - this.PARAMS.SHELF_HEIGHT;
   }
 
   get leftPositionX(): number{

@@ -35,7 +35,7 @@ export class BookObject {
   public position = input.required<Position3D>();
 
   protected PARAMS = LIBRARY_CONSTANTS;
-  protected material = new THREE.MeshStandardMaterial({color: 'red'});
+  protected material = new THREE.MeshStandardMaterial({color: 0xFCB900});
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();

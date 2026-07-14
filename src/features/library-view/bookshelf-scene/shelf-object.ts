@@ -43,7 +43,7 @@ export class ShelfObject {
   public showShelfModel = input(true);
 
   protected PARAMS = LIBRARY_CONSTANTS;
-  protected material = new THREE.MeshStandardMaterial({color: 'orange'});
+  protected material = new THREE.MeshStandardMaterial({color:  0xFC9B00});
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
