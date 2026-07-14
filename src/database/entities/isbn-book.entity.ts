@@ -19,7 +19,7 @@ export class IsbnBook {
   yearPublished!: number | null;
 
   @Column({ type: 'text', nullable: true })
-  country!: string | null;
+  language!: string | null;
 
   @Column({ type: 'text', nullable: true })
   coverUrl!: string | null;
