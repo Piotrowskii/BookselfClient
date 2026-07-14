@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { IonContent, ViewWillEnter, ViewDidLeave } from "@ionic/angular/standalone";
 import { NgtCanvas } from "angular-three/dom";
-import { BookshelfScene } from '../../features/library-view/bookshelf-scene/bookshelf-scene';
+import { BookshelfScene } from '../../features/library-view/bookshelf-scene/bookshelf-scene/bookshelf-scene';
 
 
 @Component({

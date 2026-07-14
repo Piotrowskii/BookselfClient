@@ -1,12 +1,16 @@
-<!-- <app-bookshelf-component [bookshelf]="bookshelf"></app-bookshelf-component>
-<app-fox-model [positionX]="5" [positionZ]="5" [positionY]="0"></app-fox-model> -->
+<!-- Objects -->
+@if (currentBookshelf.value(); as bookshelf) {
+  <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
+}
 
 <!-- Grid and making stuff look nice -->
 <ngts-grid [options]="{cellSize: 1,cellColor: '#6f6f6f',sectionSize: 3,sectionColor: '#9d4b4b',fadeDistance: 200,infiniteGrid: true}"></ngts-grid>
 <!-- <ngts-environment [options]="{ preset: 'sunset', background: true, blur: 0.5 }" /> -->
 <!-- <ngts-contact-shadows [options]="{ opacity: 1, scale: 10, blur: 1, far: 10, resolution: 512, color: '#000000'}"/> -->
-<ngt-mesh #mesh castShadow receiveShadow [position.y]="-0.3">
-    <ngt-box-geometry *args="[200,0.5,200]"  />
+
+
+<ngt-mesh #mesh castShadow receiveShadow [position.y]="-0.1">
+    <ngt-box-geometry *args="[200,0.1,200]"  />
     <ngt-mesh-basic-material color="#ffffff"/>
 </ngt-mesh>
 <ngts-gizmo-helper>
