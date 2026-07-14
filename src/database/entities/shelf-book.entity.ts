@@ -23,11 +23,11 @@ export class ShelfBook extends SyncEntity{
   @Column({type: 'text', nullable: false})
   shelfId!: string;
 
-  @OneToOne(() => MemberBook, mb => mb.shelfBook, {onDelete: 'CASCADE',})
+  @OneToOne(() => MemberBook, mb => mb.shelfBook, {onDelete: 'CASCADE', nullable: false})
   @JoinColumn({ name: 'memberBookId' })
   memberBook!: MemberBook;
 
-  @ManyToOne(() => Shelf, s => s.shelfBooks, {onDelete: 'CASCADE',})
+  @ManyToOne(() => Shelf, s => s.shelfBooks, {onDelete: 'CASCADE', nullable: false})
   @JoinColumn({ name: 'shelfId' })
   shelf!: Shelf;
 }

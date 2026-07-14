@@ -32,11 +32,11 @@ export class MemberBook extends SyncEntity{
   @Column({type: 'text', nullable: true})
   isbn!: string | null;
 
-  @ManyToOne(() => IsbnBook, b => b.memberBooks, { onDelete: 'SET NULL'})
+  @ManyToOne(() => IsbnBook, b => b.memberBooks, { onDelete: 'SET NULL', nullable: true})
   @JoinColumn({ name: 'isbn' })
   isbnBook?: IsbnBook | null;
 
-  @OneToOne(() => ShelfBook, sb => sb.memberBook)
+  @OneToOne(() => ShelfBook, sb => sb.memberBook, { nullable: true})
   shelfBook?: ShelfBook | null;
 
   get bookStatusLabel(): string {

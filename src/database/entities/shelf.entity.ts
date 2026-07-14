@@ -12,7 +12,7 @@ export class Shelf extends SyncEntity{
   @Column({type: 'text', nullable: false })
   bookshelfId!: string;
 
-  @ManyToOne(() => Bookshelf, b => b.shelves, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Bookshelf, b => b.shelves, { onDelete: 'CASCADE', nullable: false })
   @JoinColumn({ name: 'bookshelfId' })
   bookshelf!: Bookshelf;
 
