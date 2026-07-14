@@ -17,9 +17,20 @@ export class BookshelfRepository {
     return this.repository.find();
   }
 
-  getOneWithBooks(): Promise<Bookshelf | null>{
+  async getAllIdsAndNames(): Promise<BookshelfIdAndName[]>{
+    const bookshelves = await this.repository.find({
+      select: {
+        name: true,
+        id: true,
+      }
+    });
+
+    return bookshelves.map(({ id, name }) => ({ id, name }));
+  }
+
+  getOneWithBooks(id: string): Promise<Bookshelf | null>{
     return this.repository.findOne({
-      where: {},
+      where: {id: id},
       relations: [
         'shelves',
         'shelves.shelfBooks',

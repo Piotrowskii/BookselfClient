@@ -9,9 +9,9 @@ import * as THREE from 'three';
   selector: 'library-book-object',
   template: `
     <ngt-mesh #mesh castShadow receiveShadow 
-      [position.x]="pX()" 
-      [position.y]="pY()" 
-      [position.z]="pZ()"
+      [position.x]="position().x" 
+      [position.y]="position().y" 
+      [position.z]="position().z"
       (click)="onClick($event)"
     >
       <ngts-rounded-box [options]="{ 
@@ -32,9 +32,7 @@ import * as THREE from 'three';
 })
 export class BookObject {
   public shelfBook = input.required<ShelfBook>();
-  public pX = input.required<number>();
-  public pY = input.required<number>();  
-  public pZ = input.required<number>();
+  public position = input.required<Position3D>();
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected material = new THREE.MeshStandardMaterial({color: 'red'});

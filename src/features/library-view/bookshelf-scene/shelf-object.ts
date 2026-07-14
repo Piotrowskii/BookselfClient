@@ -11,22 +11,23 @@ import { BookObject } from "./book-object";
   selector: 'library-shelf-object',
   template: `
     <ngt-mesh #mesh castShadow receiveShadow 
-      [position.x]="pX()" 
-      [position.y]="pY()" 
-      [position.z]="pZ()"
+      [position.x]="position().x" 
+      [position.y]="position().y" 
+      [position.z]="position().z"
       (click)="onClick($event)"
     >
       <ngts-rounded-box [options]="{ 
         width: PARAMS.SHELF_WIDTH, 
         height: PARAMS.SHELF_HEIGHT, 
-        depth: PARAMS.BOOK_DEPTH,
-        radius: 0.1,
-        material: material
+        depth: PARAMS.SHELF_DEPTH,
+        radius: 0.03,
+        material: material,
+        visible: showShelfModel()
         }">
       </ngts-rounded-box>
 
       @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
-        <library-book-object [pX]="bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP))" [pY]="bookPositionY" [pZ]="0" [shelfBook]="shelfBook"></library-book-object>
+        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.SHELF_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
       }
     </ngt-mesh>
   `,
@@ -38,9 +39,8 @@ import { BookObject } from "./book-object";
 })
 export class ShelfObject {
   public shelf = input.required<Shelf>();
-  public pX = input.required<number>();
-  public pY = input.required<number>();  
-  public pZ = input.required<number>();
+  public position = input.required<Position3D>();
+  public showShelfModel = input(true);
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected material = new THREE.MeshStandardMaterial({color: 'orange'});
