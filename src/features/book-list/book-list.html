@@ -1,0 +1,49 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>My Books</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding-bottom">
+  @if (isLoading()) {
+    <div class="flex justify-center items-center h-full py-10">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  } @else {
+    @if (books().length === 0) {
+      <div class="flex flex-col justify-center items-center h-full p-6 text-gray-500 text-center">
+        <ion-icon name="book-outline" class="text-6xl mb-3 text-gray-400"></ion-icon>
+        <p class="text-lg font-medium">No books in the list</p>
+        <p class="text-sm">Add your first book using the form</p>
+      </div>
+    } @else {
+      <cdk-virtual-scroll-viewport itemSize="85" class="viewport">
+        <ion-list class="bg-transparent">
+          <ion-item *cdkVirtualFor="let book of books()" [button]="true" class="mb-1">
+            <ion-thumbnail slot="start" class="my-2">
+              @if (book.isbnBook?.imageUrl) {
+                <img [src]="book.isbnBook?.imageUrl" alt="Cover" class="rounded object-cover" />
+              } @else {
+                <div class="flex items-center justify-center bg-gray-200 h-full w-full rounded">
+                  <ion-icon name="book-outline" class="text-gray-400 text-xl"></ion-icon>
+                </div>
+              }
+            </ion-thumbnail>
+
+            <ion-label>
+              <h2 class="font-semibold text-gray-900">{{ book.title }}</h2>
+              <p class="text-sm text-gray-600">{{ book.authors.join(', ') }}</p>
+              <div class="mt-1">
+                <span
+                  class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800"
+                >
+                  {{ book.bookStatusLabel }}
+                </span>
+              </div>
+            </ion-label>
+          </ion-item>
+        </ion-list>
+      </cdk-virtual-scroll-viewport>
+    }
+  }
+</ion-content>
