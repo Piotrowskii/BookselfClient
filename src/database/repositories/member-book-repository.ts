@@ -12,6 +12,10 @@ export class MemberBookRepository {
   }
 
   getAll(): Promise<MemberBook[]> {
-    return this.repository.find();
+    return this.repository.find({
+      where: { isDeleted: false },
+      relations: ['isbnBook'],
+      order: { updatedAt: 'DESC' },
+    });
   }
 }
