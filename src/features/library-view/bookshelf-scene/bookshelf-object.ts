@@ -77,7 +77,7 @@ export class BookshelfObject {
     return {x: -this.leftPositionX, y: this.sidesPositionY, z: this.leftPositionZ}
   };
   protected get topPosition(): Position3D {
-    return {x: 0, y: this.backHeight + this.PARAMS.SHELF_HEIGHT*3/2, z: this.leftPositionZ}
+    return {x: 0, y: this.topPositionY, z: this.leftPositionZ}
   };
   protected get bottomPosition(): Position3D {
     return {x: 0, y: this.bottomPositionY, z: this.leftPositionZ}
@@ -91,11 +91,11 @@ export class BookshelfObject {
   }
 
   get sidesDepth(): number{
-    return this.PARAMS.BOOK_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS;
+    return this.PARAMS.SHELF_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS;
   }
 
   get backPositionZ(): number{
-    return -this.PARAMS.BOOK_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS - this.PARAMS.SHELF_DEPTH_GAP/2;
+    return -(this.PARAMS.SHELF_DEPTH/2 + this.PARAMS.SHELF_DEPTH_GAP/2 + this.PARAMS.BOOKSHELF_THICKNESS/2)
   }
 
   get backHeight(): number{
@@ -113,6 +113,11 @@ export class BookshelfObject {
 
   get topWidth(): number{
     return this.PARAMS.SHELF_WIDTH + this.PARAMS.BOOKSHELF_THICKNESS*2;
+  }
+
+  get topPositionY(): number{
+    return this.sidesPositionY + this.backHeight/2 + this.PARAMS.BOOKSHELF_THICKNESS / 2;
+    //this.backPosition.y*2 - this.PARAMS.BOOKSHELF_THICKNESS*2
   }
 
   get bottomPositionY(): number{

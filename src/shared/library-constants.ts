@@ -7,7 +7,7 @@ export const LIBRARY_CONSTANTS = {
   SHELF_BOOK_GAP: 0.05,
   SHELF_HEIGHT: 0.25,
   SHELF_TOP_GAP: 0.3,
-  SHELF_DEPTH_GAP: 0.2,
+  SHELF_DEPTH_GAP: 0.2, //TODO: add separate book depth gap, and shelf depth gap
 
   BOOKSHELF_THICKNESS: 0.5,
 
