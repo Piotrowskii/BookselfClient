@@ -1,0 +1,89 @@
+<ion-card class="rounded-2xl">
+  <ion-card-content>
+
+    <div class="flex gap-4">
+
+      <!-- Cover -->
+      @if (book().isbnBook?.coverUrl; as coverUrl) {
+        <img
+          [src]="coverUrl"
+          [alt]="book().title"
+          class="w-24 h-36 rounded-xl object-cover shrink-0 "
+        />
+      }
+
+      <!-- Details -->
+      <div class="flex-1 flex flex-col min-w-0">
+
+        <div class="flex items-start justify-between gap-3">
+
+          <div>
+            <h2 class="text-2xl line-clamp-1">
+              <b>{{ book().isbnBook?.title ?? book().title }}</b>
+            </h2>
+
+            <p class="mt-1 text-sm line-clamp-1">
+              {{ (book().isbnBook?.authors ?? book().authors).join(', ') }}
+            </p>
+          </div>
+
+          <ion-button fill="clear" size="small">
+            <ion-icon class="text-2xl"
+              [name]="book().isFavourite ? 'heart' : 'heart-outline'"
+              [color]="book().isFavourite ? 'danger' : 'medium'"
+            />
+          </ion-button>
+        </div>
+
+        <!-- Publisher -->
+        <div class="flex flex-row italic divide-x gap-1">
+          <div class="pr-2">
+            @if (book().isbnBook?.publisher; as publisher) {
+              {{ publisher }}
+            }
+          </div>
+          
+          <div class="pr-2">
+            @if (book().isbnBook?.yearPublished; as yearPublished) {
+              {{ yearPublished }}
+            }
+          </div>
+          
+          <div class="pr-2">
+            @if (book().isbnBook?.language; as language) {
+              {{ language | uppercase }}
+            }
+          </div>
+        </div>
+
+        <div class="mt-2"></div>
+
+        <!-- Status -->
+        <div class="mt-auto flex flex-row place-content-between">
+
+          <ion-chip [color]="book().bookStatusColor" outline class="gap-1 p-1">
+            <ion-icon [name]="book().bookStatusIcon"></ion-icon>
+            <span>{{ book().bookStatusLabel }}</span>
+          </ion-chip>
+
+          <ion-chip color="tertiary" outline class="gap-1 p-2">
+            <ion-icon name="calendar"></ion-icon>
+            <span>{{ book().addedAt | date:'mediumDate' }}</span>
+          </ion-chip>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ISBN -->
+    @if (book().isbn) {
+      <div class="mt-4 pt-1 border-t flex justify-between text-sm">
+        <span>ISBN</span>
+        <span class="font-medium">
+          {{ book().isbn }}
+        </span>
+      </div>
+    }
+
+  </ion-card-content>
+</ion-card>
