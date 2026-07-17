@@ -13,7 +13,18 @@ export class DatabaseService {
     }
 
     if (Capacitor.getPlatform() === 'web') {
+      const jeepScript = document.createElement('script');
+      jeepScript.type = 'module';
+      jeepScript.src = '/jeep-sqlite/jeep-sqlite.esm.js';
+      document.head.appendChild(jeepScript);
+
       await customElements.whenDefined('jeep-sqlite');
+      
+      const jeepSqliteEl = document.querySelector('jeep-sqlite');
+      if (!jeepSqliteEl) {
+        document.body.appendChild(document.createElement('jeep-sqlite'));
+      }
+
       await sqliteConnection.initWebStore();
     }
 
