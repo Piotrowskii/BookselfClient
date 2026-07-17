@@ -1,6 +1,6 @@
-import { computed, effect, inject, Injectable, resource, signal } from '@angular/core';
-import { Bookshelf } from '../../database/entities/bookshelf.entity';
+import { effect, inject, Injectable, resource, signal } from '@angular/core';
 import { BookshelfRepository } from '../../database/repositories/bookshelf-repository';
+import { ShelfBook } from '../../database/entities/shelf-book.entity';
 
 @Injectable({
   providedIn: 'root',
@@ -11,7 +11,8 @@ export class LibraryService {
   public aviableBookshelves = resource({
     loader: ({params}) => this.bookshelfRepository.getAllIdsAndNames()
   });
-  public selectedBookshelf = signal<BookshelfIdAndName | undefined>(undefined)
+  public selectedBookshelf = signal<BookshelfIdAndName | undefined>(undefined);
+  public selectedBook = signal<ShelfBook | undefined>(undefined);
 
   constructor(){
     effect(() => {

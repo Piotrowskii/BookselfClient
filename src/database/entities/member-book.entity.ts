@@ -39,6 +39,53 @@ export class MemberBook extends SyncEntity{
   @OneToOne(() => ShelfBook, sb => sb.memberBook, { nullable: true})
   shelfBook?: ShelfBook | null;
 
+
+  get bookStatusColor(): string{
+    switch (this.bookStatus) {
+      case MemberBookStatus.Unread:
+        return 'medium';
+
+      case MemberBookStatus.Reading:
+        return 'primary';
+
+      case MemberBookStatus.Read:
+        return 'success';
+
+      case MemberBookStatus.Abandoned:
+        return 'warning';
+
+      case MemberBookStatus.Removed:
+        return 'danger';
+
+      default:
+        return 'medium';
+    }
+  }
+
+  //import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
+  //addIcons({ book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle});
+  get bookStatusIcon(): string{
+    switch (this.bookStatus){
+      case MemberBookStatus.Unread:
+      return 'book-outline';
+
+    case MemberBookStatus.Reading:
+      return 'book';
+
+    case MemberBookStatus.Read:
+      return 'checkmark-circle';
+
+    case MemberBookStatus.Abandoned:
+      return 'remove-circle';
+
+    case MemberBookStatus.Removed:
+      return 'trash';
+
+    default:
+      return 'help-circle';
+    }
+  }
+
   get bookStatusLabel(): string {
     switch (this.bookStatus) {
       case MemberBookStatus.Unread:

@@ -28,6 +28,11 @@
                 "glob": "sql-wasm.wasm",
                 "input": "node_modules/sql.js/dist",
                 "output": "assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/jeep-sqlite/dist/jeep-sqlite",
+                "output": "jeep-sqlite"
               }
             ],
             "styles": [

@@ -37,6 +37,12 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
   const isbnBook = isbnBookRepo.create({
     isbn: "978-3-16-148410-0",
     title: "Mastering Entity Framework",
+    description:
+      "A comprehensive guide to Entity Framework, covering data modeling, migrations, LINQ, and performance optimization.",
+    publisher: "TechPress Publishing",
+    yearPublished: 2024,
+    language: "English",
+    coverUrl: "https://picsum.photos/200/300",
     authors: ["Jane Doe"],
   });
   await isbnBookRepo.save(isbnBook);
