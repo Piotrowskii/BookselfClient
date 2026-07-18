@@ -19,7 +19,7 @@ import { ShelfObject } from "./shelf-object";
 
       <!-- Back -->
       <ngt-mesh [position.x]="backPosition.x" [position.y]="backPosition.y" [position.z]="backPosition.z" >
-        <ngts-rounded-box [options]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS - PARAMS.SHELF_DEPTH_GAP, radius: 0.03, material: material}">
+        <ngts-rounded-box [options]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS, radius: 0.03, material: material}">
         </ngts-rounded-box>
       </ngt-mesh>
 
@@ -49,7 +49,7 @@ import { ShelfObject } from "./shelf-object";
 
       @for (shelf of bookshelf().shelves; track shelf.id; let i = $index) {
         <library-shelf-object 
-          [position]="{x: 0, y: i * PARAMS.SHELF_SPACING, z: -PARAMS.SHELF_DEPTH_GAP/2}"
+          [position]="{x: 0, y: i * PARAMS.SHELF_SPACING, z: -PARAMS.SHELF_DEPTH_GAP}"
           [shelf]="shelf"
           [showShelfModel]="i !== 0 ? true : false"
         >
@@ -77,7 +77,7 @@ export class BookshelfObject {
     return {x: -this.leftPositionX, y: this.sidesPositionY, z: this.leftPositionZ}
   };
   protected get topPosition(): Position3D {
-    return {x: 0, y: this.backHeight + this.PARAMS.SHELF_HEIGHT*3/2, z: this.leftPositionZ}
+    return {x: 0, y: this.topPositionY, z: this.leftPositionZ}
   };
   protected get bottomPosition(): Position3D {
     return {x: 0, y: this.bottomPositionY, z: this.leftPositionZ}
@@ -91,11 +91,11 @@ export class BookshelfObject {
   }
 
   get sidesDepth(): number{
-    return this.PARAMS.BOOK_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS;
+    return this.PARAMS.SHELF_TOTAL_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS;
   }
 
   get backPositionZ(): number{
-    return -this.PARAMS.BOOK_DEPTH + this.PARAMS.BOOKSHELF_THICKNESS - this.PARAMS.SHELF_DEPTH_GAP/2;
+    return -(this.PARAMS.SHELF_TOTAL_DEPTH/2 + this.PARAMS.SHELF_DEPTH_GAP/2  + this.PARAMS.BOOKSHELF_THICKNESS/2)
   }
 
   get backHeight(): number{
@@ -108,11 +108,15 @@ export class BookshelfObject {
   }
 
   get leftPositionZ(): number{
-    return -this.PARAMS.BOOKSHELF_THICKNESS/2;
+    return -this.PARAMS.BOOKSHELF_THICKNESS/2 - this.PARAMS.SHELF_DEPTH_GAP/2;
   }
 
   get topWidth(): number{
     return this.PARAMS.SHELF_WIDTH + this.PARAMS.BOOKSHELF_THICKNESS*2;
+  }
+
+  get topPositionY(): number{
+    return this.sidesPositionY + this.backHeight/2 + this.PARAMS.BOOKSHELF_THICKNESS / 2;
   }
 
   get bottomPositionY(): number{
