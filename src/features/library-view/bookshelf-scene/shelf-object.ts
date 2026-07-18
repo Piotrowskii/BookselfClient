@@ -27,7 +27,7 @@ import { BookObject } from "./book-object";
       </ngts-rounded-box>
 
       @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
-        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.SHELF_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
+        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.BOOK_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
       }
     </ngt-mesh>
   `,
