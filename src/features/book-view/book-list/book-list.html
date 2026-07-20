@@ -25,13 +25,7 @@
               @if (book.isbnBook?.coverUrl) {
                 <img [src]="book.isbnBook?.coverUrl" alt="Okładka" class="rounded object-cover" />
               } @else {
-                <div class="flex items-center justify-center bg-base-200 h-full w-full rounded">
-                  <img
-                    src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTgwIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjE4MCIgcng9IjQiIGZpbGw9IiM0QjU1NjMiLz48dGV4dCB4PSI1MCUiIHk9IjU1JSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMTExODI3Ij4/PC90ZXh0Pjwvc3ZnPg=="
-                    alt="Placeholder"
-                    class="w-full h-full object-cover"
-                  />
-                </div>
+                <app-book-placeholder></app-book-placeholder>
               }
             </ion-thumbnail>
 
@@ -43,8 +37,8 @@
                   color="primary"
                   class="flex items-center gap-1 px-2 py-0.5 text-xs rounded font-medium"
                 >
-                  <ion-icon [name]="getBookStatusIcon(book.bookStatus)"></ion-icon>
-                  <span>{{ getBookStatusLabel(book.bookStatus) }}</span>
+                  <ion-icon [name]="book.bookStatusIcon"></ion-icon>
+                  <span>{{ book.bookStatusLabel }}</span>
                 </ion-badge>
               </div>
             </ion-label>

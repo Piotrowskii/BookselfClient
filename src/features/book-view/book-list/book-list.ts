@@ -14,11 +14,12 @@ import {
   helpCircle,
 } from 'ionicons/icons';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
+import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [CommonModule, ScrollingModule, IonicModule],
+  imports: [CommonModule, ScrollingModule, IonicModule, BookPlaceholder],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
@@ -31,39 +32,5 @@ export class BookListComponent {
 
   constructor() {
     addIcons({ book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle });
-  }
-
-  getBookStatusIcon(status: MemberBookStatus): string {
-    switch (status) {
-      case MemberBookStatus.Unread:
-        return 'book-outline';
-      case MemberBookStatus.Reading:
-        return 'book';
-      case MemberBookStatus.Read:
-        return 'checkmark-circle';
-      case MemberBookStatus.Abandoned:
-        return 'remove-circle';
-      case MemberBookStatus.Removed:
-        return 'trash';
-      default:
-        return 'help-circle';
-    }
-  }
-
-  getBookStatusLabel(status: MemberBookStatus): string {
-    switch (status) {
-      case MemberBookStatus.Unread:
-        return 'Nieprzeczytana';
-      case MemberBookStatus.Read:
-        return 'Przeczytana';
-      case MemberBookStatus.Reading:
-        return 'Czytana';
-      case MemberBookStatus.Abandoned:
-        return 'Porzucona';
-      case MemberBookStatus.Removed:
-        return 'Usunięta';
-      default:
-        return 'Nieznany';
-    }
   }
 }
