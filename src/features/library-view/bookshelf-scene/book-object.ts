@@ -5,6 +5,7 @@ import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import * as THREE from 'three';
 import { LibraryService } from "../../../core/services/library-service";
+import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-book";
 
 @Component({
   selector: 'library-book-object',
@@ -15,19 +16,16 @@ import { LibraryService } from "../../../core/services/library-service";
       [position.z]="position().z"
       (click)="onClick($event)"
     >
-      <ngts-rounded-box [options]="{ 
-        width: PARAMS.BOOK_WIDTH, 
-        height: PARAMS.BOOK_HEIGHT, 
-        depth: PARAMS.BOOK_DEPTH,
-        radius: 0.1,
-        material: libraryService.selectedBook()?.id === shelfBook().id ? selectedMaterial : material
-        }">
-      </ngts-rounded-box>
+      <assets-simple-bookshelf-book 
+        [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
+        [isSelected]="libraryService.selectedBook()?.id === shelfBook().id"
+      >
+      </assets-simple-bookshelf-book>
     </ngt-mesh>
   `,
   styles: `
   `,
-  imports: [NgtObjectEvents, NgtsRoundedBox],
+  imports: [NgtObjectEvents, NgtsRoundedBox, SimpleBookshelfBook],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -37,8 +35,6 @@ export class BookObject {
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected libraryService = inject(LibraryService);
-  protected material = new THREE.MeshStandardMaterial({color: 0xFCB900});
-  protected selectedMaterial = new THREE.MeshStandardMaterial({color: 'red'});
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
