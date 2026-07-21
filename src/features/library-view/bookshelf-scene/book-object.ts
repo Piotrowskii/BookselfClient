@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, input } from "@angular/core";
-import { NgtObjectEvents, NgtSelect, NgtThreeEvent } from "angular-three";
-import { NgtsRoundedBox, NgtsRoundedBoxOptions } from "angular-three-soba/abstractions";
+import { NgtThreeEvent } from "angular-three";
 import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
-import * as THREE from 'three';
 import { LibraryService } from "../../../core/services/library-service";
 import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-book";
 
@@ -25,7 +23,7 @@ import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-booksh
   `,
   styles: `
   `,
-  imports: [NgtObjectEvents, NgtsRoundedBox, SimpleBookshelfBook],
+  imports: [SimpleBookshelfBook],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

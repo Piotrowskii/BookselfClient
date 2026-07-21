@@ -7,10 +7,10 @@ import * as THREE from 'three';
 @Component({
   selector: 'assets-simple-bookshelf-book',
   template: `
-    <ngt-mesh>
+    <ngt-group>
 
       <!-- pages -->
-      <ngt-mesh #mesh castShadow receiveShadow [visible]="visible()" [material]="bookPagesMaterial"
+      <ngt-mesh #mesh [castShadow]="true" [receiveShadow]="true" [visible]="visible()" [material]="bookPagesMaterial"
         [position.z]="-this.coverThicness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
       >
         <ngt-box-geometry *args="[
@@ -44,7 +44,7 @@ import * as THREE from 'three';
         <ngt-box-geometry *args="[coverThicness(), dimensions().height, dimensions().depth]" >
         </ngt-box-geometry>
       </ngt-mesh>
-    </ngt-mesh>
+    </ngt-group>
   `,
   styles: `
   `,
@@ -75,7 +75,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
       color: bookCoverColors[
         Math.floor(Math.random() * bookCoverColors.length)
       ],
-      roughness: 0.8,
+      roughness: 0.3,
     });
 
     const isSelected = this.isSelected();

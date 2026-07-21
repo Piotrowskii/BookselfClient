@@ -11,7 +11,7 @@ import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-books
 @Component({
   selector: 'library-shelf-object',
   template: `
-    <ngt-mesh #mesh castShadow receiveShadow 
+    <ngt-group
       [position.x]="position().x" 
       [position.y]="position().y" 
       [position.z]="position().z"
@@ -26,7 +26,7 @@ import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-books
       @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
         <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.BOOK_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
       }
-    </ngt-mesh>
+    </ngt-group>
   `,
   styles: `
   `,
