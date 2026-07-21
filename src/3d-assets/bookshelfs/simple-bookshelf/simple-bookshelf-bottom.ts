@@ -17,21 +17,6 @@ import { woodMaterial } from "./simple-bookshelf-materials";
         }">
       </ngts-rounded-box>
     </ngt-mesh>
-
-    <ngt-mesh #mesh castShadow receiveShadow [visible]="visible()" 
-      [position.x]="0",
-      [position.y]="-1",
-      [position.z]="0"
-    >
-      <ngts-rounded-box [options]="{ 
-        width: dimensions().width, 
-        height: dimensions().height, 
-        depth: dimensions().depth,
-        radius: 0.03,
-        material: material,
-        }">
-      </ngts-rounded-box>
-    </ngt-mesh>
   `,
   styles: `
   `,

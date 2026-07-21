@@ -6,12 +6,15 @@ export const woodMaterial = new THREE.MeshStandardMaterial({
   metalness: 0,
 });
 
-export const bookMaterial = new THREE.MeshStandardMaterial({
-  color: 0x3c3c3c, 
-  roughness: 0.95,
-});
-
-export const selectedBookMaterial = new THREE.MeshStandardMaterial({
+export const bookPagesMaterial = new THREE.MeshStandardMaterial({
   color: 0xf4f1ea, 
   roughness: 0.9,
 });
+
+export const selectedBookCoverMaterial = new THREE.MeshStandardMaterial({
+  color: 0xff0000,
+  roughness: 0.9,
+  emissive: 0xff0000,
+  emissiveIntensity: 1,
+});
+
