@@ -5,7 +5,7 @@ import { woodMaterial } from "./simple-bookshelf-materials";
 @Component({
   selector: 'assets-simple-bookshelf-shelf',
   template: `
-    <ngt-mesh #mesh castShadow receiveShadow [visible]="visible()" [material]="material">
+    <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material">
       <ngt-box-geometry *args="[
         dimensions().width,
         dimensions().height,

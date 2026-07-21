@@ -5,7 +5,7 @@ import { NgtArgs } from "angular-three";
 @Component({
   selector: 'assets-simple-bookshelf-back',
   template: `
-    <ngt-mesh #mesh castShadow receiveShadow [visible]="visible()" [material]="material">
+    <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material">
       <ngt-box-geometry *args="[
         dimensions().width,
         dimensions().height,

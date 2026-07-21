@@ -3,7 +3,7 @@ import {
   Component,
   ChangeDetectionStrategy,
   inject,
-  resource
+  resource,
 } from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsCameraControls } from 'angular-three-soba/controls';

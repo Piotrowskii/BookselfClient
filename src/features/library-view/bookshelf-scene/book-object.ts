@@ -8,7 +8,7 @@ import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-booksh
 @Component({
   selector: 'library-book-object',
   template: `
-    <ngt-mesh #mesh castShadow receiveShadow 
+    <ngt-mesh castShadow receiveShadow 
       [position.x]="position().x" 
       [position.y]="position().y" 
       [position.z]="position().z"

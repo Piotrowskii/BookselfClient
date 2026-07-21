@@ -2,7 +2,9 @@
 @if (currentBookshelf.value(); as bookshelf) {
   <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
 }
-
+<ngtp-effect-composer>
+    <ngtp-pixelation [options]="{ granularity: 8 }" />
+</ngtp-effect-composer>
 <!-- Environment -->
  <ngts-environment
   [options]="{
@@ -33,10 +35,7 @@
   [shadow-mapSize-width]="4096"
   [shadow-mapSize-height]="4096"
 
-  [shadow-camera-left]="-20"
-  [shadow-camera-right]="20"
-  [shadow-camera-top]="20"
-  [shadow-camera-bottom]="-20"
+  
 
   [shadow-camera-near]="0.1"
   [shadow-camera-far]="100"
@@ -46,6 +45,7 @@
   
 />
 <library-light-helper></library-light-helper>
+
 
 <!-- Camera -->
 <ngts-camera-controls/>
