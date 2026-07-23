@@ -2,18 +2,18 @@
 @if (currentBookshelf.value(); as bookshelf) {
   <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
 }
-<ngt-group [position.x]="6" [position.z]="3">
+<ngt-group [position.x]="6.5" [position.z]="0.5">
   <assets-simple-bookshelf-decoration-1 [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"></assets-simple-bookshelf-decoration-1>
 </ngt-group>
 
-<ngt-group [position.x]="-6" [position.z]="3">
-  <assets-simple-bookshelf-decoration-1 [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}" [rotationSeed]="'seed4'"></assets-simple-bookshelf-decoration-1>
+<ngt-group>
+  <assets-simple-bookshelf-background-scene></assets-simple-bookshelf-background-scene>
 </ngt-group>
 
 <!-- Environment -->
  <ngts-environment
   [options]="{
-    preset: 'sunset',
+    preset: 'city',
     background: false,
     environmentIntensity: 0.1
   }"

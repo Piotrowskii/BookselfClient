@@ -16,6 +16,7 @@ import { BookshelfObject } from '../bookshelf-object';
 import { LibraryLightHelper } from '../../helpers/library-light-helper';
 import * as THREE from 'three';
 import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-decoration-1";
+import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-background-scene';
 
 
 @Component({
@@ -29,7 +30,8 @@ import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/sim
     BookshelfObject,
     LibraryLightHelper,
     SimpleBookshelfDecoration1,
-  ],
+    SimpleBookshelfBackgroundScene
+],
   templateUrl: './bookshelf-scene.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,7 +73,7 @@ export class BookshelfScene {
 
   addFog(){
     const scene = this.store.scene();
-    scene.fog = new THREE.Fog(0xEDEDFF,20,120);
+    scene.fog = new THREE.Fog(0xEDEDFF,20,300);
     scene.background = new THREE.Color(0xEDEDFF);
   }
 
