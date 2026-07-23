@@ -10,7 +10,7 @@ import * as THREE from 'three';
     <ngt-group>
 
       <!-- pages -->
-      <ngt-mesh [castShadow]="true" [receiveShadow]="true" [visible]="visible()" [material]="bookPagesMaterial"
+      <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="bookPagesMaterial"
         [position.z]="-this.coverThicness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
       >
         <ngt-box-geometry *args="[

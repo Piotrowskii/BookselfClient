@@ -2,23 +2,28 @@
 @if (currentBookshelf.value(); as bookshelf) {
   <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
 }
-<ngtp-effect-composer>
-    <ngtp-pixelation [options]="{ granularity: 8 }" />
-</ngtp-effect-composer>
+<ngt-group [position.x]="6" [position.z]="3">
+  <assets-simple-bookshelf-decoration-1 [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"></assets-simple-bookshelf-decoration-1>
+</ngt-group>
+
+<ngt-group [position.x]="-6" [position.z]="3">
+  <assets-simple-bookshelf-decoration-1 [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}" [rotationSeed]="'seed4'"></assets-simple-bookshelf-decoration-1>
+</ngt-group>
+
 <!-- Environment -->
  <ngts-environment
   [options]="{
     preset: 'sunset',
     background: false,
     environmentIntensity: 0.1
-    
   }"
 />
 <!-- Floor -->
-<ngt-mesh castShadow receiveShadow [position.y]="-0.1">
-    <ngt-box-geometry *args="[200,0.2,200]"  />
-    <ngt-mesh-standard-material color="#eeeeee" />
+<ngt-mesh receiveShadow [rotation]="[-PI / 2, 0, 0]">
+  <ngt-plane-geometry *args="[500, 500]" />
+  <ngt-mesh-standard-material color="#eeeeee" [metalness]="1"/>
 </ngt-mesh>
+
 
 <!-- Gizmo -->
 <ngts-gizmo-helper>
@@ -30,18 +35,21 @@
 <!-- Lights -->
 <ngt-directional-light
   castShadow
-  [position]="[0,20,45]"
+  [position]="[-5,20,45]"
   [intensity]="2"
-  [shadow-mapSize-width]="4096"
-  [shadow-mapSize-height]="4096"
+  [shadow.mapSize.width]="4096"
+  [shadow.mapSize.height]="4096"
 
-  
+  [shadow.camera.near]="0.1"
+  [shadow.camera.far]="100"
 
-  [shadow-camera-near]="0.1"
-  [shadow-camera-far]="100"
+  [shadow.camera.left]="-20"
+  [shadow.camera.right]="20"
+  [shadow.camera.top]="20"
+  [shadow.camera.bottom]="-20"
 
-  [shadow-bias]="-0.0005"
-  [shadow-normalBias]="0.02"
+  [shadow.bias]="-0.001"
+  [shadow.normalBias]="0.02"
   
 />
 <library-light-helper></library-light-helper>

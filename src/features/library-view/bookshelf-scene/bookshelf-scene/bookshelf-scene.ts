@@ -6,8 +6,8 @@ import {
   resource,
 } from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
-import { NgtsCameraControls } from 'angular-three-soba/controls';
-import { NgtsEnvironment } from 'angular-three-soba/staging';
+import { NgtsCameraControls, NgtsCanvasScrollContent } from 'angular-three-soba/controls';
+import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
 import { NgtsGizmoHelper, NgtsGizmoViewport  } from 'angular-three-soba/gizmos';
 import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
 import { LIBRARY_CONSTANTS } from '../../../../shared/library-constants';
@@ -15,6 +15,8 @@ import { LibraryService } from '../../../../core/services/library-service';
 import { BookshelfObject } from '../bookshelf-object';
 import { LibraryLightHelper } from '../../helpers/library-light-helper';
 import * as THREE from 'three';
+import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-decoration-1";
+
 
 @Component({
   selector: 'library-bookshelf-scene',
@@ -26,7 +28,8 @@ import * as THREE from 'three';
     NgtsGizmoViewport,
     BookshelfObject,
     LibraryLightHelper,
-    ],
+    SimpleBookshelfDecoration1,
+  ],
   templateUrl: './bookshelf-scene.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,6 +49,7 @@ export class BookshelfScene {
   });
   protected PARAMS = LIBRARY_CONSTANTS;
   protected lightTarget = new THREE.Object3D();
+  protected PI = Math.PI;
 
   constructor(){
     this.applySoftShadows();
@@ -58,7 +62,7 @@ export class BookshelfScene {
   applySoftShadows(){
     const gl = this.store.gl();
     gl.shadowMap.enabled = true;
-    gl.shadowMap.type = THREE.PCFShadowMap;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
   }
 
   setLightTarget(){
