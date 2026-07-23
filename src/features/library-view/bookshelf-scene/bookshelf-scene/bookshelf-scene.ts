@@ -1,30 +1,37 @@
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
-  viewChild,
-  ElementRef,
   ChangeDetectionStrategy,
-  effect,
   inject,
-  resource
+  resource,
 } from '@angular/core';
-import { beforeRender, NgtThreeEvent, NgtArgs } from 'angular-three';
-import { Mesh, BoxGeometry, MeshBasicMaterial } from 'three';
-import { NgtsCameraControls } from 'angular-three-soba/controls';
-import { NgtsGrid } from 'angular-three-soba/abstractions';
-import { NgtsAccumulativeShadows, NgtsCenter, NgtsEnvironment, NgtsContactShadows, NgtsStage } from 'angular-three-soba/staging';
+import { NgtArgs, injectStore } from 'angular-three';
+import { NgtsCameraControls, NgtsCanvasScrollContent } from 'angular-three-soba/controls';
+import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
 import { NgtsGizmoHelper, NgtsGizmoViewport  } from 'angular-three-soba/gizmos';
 import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
-import { BookObject } from '../book-object';
-import { ShelfObject } from '../shelf-object';
 import { LIBRARY_CONSTANTS } from '../../../../shared/library-constants';
 import { LibraryService } from '../../../../core/services/library-service';
 import { BookshelfObject } from '../bookshelf-object';
-import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
+import { LibraryLightHelper } from '../../helpers/library-light-helper';
+import * as THREE from 'three';
+import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-decoration-1";
+import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-background-scene';
+
 
 @Component({
   selector: 'library-bookshelf-scene',
-  imports: [NgtsCameraControls, NgtsGrid, NgtArgs, NgtsContactShadows, NgtsEnvironment, NgtsStage, NgtsGizmoHelper, NgtsGizmoViewport, BookshelfObject],
+  imports: [
+    NgtsCameraControls,
+    NgtArgs,
+    NgtsEnvironment,
+    NgtsGizmoHelper,
+    NgtsGizmoViewport,
+    BookshelfObject,
+    LibraryLightHelper,
+    SimpleBookshelfDecoration1,
+    SimpleBookshelfBackgroundScene
+],
   templateUrl: './bookshelf-scene.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +40,7 @@ import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 export class BookshelfScene {
   private bookshelfRepository = inject(BookshelfRepository);
   private libraryService = inject(LibraryService);
+  private store = injectStore();
 
   protected currentBookshelf = resource({
     params: () => {
@@ -41,12 +49,47 @@ export class BookshelfScene {
     },
     loader: ({params}) => this.bookshelfRepository.getOneWithBooks(params.id)
   });
-
   protected PARAMS = LIBRARY_CONSTANTS;
+  protected lightTarget = new THREE.Object3D();
+  protected PI = Math.PI;
 
   constructor(){
-    effect(() => {
-      
-    })
+    this.applySoftShadows();
+    this.setLightTarget();
+    this.addFog();
+    this.addTone();
+    this.addHemisphereLight();
+  }
+
+  applySoftShadows(){
+    const gl = this.store.gl();
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
+
+  setLightTarget(){
+    this.lightTarget.position.set(0,10,0);
+  }
+
+  addFog(){
+    const scene = this.store.scene();
+    scene.fog = new THREE.Fog(0xEDEDFF,20,300);
+    scene.background = new THREE.Color(0xEDEDFF);
+  }
+
+  addTone(){
+    const gl = this.store.gl();
+    gl.toneMapping = THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = 1.5;
+  }
+
+  addHemisphereLight(){
+    const scene = this.store.scene();
+    const hemisphere = new THREE.HemisphereLight(
+      0xffe8c0,
+      0x332211,
+      0.8
+    );
+    scene.add(hemisphere);
   }
 }

@@ -1,10 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent, ViewWillEnter, ViewDidLeave } from "@ionic/angular/standalone";
 import { NgtCanvas } from "angular-three/dom";
 import { BookshelfScene } from '../../features/library-view/bookshelf-scene/bookshelf-scene/bookshelf-scene';
 import { UiOverlay } from '../../features/library-view/ui-overlay/ui-overlay/ui-overlay';
-
-
 
 @Component({
   selector: 'app-library-page',
@@ -17,7 +15,7 @@ export class LibraryPage {
   protected frameloop = computed(() => this.onDemandRendering() ? "demand" : "always");
 
   constructor() {
-
+  
   }
 
   ionViewWillEnter(){

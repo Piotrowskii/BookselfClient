@@ -1,16 +1,19 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
-import { NgtObjectEvents, NgtSelect, NgtThreeEvent } from "angular-three";
-import { NgtsRoundedBox, NgtsRoundedBoxOptions } from "angular-three-soba/abstractions";
+import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import * as THREE from 'three';
 import { Bookshelf } from "../../../database/entities/bookshelf.entity";
 import { ShelfObject } from "./shelf-object";
+import { SimpleBookshelfBack } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-back";
+import { SimpleBookshelfSide } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-sides";
+import { SimpleBookshelfBottom } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-bottom";
+import { SimpleBookshelfTop } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-top";
 
 @Component({
   selector: 'library-bookshelf-object',
   template: `
     <!-- With y offset -->
-    <ngt-mesh #mesh castShadow receiveShadow 
+    <ngt-group
       [position.x]="position().x" 
       [position.y]="position().y - PARAMS.SHELF_HEIGHT/2" 
       [position.z]="position().z"
@@ -18,34 +21,35 @@ import { ShelfObject } from "./shelf-object";
     >
 
       <!-- Back -->
-      <ngt-mesh [position.x]="backPosition.x" [position.y]="backPosition.y" [position.z]="backPosition.z" >
-        <ngts-rounded-box [options]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS, radius: 0.03, material: material}">
-        </ngts-rounded-box>
-      </ngt-mesh>
+      <ngt-group [position.x]="backPosition.x" [position.y]="backPosition.y" [position.z]="backPosition.z">
+        <assets-simple-bookshelf-back [dimensions]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS}" >
+        </assets-simple-bookshelf-back>
+      </ngt-group>
+        
 
       <!-- Left -->
-      <ngt-mesh [position.x]="leftPosition.x" [position.y]="leftPosition.y" [position.z]="leftPosition.z">
-        <ngts-rounded-box [options]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth, material: material}">
-        </ngts-rounded-box>
-      </ngt-mesh>
+      <ngt-group [position.x]="leftPosition.x" [position.y]="leftPosition.y" [position.z]="leftPosition.z">
+        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}">
+        </assets-simple-bookshelf-side>
+      </ngt-group>
 
       <!-- Right -->
-      <ngt-mesh [position.x]="rightPosition.x" [position.y]="rightPosition.y" [position.z]="rightPosition.z">
-        <ngts-rounded-box [options]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth, material: material}">
-        </ngts-rounded-box>
-      </ngt-mesh>
+      <ngt-group [position.x]="rightPosition.x" [position.y]="rightPosition.y" [position.z]="rightPosition.z">
+        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}">
+        </assets-simple-bookshelf-side>
+      </ngt-group>
 
       <!-- Top -->
-      <ngt-mesh [position.x]="topPosition.x" [position.y]="topPosition.y" [position.z]="topPosition.z">
-        <ngts-rounded-box [options]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth, material: material}">
-        </ngts-rounded-box>
-      </ngt-mesh>
+      <ngt-group [position.x]="topPosition.x" [position.y]="topPosition.y" [position.z]="topPosition.z">
+        <assets-simple-bookshelf-top [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}">
+        </assets-simple-bookshelf-top>
+      </ngt-group>
 
       <!-- Bottom -->
-      <ngt-mesh [position.x]="bottomPosition.x" [position.y]="bottomPosition.y" [position.z]="bottomPosition.z">
-        <ngts-rounded-box [options]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth, material: material}">
-        </ngts-rounded-box>
-      </ngt-mesh>
+      <ngt-group [position.x]="bottomPosition.x" [position.y]="bottomPosition.y" [position.z]="bottomPosition.z">
+        <assets-simple-bookshelf-bottom [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}">
+        </assets-simple-bookshelf-bottom>
+      </ngt-group>
 
       @for (shelf of bookshelf().shelves; track shelf.id; let i = $index) {
         <library-shelf-object 
@@ -55,11 +59,11 @@ import { ShelfObject } from "./shelf-object";
         >
         </library-shelf-object>
       }
-    </ngt-mesh>
+    </ngt-group>
   `,
   styles: `
   `,
-  imports: [NgtObjectEvents, NgtsRoundedBox, ShelfObject, NgtSelect],
+  imports: [ShelfObject, SimpleBookshelfBack, SimpleBookshelfBottom, SimpleBookshelfSide, SimpleBookshelfTop],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

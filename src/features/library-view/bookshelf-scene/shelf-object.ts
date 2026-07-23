@@ -6,34 +6,31 @@ import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import * as THREE from 'three';
 import { Shelf } from "../../../database/entities/shelf.entity";
 import { BookObject } from "./book-object";
+import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-shelf";
 
 @Component({
   selector: 'library-shelf-object',
   template: `
-    <ngt-mesh #mesh castShadow receiveShadow 
+    <ngt-group
       [position.x]="position().x" 
       [position.y]="position().y" 
       [position.z]="position().z"
-      (click)="onClick($event)"
+      (click)="onClick($event)",
     >
-      <ngts-rounded-box [options]="{ 
-        width: PARAMS.SHELF_WIDTH, 
-        height: PARAMS.SHELF_HEIGHT, 
-        depth: PARAMS.SHELF_DEPTH,
-        radius: 0.03,
-        material: material,
-        visible: showShelfModel()
-        }">
-      </ngts-rounded-box>
+      <assets-simple-bookshelf-shelf
+        [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
+        [visible]="showShelfModel()"
+      >
+      </assets-simple-bookshelf-shelf>
 
       @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
         <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.BOOK_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
       }
-    </ngt-mesh>
+    </ngt-group>
   `,
   styles: `
   `,
-  imports: [NgtObjectEvents, NgtsRoundedBox, BookObject],
+  imports: [BookObject, SimpleBookshelfShelf],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -43,7 +40,6 @@ export class ShelfObject {
   public showShelfModel = input(true);
 
   protected PARAMS = LIBRARY_CONSTANTS;
-  protected material = new THREE.MeshStandardMaterial({color:  0xFC9B00});
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {

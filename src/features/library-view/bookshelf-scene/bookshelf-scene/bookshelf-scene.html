@@ -2,26 +2,58 @@
 @if (currentBookshelf.value(); as bookshelf) {
   <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
 }
+<ngt-group [position.x]="6.5" [position.z]="0.5">
+  <assets-simple-bookshelf-decoration-1 [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"></assets-simple-bookshelf-decoration-1>
+</ngt-group>
 
-<!-- Grid and making stuff look nice -->
-<ngts-grid [options]="{cellSize: 1,cellColor: '#6f6f6f',sectionSize: 3,sectionColor: '#9d4b4b',fadeDistance: 200,infiniteGrid: true}"></ngts-grid>
-<!-- <ngts-environment [options]="{ preset: 'sunset', background: true, blur: 0.5 }" /> -->
-<!-- <ngts-contact-shadows [options]="{ opacity: 1, scale: 10, blur: 1, far: 10, resolution: 512, color: '#000000'}"/> -->
+<ngt-group>
+  <assets-simple-bookshelf-background-scene></assets-simple-bookshelf-background-scene>
+</ngt-group>
 
-
-<ngt-mesh #mesh castShadow receiveShadow [position.y]="-0.1">
-    <ngt-box-geometry *args="[200,0.1,200]"  />
-    <ngt-mesh-basic-material color="#ffffff"/>
+<!-- Environment -->
+ <ngts-environment
+  [options]="{
+    preset: 'city',
+    background: false,
+    environmentIntensity: 0.1
+  }"
+/>
+<!-- Floor -->
+<ngt-mesh receiveShadow [rotation]="[-PI / 2, 0, 0]">
+  <ngt-plane-geometry *args="[500, 500]" />
+  <ngt-mesh-standard-material color="#eeeeee" [metalness]="1"/>
 </ngt-mesh>
+
+
+<!-- Gizmo -->
 <ngts-gizmo-helper>
   <ng-template gizmoHelperContent>
     <ngts-gizmo-viewport [options]="{ axisColors: ['red', 'green', 'blue'] }" />
   </ng-template>
 </ngts-gizmo-helper>
 
-<!-- IMPORTANT, TODO : needed for matierals cause no light no colors -->
-<ngt-ambient-light [intensity]="1" />
-<ngt-directional-light [position]="[5, 5, 5]" [intensity]="1" />
-<!-- Grid and making stuff look nice -->
+<!-- Lights -->
+<ngt-directional-light
+  castShadow
+  [position]="[-5,20,45]"
+  [intensity]="2"
+  [shadow.mapSize.width]="4096"
+  [shadow.mapSize.height]="4096"
 
+  [shadow.camera.near]="0.1"
+  [shadow.camera.far]="100"
+
+  [shadow.camera.left]="-20"
+  [shadow.camera.right]="20"
+  [shadow.camera.top]="20"
+  [shadow.camera.bottom]="-20"
+
+  [shadow.bias]="-0.001"
+  [shadow.normalBias]="0.02"
+  
+/>
+<library-light-helper></library-light-helper>
+
+
+<!-- Camera -->
 <ngts-camera-controls/>
