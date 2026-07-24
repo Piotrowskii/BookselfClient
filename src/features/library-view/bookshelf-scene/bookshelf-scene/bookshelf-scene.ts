@@ -17,6 +17,7 @@ import { LibraryLightHelper } from '../../helpers/library-light-helper';
 import * as THREE from 'three';
 import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-decoration-1";
 import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-background-scene';
+import { Environment } from '../../../../environments/environment.development';
 
 
 @Component({
@@ -52,6 +53,7 @@ export class BookshelfScene {
   protected PARAMS = LIBRARY_CONSTANTS;
   protected lightTarget = new THREE.Object3D();
   protected PI = Math.PI;
+  protected environment = inject(Environment);
 
   constructor(){
     this.applySoftShadows();
@@ -68,7 +70,7 @@ export class BookshelfScene {
   }
 
   setLightTarget(){
-    this.lightTarget.position.set(0,10,0);
+    this.lightTarget.position.set(0,5,0);
   }
 
   addFog(){

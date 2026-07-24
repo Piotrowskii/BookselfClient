@@ -6,10 +6,11 @@ import { ToggleCustomEvent } from '@ionic/angular';
 import { JsonPipe } from '@angular/common';
 import { SeedDatabaseTest } from "../../features/testing/seed-database-test/seed-database-test";
 import { ShowAllBooksTest } from "../../features/testing/show-all-books-test/show-all-books-test";
+import { ShowLibraryDebugView } from "../../features/testing/show-library-debug-view/show-library-debug-view";
 
 @Component({
   selector: 'app-testing-page',
-  imports: [IonContent, ApiConnectivityTest, IonInput, IonToggle, JsonPipe, SeedDatabaseTest, ShowAllBooksTest],
+  imports: [IonContent, ApiConnectivityTest, IonInput, IonToggle, JsonPipe, SeedDatabaseTest, ShowAllBooksTest, ShowLibraryDebugView],
   templateUrl: './testing-page.html',
   styleUrl: './testing-page.css',
 })
