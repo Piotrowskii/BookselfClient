@@ -20,7 +20,7 @@
 />
 <!-- Floor -->
 <ngt-mesh receiveShadow [rotation]="[-PI / 2, 0, 0]">
-  <ngt-plane-geometry *args="[500, 500]" />
+  <ngt-plane-geometry *args="[1000, 1000]" />
   <ngt-mesh-standard-material color="#eeeeee" [metalness]="1"/>
 </ngt-mesh>
 
@@ -46,6 +46,8 @@
   
 />
 
+<ngts-camera-controls #controls/>
+
 <!-- Debug helpers -->
 @if (environment.libraryDebugView()) {
   <!-- Gizmo -->
@@ -55,6 +57,6 @@
     </ng-template>
   </ngts-gizmo-helper>
   <library-light-helper></library-light-helper>
-  <ngts-camera-controls/>
 }
+
 

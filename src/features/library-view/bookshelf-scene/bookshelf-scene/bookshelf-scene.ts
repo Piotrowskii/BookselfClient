@@ -4,6 +4,10 @@ import {
   ChangeDetectionStrategy,
   inject,
   resource,
+  viewChild,
+  effect,
+  signal,
+  afterNextRender,
 } from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsCameraControls, NgtsCanvasScrollContent } from 'angular-three-soba/controls';
@@ -20,6 +24,7 @@ import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs
 import { Environment } from '../../../../environments/environment.development';
 
 
+
 @Component({
   selector: 'library-bookshelf-scene',
   imports: [
@@ -31,8 +36,8 @@ import { Environment } from '../../../../environments/environment.development';
     BookshelfObject,
     LibraryLightHelper,
     SimpleBookshelfDecoration1,
-    SimpleBookshelfBackgroundScene
-],
+    SimpleBookshelfBackgroundScene,
+  ],
   templateUrl: './bookshelf-scene.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +48,10 @@ export class BookshelfScene {
   private libraryService = inject(LibraryService);
   private store = injectStore();
 
+  protected PI = Math.PI;
+  protected environment = inject(Environment);
+  protected PARAMS = LIBRARY_CONSTANTS;
+  protected lightTarget = new THREE.Object3D();
   protected currentBookshelf = resource({
     params: () => {
       const selected = this.libraryService.selectedBookshelf();
@@ -50,17 +59,34 @@ export class BookshelfScene {
     },
     loader: ({params}) => this.bookshelfRepository.getOneWithBooks(params.id)
   });
-  protected PARAMS = LIBRARY_CONSTANTS;
-  protected lightTarget = new THREE.Object3D();
-  protected PI = Math.PI;
-  protected environment = inject(Environment);
+  protected cameraPosition = signal(new THREE.Vector3(0,8,12));
+  protected cameraLookAt = signal(new THREE.Vector3(0,8,0));
+  protected cameraControls = viewChild.required(NgtsCameraControls);
 
   constructor(){
-    this.applySoftShadows();
-    this.setLightTarget();
-    this.addFog();
-    this.addTone();
-    this.addHemisphereLight();
+    const camera = this.store.camera();
+    camera.position.set(0,50,50);
+
+    afterNextRender(() => {
+      this.applySoftShadows();
+      this.setLightTarget();
+      this.addFog();
+      this.addTone();
+      this.addHemisphereLight();
+      this.setInitialCameraSettings();
+    });
+
+    effect(() => {
+      const controls = this.cameraControls().controls();
+      const position = this.cameraPosition();
+      const look = this.cameraLookAt();
+
+      controls.setLookAt(
+        position.x, position.y, position.z,
+        look.x, look.y, look.z,
+        true
+      );
+    })
   }
 
   applySoftShadows(){
@@ -93,5 +119,11 @@ export class BookshelfScene {
       0.8
     );
     scene.add(hemisphere);
+  }
+
+  setInitialCameraSettings(){
+    const controls = this.cameraControls().controls();
+    controls.smoothTime = 0.5;
+    controls.enabled = false;
   }
 }
