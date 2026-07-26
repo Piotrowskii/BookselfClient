@@ -1,40 +1,57 @@
-<ion-content class="m-0 p-0 bg-transparent" [fullscreen]="true">
+<ion-content class="m-0 p-0" [fullscreen]="true">
+  <!-- Pole wyszukiwania na samej górze -->
+  <ion-searchbar
+    placeholder="Szukaj po tytule lub autorze..."
+    (ionInput)="onSearch($event)"
+    [debounce]="250"
+  >
+  </ion-searchbar>
+
   @if (booksResource.isLoading()) {
     <div class="flex justify-center items-center h-full py-10">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
   } @else {
-    @if (!booksResource.value() || booksResource.value()?.length === 0) {
-      <div class="flex flex-col justify-center items-center h-full p-6 text-base-500 text-center">
-        <ion-icon name="book-outline" class="text-6xl mb-3 text-base-400"></ion-icon>
-        <p class="text-lg font-medium">Brak książek na liście</p>
-        <p class="text-sm">Dodaj swoją pierwszą książkę za pomocą formularza</p>
+    @if (filteredBooks().length === 0) {
+      <div class="flex flex-col justify-center items-center h-full p-6 text-center">
+        <ion-icon name="book-outline" color="medium" class="text-6xl mb-3"></ion-icon>
+        <p class="text-lg font-medium">Brak wyników</p>
+        <p class="text-sm" style="color: var(--ion-color-medium)">
+          Nie znaleziono pasujących książek
+        </p>
       </div>
     } @else {
       <cdk-virtual-scroll-viewport itemSize="85" class="h-full w-full">
         <ion-list class="pt-0 pb-0 bg-transparent">
           <ion-item
-            *cdkVirtualFor="let book of booksResource.value()"
-            lines="none"
-            class="--background-transparent bg-transparent m-0 p-0 mb-2"
+            *cdkVirtualFor="let book of filteredBooks()"
+            lines="full"
+            class="--background-transparent bg-transparent m-0 p-0"
           >
             <ion-thumbnail
               slot="start"
-              class="my-2 w-12 h-16 m-0 mr-4 rounded overflow-hidden shadow-md border border-white"
+              class="my-2 w-12 h-16 m-0 mr-4 rounded overflow-hidden shadow-md"
             >
               @if (book.isbnBook?.coverUrl) {
-                <img [src]="book.isbnBook?.coverUrl" alt="Okładka" class="rounded object-cover" />
+                <img
+                  [src]="book.isbnBook?.coverUrl"
+                  alt="Okładka"
+                  class="rounded object-cover w-full h-full"
+                />
               } @else {
                 <app-book-placeholder></app-book-placeholder>
               }
             </ion-thumbnail>
 
             <ion-label class="m-0 flex flex-col justify-center">
-              <h2 class="font-semibold text-base-900 m-0 leading-tight">{{ book.title }}</h2>
-              <p class="text-sm text-base-600 m-0 mt-0.5">{{ book.authors?.join(', ') }}</p>
+              <h2 class="font-semibold m-0 leading-tight">{{ book.title }}</h2>
+              <p class="text-sm m-0 mt-0.5" style="color: var(--ion-color-medium)">
+                {{ book.authors?.join(', ') }}
+              </p>
+
               <div class="mt-1.5 flex items-center">
                 <ion-badge
-                  color="primary"
+                  [color]="book.bookStatusColor"
                   class="flex items-center gap-1 px-2 py-0.5 text-xs rounded font-medium"
                 >
                   <ion-icon [name]="book.bookStatusIcon"></ion-icon>
@@ -42,6 +59,10 @@
                 </ion-badge>
               </div>
             </ion-label>
+
+            <ion-button slot="end" fill="clear" color="medium">
+              <ion-icon name="chevron-forward-outline"></ion-icon>
+            </ion-button>
           </ion-item>
         </ion-list>
       </cdk-virtual-scroll-viewport>
