@@ -1,0 +1,85 @@
+import { Component, inject, resource, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ScrollingModule } from '@angular/cdk/scrolling';
+import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
+import { addIcons } from 'ionicons';
+import {
+  book,
+  bookOutline,
+  checkmarkCircle,
+  removeCircle,
+  trash,
+  helpCircle,
+  chevronForwardOutline,
+  alertCircleOutline,
+} from 'ionicons/icons';
+import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
+import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonLabel, IonButton, IonBadge, SearchbarCustomEvent, IonHeader, IonToolbar, IonContent } from '@ionic/angular/standalone';
+
+@Component({
+  selector: 'app-book-list',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ScrollingModule,
+    BookPlaceholder,
+    IonSearchbar,
+    IonItem,
+    IonIcon,
+    IonList,
+    IonThumbnail,
+    IonSpinner,
+    IonLabel,
+    IonButton,
+    IonBadge
+  ],
+  templateUrl: './book-list.html',
+  styleUrls: ['./book-list.css'],
+})
+export class BookListComponent {
+  private bookRepo = inject(MemberBookRepository);
+  private searchQuery = signal('');
+
+  protected booksResource = resource({
+    loader: () => this.bookRepo.getAll(),
+  });
+
+  protected filteredBooks = computed(() => {
+    const books = this.booksResource.value() || [];
+    const query = this.searchQuery().toLowerCase().trim();
+
+    if (!query) return books;
+
+    return books.filter((b) => {
+      const safeTitle = b.title ? b.title.toLowerCase() : '';
+      const titleMatch = safeTitle.includes(query);
+
+      const safeAuthors = b.authors ? b.authors.join(' ').toLowerCase() : '';
+      const authorMatch = safeAuthors.includes(query);
+
+      return titleMatch || authorMatch;
+    });
+  });
+
+  constructor() {
+    addIcons({
+      book,
+      bookOutline,
+      checkmarkCircle,
+      removeCircle,
+      trash,
+      helpCircle,
+      chevronForwardOutline,
+      alertCircleOutline
+    });
+  }
+
+  onSearch(event: SearchbarCustomEvent) {
+    this.searchQuery.set(event.detail.value ?? '');
+  }
+
+  goToBookDetails(bookId: string) {
+    if (!bookId) return;
+    console.log('Kliknięto książkę o ID:', bookId);
+  }
+}
