@@ -1,9 +1,7 @@
 import { Component, inject, resource, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { IonicModule, SearchbarInputEventDetail } from '@ionic/angular';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
-import { MemberBook } from '../../../database/entities/member-book.entity';
 import { addIcons } from 'ionicons';
 import {
   book,
@@ -13,28 +11,40 @@ import {
   trash,
   helpCircle,
   chevronForwardOutline,
+  alertCircleOutline,
 } from 'ionicons/icons';
-import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
-import { IonSearchbarCustomEvent } from '@ionic/core';
+import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonLabel, IonButton, IonBadge, SearchbarCustomEvent, IonHeader, IonToolbar, IonContent } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [CommonModule, ScrollingModule, IonicModule, BookPlaceholder],
+  imports: [
+    CommonModule,
+    ScrollingModule,
+    BookPlaceholder,
+    IonSearchbar,
+    IonItem,
+    IonIcon,
+    IonList,
+    IonThumbnail,
+    IonSpinner,
+    IonLabel,
+    IonButton,
+    IonBadge
+  ],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
 export class BookListComponent {
   private bookRepo = inject(MemberBookRepository);
+  private searchQuery = signal('');
 
-  booksResource = resource({
+  protected booksResource = resource({
     loader: () => this.bookRepo.getAll(),
   });
 
-  searchQuery = signal('');
-
-  filteredBooks = computed(() => {
+  protected filteredBooks = computed(() => {
     const books = this.booksResource.value() || [];
     const query = this.searchQuery().toLowerCase().trim();
 
@@ -51,16 +61,6 @@ export class BookListComponent {
     });
   });
 
-  onSearch(event: any) {
-    const value = event.target.value ?? event.detail?.value ?? '';
-    this.searchQuery.set(value);
-  }
-
-  goToBookDetails(bookId: string | number | undefined) {
-    if (!bookId) return;
-    console.log('Kliknięto książkę o ID:', bookId);
-  }
-
   constructor() {
     addIcons({
       book,
@@ -70,6 +70,16 @@ export class BookListComponent {
       trash,
       helpCircle,
       chevronForwardOutline,
+      alertCircleOutline
     });
+  }
+
+  onSearch(event: SearchbarCustomEvent) {
+    this.searchQuery.set(event.detail.value ?? '');
+  }
+
+  goToBookDetails(bookId: string) {
+    if (!bookId) return;
+    console.log('Kliknięto książkę o ID:', bookId);
   }
 }

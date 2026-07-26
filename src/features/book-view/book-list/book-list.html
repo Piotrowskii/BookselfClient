@@ -1,27 +1,45 @@
-<ion-content class="m-0 p-0" [fullscreen]="true">
-  <!-- Pole wyszukiwania na samej górze -->
-  <ion-searchbar
-    placeholder="Szukaj po tytule lub autorze..."
-    (ionInput)="onSearch($event)"
-    [debounce]="250"
-  >
-  </ion-searchbar>
+<div class="flex flex-col h-full">
+  
+  <!-- SearchBar -->
+  <div class="grow-0">
+    <ion-searchbar
+      placeholder="Szukaj po tytule lub autorze..."
+      (ionInput)="onSearch($event)"
+      [debounce]="250"
+    >
+    </ion-searchbar>
+  </div>
 
+  <!-- Loading text -->
   @if (booksResource.isLoading()) {
     <div class="flex justify-center items-center h-full py-10">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
-  } @else {
-    @if (filteredBooks().length === 0) {
-      <div class="flex flex-col justify-center items-center h-full p-6 text-center">
-        <ion-icon name="book-outline" color="medium" class="text-6xl mb-3"></ion-icon>
-        <p class="text-lg font-medium">Brak wyników</p>
-        <p class="text-sm" style="color: var(--ion-color-medium)">
-          Nie znaleziono pasujących książek
-        </p>
-      </div>
-    } @else {
-      <cdk-virtual-scroll-viewport itemSize="85" class="h-full w-full">
+  } 
+  <!-- No book in the book list/Database -->
+  @else if((booksResource.value() ?? []).length === 0) {
+    <div class="flex flex-col justify-center items-center h-full p-6 text-center">
+      <ion-icon name="alert-circle-outline" color="medium" class="text-6xl mb-3"></ion-icon>
+      <p class="text-lg font-medium">Brak książek</p>
+      <p class="text-sm" style="color: var(--ion-color-medium)">
+        Nie posiadasz żadnych książek
+      </p>
+    </div>
+  } 
+  <!-- No results found in search -->
+  @else if (filteredBooks().length === 0){
+    <div class="flex flex-col justify-center items-center h-full p-6 text-center">
+      <ion-icon name="book-outline" color="medium" class="text-6xl mb-3"></ion-icon>
+      <p class="text-lg font-medium">Brak wyników</p>
+      <p class="text-sm" style="color: var(--ion-color-medium)">
+        Nie znaleziono pasujących książek
+      </p>
+    </div>
+  }
+  <!-- Filtered Book list -->
+  @else {
+    <div class="flex-1 min-h-0">
+      <cdk-virtual-scroll-viewport itemSize="81" class="h-full">
         <ion-list class="pt-0 pb-0 bg-transparent">
           <ion-item
             *cdkVirtualFor="let book of filteredBooks()"
@@ -32,9 +50,9 @@
               slot="start"
               class="my-2 w-12 h-16 m-0 mr-4 rounded overflow-hidden shadow-md"
             >
-              @if (book.isbnBook?.coverUrl) {
+              @if (book.isbnBook?.coverUrl; as coverUrl) {
                 <img
-                  [src]="book.isbnBook?.coverUrl"
+                  [src]="coverUrl"
                   alt="Okładka"
                   class="rounded object-cover w-full h-full"
                 />
@@ -60,12 +78,13 @@
               </div>
             </ion-label>
 
-            <ion-button slot="end" fill="clear" color="medium">
+            <ion-button slot="end" fill="clear" color="medium" (click)="goToBookDetails(book.id)">
               <ion-icon name="chevron-forward-outline"></ion-icon>
             </ion-button>
           </ion-item>
         </ion-list>
       </cdk-virtual-scroll-viewport>
-    }
+    </div>
   }
-</ion-content>
+  
+</div>

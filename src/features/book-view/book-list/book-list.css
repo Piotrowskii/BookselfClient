@@ -7,3 +7,7 @@ ion-list {
   padding-top: 0;
   padding-bottom: 0;
 }
+
+ion-item{
+  --min-height: 88px;
+}

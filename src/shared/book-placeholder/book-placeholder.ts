@@ -1,10 +1,16 @@
 import { Component } from '@angular/core';
-import { IonicModule } from '@ionic/angular';
+import { IonIcon } from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { helpCircle } from 'ionicons/icons';
 
 @Component({
   selector: 'app-book-placeholder',
   standalone: true,
-  imports: [IonicModule],
+  imports: [IonIcon],
   templateUrl: './book-placeholder.html',
 })
-export class BookPlaceholder {}
+export class BookPlaceholder {
+  constructor(){
+    addIcons({helpCircle});
+  }
+}
