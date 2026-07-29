@@ -1,0 +1,51 @@
+import { afterNextRender, Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, viewChild } from '@angular/core';
+import { injectStore } from 'angular-three';
+import { NgtsCameraControls } from 'angular-three-soba/controls';
+import * as THREE from 'three';
+import { LibraryService } from '../../../core/services/library-service';
+import { BookshelfScene } from "../bookshelf-scene/bookshelf-scene/bookshelf-scene";
+
+@Component({
+  selector: 'library-main-scene',
+  imports: [BookshelfScene, NgtsCameraControls],
+  templateUrl: './main-scene.html',
+  styleUrl: './main-scene.css',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+})
+export class MainScene {
+  private store = injectStore();
+  private cameraControls = viewChild.required(NgtsCameraControls);
+  private libraryService = inject(LibraryService);
+  
+
+  constructor(){
+    afterNextRender(() => {
+      this.applySoftShadows();
+      this.setInitialCameraSettings();
+    });
+
+    effect(() => {
+      const controls = this.cameraControls().controls();
+      const position = this.libraryService.cameraPosition();
+      const look = this.libraryService.cameraLookAt();
+
+      controls.setLookAt(
+        position.x, position.y, position.z,
+        look.x, look.y, look.z,
+        true
+      );
+    })
+  }
+
+  applySoftShadows(){
+    const gl = this.store.gl();
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
+
+  setInitialCameraSettings(){
+    const controls = this.cameraControls().controls();
+    controls.smoothTime = 0.5;
+    controls.enabled = false;
+  }
+}

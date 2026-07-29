@@ -1,6 +1,7 @@
 import { effect, inject, Injectable, resource, signal } from '@angular/core';
 import { BookshelfRepository } from '../../database/repositories/bookshelf-repository';
 import { ShelfBook } from '../../database/entities/shelf-book.entity';
+import * as THREE from 'three';
 
 @Injectable({
   providedIn: 'root',
@@ -13,6 +14,8 @@ export class LibraryService {
   });
   public selectedBookshelf = signal<BookshelfIdAndName | undefined>(undefined);
   public selectedBook = signal<ShelfBook | undefined>(undefined);
+  public cameraPosition = signal(new THREE.Vector3(0,0,0));
+  public cameraLookAt = signal(new THREE.Vector3(0,0,0));
 
   constructor(){
     effect(() => {
