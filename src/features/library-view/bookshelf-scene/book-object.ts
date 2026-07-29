@@ -37,7 +37,6 @@ export class BookObject {
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
-    console.log(this.shelfBook());
     this.libraryService.selectedBook.set(this.shelfBook());
     this.libraryService.selectedObject.set({object: event.eventObject, type: SelectionType.Book});
   }

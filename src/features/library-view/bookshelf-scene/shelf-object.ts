@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
-import { NgtObjectEvents, NgtSelect, NgtThreeEvent } from "angular-three";
-import { NgtsRoundedBox, NgtsRoundedBoxOptions } from "angular-three-soba/abstractions";
-import { ShelfBook } from "../../../database/entities/shelf-book.entity";
+import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
-import * as THREE from 'three';
 import { Shelf } from "../../../database/entities/shelf.entity";
 import { BookObject } from "./book-object";
 import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-shelf";
@@ -52,6 +49,5 @@ export class ShelfObject {
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
-    console.log(this.shelf());
   }
 }

@@ -68,7 +68,10 @@ export class BookshelfScene {
 
     effect(() => {
       const pos = this.libraryService.selectedObjectPosition();
-      if(pos === undefined) return;
+      if(pos === undefined){
+        this.setStartCameraPosition();
+        return;
+      }
 
       this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
       this.libraryService.cameraLookAt.set(pos);

@@ -129,6 +129,5 @@ export class BookshelfObject {
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
-    console.log(this.bookshelf());
   }
 }
