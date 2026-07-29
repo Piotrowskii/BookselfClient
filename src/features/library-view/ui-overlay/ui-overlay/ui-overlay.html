@@ -1,7 +1,7 @@
 <div class="w-max h-max">
-  @if (libraryService.selectedBook(); as shelfBook) {
+  @if (libraryService.selectedBook(); as book) {
     <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full md:w-2/3 xl:w-2/4 2xl:w-2/5 flex items-center justify-center p-5">
-      <library-ui-book-card [book]="shelfBook.memberBook" class="min-w-full"></library-ui-book-card>
+      <library-ui-book-card [book]="book.memberBook" class="min-w-full"></library-ui-book-card>
     </div>
   }
 </div>

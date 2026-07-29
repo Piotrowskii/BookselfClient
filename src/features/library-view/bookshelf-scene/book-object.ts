@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, input, viewChild } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import { LibraryService } from "../../../core/services/library-service";
 import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-book";
+import { SelectionType } from "../../../enums/library/selection-type";
 
 @Component({
   selector: 'library-book-object',
@@ -38,5 +39,6 @@ export class BookObject {
     event.stopPropagation();
     console.log(this.shelfBook());
     this.libraryService.selectedBook.set(this.shelfBook());
+    this.libraryService.selectedObject.set({object: event.eventObject, type: SelectionType.Book});
   }
 }

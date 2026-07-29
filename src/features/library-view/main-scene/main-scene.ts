@@ -4,10 +4,13 @@ import { NgtsCameraControls } from 'angular-three-soba/controls';
 import * as THREE from 'three';
 import { LibraryService } from '../../../core/services/library-service';
 import { BookshelfScene } from "../bookshelf-scene/bookshelf-scene/bookshelf-scene";
+import { Environment } from '../../../environments/environment.development';
+import { NgtsGizmoHelper, NgtsGizmoViewport } from 'angular-three-soba/gizmos';
+import { LibraryLightHelper } from '../helpers/library-light-helper';
 
 @Component({
   selector: 'library-main-scene',
-  imports: [BookshelfScene, NgtsCameraControls],
+  imports: [BookshelfScene, NgtsCameraControls, NgtsGizmoViewport, LibraryLightHelper, NgtsGizmoHelper ],
   templateUrl: './main-scene.html',
   styleUrl: './main-scene.css',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -16,7 +19,8 @@ export class MainScene {
   private store = injectStore();
   private cameraControls = viewChild.required(NgtsCameraControls);
   private libraryService = inject(LibraryService);
-  
+
+  protected environment = inject(Environment);
 
   constructor(){
     afterNextRender(() => {

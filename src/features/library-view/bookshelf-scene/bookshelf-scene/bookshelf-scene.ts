@@ -4,20 +4,16 @@ import {
   ChangeDetectionStrategy,
   inject,
   resource,
-  viewChild,
-  effect,
-  signal,
   afterNextRender,
+  effect,
 } from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
-import { NgtsCameraControls, NgtsCanvasScrollContent } from 'angular-three-soba/controls';
 import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
 import { NgtsGizmoHelper, NgtsGizmoViewport  } from 'angular-three-soba/gizmos';
 import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
 import { LIBRARY_CONSTANTS } from '../../../../shared/library-constants';
 import { LibraryService } from '../../../../core/services/library-service';
 import { BookshelfObject } from '../bookshelf-object';
-import { LibraryLightHelper } from '../../helpers/library-light-helper';
 import * as THREE from 'three';
 import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-decoration-1";
 import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-background-scene';
@@ -31,9 +27,7 @@ import { Environment } from '../../../../environments/environment.development';
     NgtArgs,
     NgtsEnvironment,
     NgtsGizmoHelper,
-    NgtsGizmoViewport,
     BookshelfObject,
-    LibraryLightHelper,
     SimpleBookshelfDecoration1,
     SimpleBookshelfBackgroundScene,
   ],
@@ -71,6 +65,14 @@ export class BookshelfScene {
     });
 
     this.setStartCameraPosition();
+
+    effect(() => {
+      const pos = this.libraryService.selectedObjectPosition();
+      if(pos === undefined) return;
+
+      this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
+      this.libraryService.cameraLookAt.set(pos);
+    });
   }
 
   setLightTarget(){

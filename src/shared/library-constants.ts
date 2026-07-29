@@ -12,6 +12,8 @@ export const LIBRARY_CONSTANTS = {
 
   BOOKSHELF_THICKNESS: 0.5,
 
+  CAMERA_BOOKSHELF_DISTANCE: 14,
+
   get SHELF_WIDTH(): number{
     return ((this.SHELF_BOOK_GAP + this.BOOK_WIDTH) * this.SHELF_BOOK_WIDTH) - this.SHELF_BOOK_GAP;
   },
