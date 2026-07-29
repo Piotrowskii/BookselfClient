@@ -35,7 +35,8 @@ export class BookshelfRepository {
         'shelves',
         'shelves.shelfBooks',
         'shelves.shelfBooks.memberBook',
-        'shelves.shelfBooks.memberBook.isbnBook'
+        'shelves.shelfBooks.memberBook.isbnBook',
+        'shelves.shelfBooks.shelf'
       ]
     });
   }
