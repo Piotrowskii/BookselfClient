@@ -35,7 +35,9 @@ import { LibraryService } from "../../../core/services/library-service";
       }
 
       @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
-        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.BOOK_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
+        @let bookPoistionZ = i === selectedBookIndex() ? PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP : -PARAMS.BOOK_DEPTH_GAP/2;
+
+        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
       }
     </ngt-group>
   `,

@@ -10,10 +10,11 @@ import * as THREE from 'three';
 @Component({
   selector: 'library-book-object',
   template: `
-    <ngt-mesh #bookMesh castShadow receiveShadow 
-      [position.x]="position().x" 
+  <!-- [position.x]="position().x" 
       [position.y]="position().y" 
-      [position.z]="position().z"
+      [position.z]="position().z" -->
+    <ngt-mesh #bookMesh castShadow receiveShadow 
+      
       (click)="onClick($event)"
     >
       <assets-simple-bookshelf-book 
@@ -34,6 +35,9 @@ export class BookObject {
   public position = input.required<Position3D>();
 
   private mesh = viewChild.required<ElementRef<THREE.Mesh>>("bookMesh");
+  private animationFrameId: number | undefined;
+  //to instantly set initial position
+  private isInitialized = false;
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected libraryService = inject(LibraryService);
@@ -46,7 +50,47 @@ export class BookObject {
       if (this.isSelected()){
         this.libraryService.selectedObject.set({object: this.mesh().nativeElement, type: SelectionType.Book});
       }
+      this.animatePositionChange();
     })
+  }
+
+  private animatePositionChange(){
+    const targetPos = this.position();
+    const mesh = this.mesh().nativeElement;
+
+    if(!this.isInitialized){
+      mesh.position.set(targetPos.x, targetPos.y, targetPos.z);
+      this.isInitialized = true;
+      return;
+    }
+
+    let lastTime = performance.now();
+
+    if(this.animationFrameId !== undefined){
+      cancelAnimationFrame(this.animationFrameId);
+    }
+
+    const animateToPosition = ((time: number) => {
+      const delta = (time - lastTime) / 1000;
+      lastTime = time;
+
+      const speed = this.PARAMS.BOOK_ANIMATION_SPEED * delta;
+      const current = mesh.position;
+
+      current.x = THREE.MathUtils.lerp(current.x , targetPos.x, speed);
+      current.y = THREE.MathUtils.lerp(current.y , targetPos.y, speed);
+      current.z = THREE.MathUtils.lerp(current.z , targetPos.z, speed);
+
+      const distance = current.distanceTo(new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z));
+
+      if (distance < 0.01){
+        current.set(targetPos.x, targetPos.y, targetPos.z);
+      }
+
+      this.animationFrameId = requestAnimationFrame(animateToPosition);
+    });
+
+    this.animationFrameId = requestAnimationFrame(animateToPosition);
   }
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){

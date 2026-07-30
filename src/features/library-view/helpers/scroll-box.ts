@@ -46,6 +46,13 @@ export class LibraryScrollBox {
   private last = new THREE.Vector2();
   private accumulated = new THREE.Vector2();
   private lastEmit = 0;
+
+  //momentum
+  private velocity = new THREE.Vector2();
+  private lastTime = 0;
+  private speed = 0;
+  private swingDirection = new THREE.Vector2();
+  private momentumFrameId: number | null = null;
   
   protected material = new THREE.MeshStandardMaterial({
     color: 0xff0000, 
@@ -56,11 +63,19 @@ export class LibraryScrollBox {
   onPointerDown(event: NgtThreeEvent<PointerEvent>){
     event.stopPropagation();
 
+    if (this.momentumFrameId !== null) {
+      cancelAnimationFrame(this.momentumFrameId);
+      this.momentumFrameId = null;
+    }
+
     this.dragging = true;
     this.start.set(event.clientX, event.clientY);
     this.last.copy(this.start);
     this.accumulated.set(0,0);
     this.lastEmit = performance.now();
+
+    this.velocity.set(0,0);
+    this.lastTime = performance.now();
   }
 
   onPointerMove(event: NgtThreeEvent<PointerEvent>){
@@ -70,6 +85,16 @@ export class LibraryScrollBox {
 
     const current = new THREE.Vector2(event.clientX, event.clientY);
     const delta = current.clone().sub(this.last);
+
+    //momentum 
+    const deltaNow = performance.now();
+    const dt = (deltaNow - this.lastTime) / 1000;
+    if(dt > 0){
+      const currentVelocity = delta.clone().divideScalar(dt);
+      this.velocity.lerp(currentVelocity, 0.3);
+    }
+    this.lastTime = deltaNow;
+    //momentum ^
 
     this.last.copy(current);
     this.accumulated.add(delta);
@@ -94,7 +119,32 @@ export class LibraryScrollBox {
   onPointerUp(event: NgtThreeEvent<PointerEvent>){
     this.dragging = false;
     this.accumulated.set(0,0);
+
+    if (this.velocity.length() > 0){
+      this.startMomentum();
+    }
+
     event.stopPropagation();
   }
+
+  startMomentum(){
+    this.speed = this.velocity.length();
+    this.swingDirection = this.velocity.clone().normalize();
+
+    const animate = (() => {
+      if (this.speed < 1000){
+        return;
+      }
+
+      console.log(this.swingDirection);
+      this.scroll.emit(this.swingDirection);
+
+      this.speed -= 250;
+      this.momentumFrameId = requestAnimationFrame(animate);
+    })
+
+    this.momentumFrameId = requestAnimationFrame(animate);
+  }
+
 
 }
