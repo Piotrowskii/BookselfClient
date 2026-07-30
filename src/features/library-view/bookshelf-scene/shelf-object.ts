@@ -26,7 +26,7 @@ import { LibraryService } from "../../../core/services/library-service";
       @if(libraryService.selectedBook() !== undefined && libraryService.selectedBook()!.shelf.id === shelf().id ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -0.2}" 
-          [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP, depth: PARAMS.SHELF_TOTAL_DEPTH}"
+          [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 3, depth: PARAMS.SHELF_TOTAL_DEPTH}"
           [emitInterval]="50"
           [treshold]="10"
           (scroll)="onShelfScroll($event)"

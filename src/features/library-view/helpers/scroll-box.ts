@@ -1,6 +1,7 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, input, output } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, input, output, OnDestroy, DestroyRef, inject, computed } from '@angular/core';
 import { NgtArgs, NgtThreeEvent } from 'angular-three';
 import * as THREE from 'three';
+import { Environment } from '../../../environments/environment.development';
 
 
 
@@ -11,16 +12,13 @@ import * as THREE from 'three';
       [position.x]="position().x"
       [position.y]="position().y"
       [position.z]="position().z"
-      [material]="material"
+      [material]="material()"
 
       (pointerup)="onPointerUp($event)"
       (pointerdown)="onPointerDown($event)"
       (pointermove)="onPointerMove($event)"
       (pointerleave)="onPointerUp($event)"
       (pointercancel)="onPointerUp($event)"
-    
-
-      ()
     >
       <ngt-box-geometry *args="[
         dimensions().width,
@@ -34,117 +32,125 @@ import * as THREE from 'three';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class LibraryScrollBox {
+export class LibraryScrollBox implements OnDestroy{
   public position = input.required<Position3D>();
   public dimensions = input.required<Dimensions3D>();
-  public treshold = input<number>(0.2);
-  public emitInterval = input<number>(50);
+  public treshold = input<number>(100);
   public scroll = output<THREE.Vector2>();
 
+  private environment = inject(Environment);
+
   private dragging = false;
-  private start = new THREE.Vector2();
   private last = new THREE.Vector2();
   private accumulated = new THREE.Vector2();
-  private lastEmit = 0;
-
-  //momentum
   private velocity = new THREE.Vector2();
   private lastTime = 0;
-  private speed = 0;
-  private swingDirection = new THREE.Vector2();
-  private momentumFrameId: number | null = null;
+  private animationFrameId: number | undefined;
+
+  private friction = 0.90;
+  private forceDampening = 0.4;
   
-  protected material = new THREE.MeshStandardMaterial({
-    color: 0xff0000, 
-    transparent: true,
-    opacity: 0.25
-  });
+  protected material = computed(() => {
+    if(this.environment.libraryDebugView()){
+      return new THREE.MeshStandardMaterial({
+        color: 0xff0000, 
+        transparent: true,
+        opacity: 0.25
+      });
+    }
+    else{
+      return new THREE.MeshStandardMaterial({
+        color: 0xffffff, 
+        transparent: true,
+        opacity: 0
+      }); 
+    }
+  })
 
   onPointerDown(event: NgtThreeEvent<PointerEvent>){
     event.stopPropagation();
 
-    if (this.momentumFrameId !== null) {
-      cancelAnimationFrame(this.momentumFrameId);
-      this.momentumFrameId = null;
+    if(this.animationFrameId){
+      cancelAnimationFrame(this.animationFrameId);
     }
 
     this.dragging = true;
-    this.start.set(event.clientX, event.clientY);
-    this.last.copy(this.start);
+    this.last.set(event.clientX, event.clientY);
     this.accumulated.set(0,0);
-    this.lastEmit = performance.now();
-
     this.velocity.set(0,0);
     this.lastTime = performance.now();
   }
 
   onPointerMove(event: NgtThreeEvent<PointerEvent>){
-    if (!this.dragging){
-      return;
-    }
+    if (!this.dragging) return;  
+    event.stopPropagation();
 
     const current = new THREE.Vector2(event.clientX, event.clientY);
-    const delta = current.clone().sub(this.last);
-
-    //momentum 
-    const deltaNow = performance.now();
-    const dt = (deltaNow - this.lastTime) / 1000;
-    if(dt > 0){
-      const currentVelocity = delta.clone().divideScalar(dt);
-      this.velocity.lerp(currentVelocity, 0.3);
-    }
-    this.lastTime = deltaNow;
-    //momentum ^
-
-    this.last.copy(current);
-    this.accumulated.add(delta);
+    const delta = current.clone().sub(this.last).multiplyScalar(this.forceDampening);
 
     const now = performance.now();
+    const dt = Math.max(now - this.lastTime, 1);
 
-    if(now - this.lastEmit < this.emitInterval()) return;
+    const currentVelocity = delta.clone().divideScalar(dt);
+    
+    const baseAlpha = 0.4;
+    const lerpAlpha = 1 - Math.pow(1 - baseAlpha, dt / 16.66);
+    this.velocity.lerp(currentVelocity, lerpAlpha);
 
-    const distance = this.accumulated.length();
-    if(distance < this.treshold()) return;
+    this.last.copy(current);
+    this.lastTime = now;
 
-    // Emiting normalized directions
-    const direction = this.accumulated.clone().normalize();
-    this.scroll.emit(direction);
-
-    this.accumulated.set(0,0);
-    this.lastEmit = now;
-
-    event.stopPropagation();
+    this.processMovement(delta);
   }
 
   onPointerUp(event: NgtThreeEvent<PointerEvent>){
-    this.dragging = false;
-    this.accumulated.set(0,0);
+    if (!this.dragging) return;
+    event.stopPropagation();
 
-    if (this.velocity.length() > 0){
-      this.startMomentum();
+    this.dragging = false;
+    this.lastTime = performance.now();
+
+    this.momentumLoop();
+  }
+
+  private processMovement(delta: THREE.Vector2){
+    this.accumulated.add(delta);
+    const threshold = this.treshold();
+
+    while (Math.abs(this.accumulated.x) >= threshold) {
+      const dirX = Math.sign(this.accumulated.x);
+      this.scroll.emit(new THREE.Vector2(dirX, 0))
+      this.accumulated.x -= dirX * threshold;
     }
 
-    event.stopPropagation();
+    while (Math.abs(this.accumulated.y) >= threshold) {
+      const dirY = Math.sign(this.accumulated.y);
+      this.scroll.emit(new THREE.Vector2(0, dirY));
+      this.accumulated.y -= dirY * threshold;
+    }
   }
 
-  startMomentum(){
-    this.speed = this.velocity.length();
-    this.swingDirection = this.velocity.clone().normalize();
+  private momentumLoop = (() => {
+    const now = performance.now();
+    const dt = Math.max(now - this.lastTime, 1);
+    this.lastTime = now;
 
-    const animate = (() => {
-      if (this.speed < 1000){
-        return;
-      }
+    const frictionFactor = Math.pow(this.friction, dt);
+    this.velocity.multiplyScalar(frictionFactor);
 
-      console.log(this.swingDirection);
-      this.scroll.emit(this.swingDirection);
+    const delta = this.velocity.clone().multiplyScalar(dt);
+    this.processMovement(delta);
 
-      this.speed -= 250;
-      this.momentumFrameId = requestAnimationFrame(animate);
-    })
+    if(this.velocity.lengthSq() > 0.05){
+      this.animationFrameId = requestAnimationFrame(this.momentumLoop);
+    }
+    else{
+      this.accumulated.set(0,0);
+    }
+  })
 
-    this.momentumFrameId = requestAnimationFrame(animate);
+  ngOnDestroy(): void {
+    if (this.animationFrameId) cancelAnimationFrame(this.animationFrameId);
   }
-
 
 }

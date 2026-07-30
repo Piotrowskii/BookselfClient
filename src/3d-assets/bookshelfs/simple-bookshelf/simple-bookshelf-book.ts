@@ -79,7 +79,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
     });
 
     const isSelected = this.isSelected();
-    return isSelected ? selectedBookCoverMaterial : randomMeterial;
+    return isSelected ? randomMeterial : randomMeterial;
   });
   protected pagesSize = 0.95; //% of the whole book dimensions
 

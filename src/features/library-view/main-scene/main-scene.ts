@@ -49,7 +49,7 @@ export class MainScene {
 
   setInitialCameraSettings(){
     const controls = this.cameraControls().controls();
-    controls.smoothTime = 0.25;
+    controls.smoothTime = 0.1; //0.25 - normally, 0.1 - for books
     controls.enabled = false;
   }
 }

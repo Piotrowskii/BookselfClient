@@ -10,12 +10,11 @@ import * as THREE from 'three';
 @Component({
   selector: 'library-book-object',
   template: `
-  <!-- [position.x]="position().x" 
-      [position.y]="position().y" 
-      [position.z]="position().z" -->
     <ngt-mesh #bookMesh castShadow receiveShadow 
-      
-      (click)="onClick($event)"
+      (pointerup)="onPointerUp($event)"
+      (pointerdown)="onPointerDown($event)"
+      (pointerleave)="onPointerLeave($event)"
+      (pointercancel)="onPointerLeave($event)"
     >
       <assets-simple-bookshelf-book 
         [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
@@ -38,6 +37,7 @@ export class BookObject {
   private animationFrameId: number | undefined;
   //to instantly set initial position
   private isInitialized = false;
+  private wantsToSelect = false;
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected libraryService = inject(LibraryService);
@@ -93,7 +93,21 @@ export class BookObject {
     this.animationFrameId = requestAnimationFrame(animateToPosition);
   }
 
-  protected onClick(event: NgtThreeEvent<MouseEvent>){
+  protected onPointerUp(event: NgtThreeEvent<MouseEvent>){
+    if(this.wantsToSelect){
+      this.onSelect();
+    }
+  }
+
+  protected onPointerLeave(event: NgtThreeEvent<MouseEvent>){
+    this.wantsToSelect = false;
+  }
+
+  protected onPointerDown(event: NgtThreeEvent<MouseEvent>){
+    this.wantsToSelect = true;
+  }
+
+  protected onSelect(){
     this.libraryService.selectedBook.set(this.shelfBook());
   }
 }
