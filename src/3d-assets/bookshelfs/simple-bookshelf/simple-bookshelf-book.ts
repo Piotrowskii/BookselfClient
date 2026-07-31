@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, viewChild } from "@angular/core";
-import { NgtArgs, NgtSelectionApi } from "angular-three";
+import { injectStore, NgtArgs, NgtSelectionApi } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { bookPagesMaterial, selectedBookCoverMaterial } from "./simple-bookshelf-materials";
 import * as THREE from 'three';
@@ -7,7 +7,7 @@ import * as THREE from 'three';
 @Component({
   selector: 'assets-simple-bookshelf-book',
   template: `
-    <ngt-group>
+    <ngt-group #bookGroup>
 
       <!-- pages -->
       <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="bookPagesMaterial"
@@ -22,7 +22,7 @@ import * as THREE from 'three';
       </ngt-mesh>
 
       <!-- Back cover -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
+      <ngt-mesh #bookBack castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
         [position.z]="dimensions().depth/2 - this.coverThicness()/2"
       >
         <ngt-box-geometry *args="[dimensions().width - this.coverThicness()*2, dimensions().height, coverThicness()]" >
@@ -38,7 +38,7 @@ import * as THREE from 'three';
       </ngt-mesh>
 
       <!-- Right Side -->
-      <ngt-mesh #mesh2 castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
+      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
         [position.x]="+dimensions().width/2 - coverThicness()/2"
       >
         <ngt-box-geometry *args="[coverThicness(), dimensions().height, dimensions().depth]" >
@@ -55,6 +55,7 @@ import * as THREE from 'three';
 export class SimpleBookshelfBook extends BookshelfPart {
   public isSelected = input<boolean>(false);
 
+  protected back = viewChild.required<ElementRef<THREE.Group>>('bookBack');
   protected coverThicness = computed(() => {
     const d = this.dimensions();
     return d.width * 0.18; //18%

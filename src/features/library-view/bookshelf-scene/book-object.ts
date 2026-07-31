@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, untracked, viewChild } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";

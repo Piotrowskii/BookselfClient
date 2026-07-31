@@ -27,6 +27,14 @@ export class LibraryService {
 
   public cameraPosition = signal(new THREE.Vector3(0,0,0));
   public cameraLookAt = signal(new THREE.Vector3(0,0,0));
+  public cameraSpeed = computed(() => {
+    const selected = this.selectedObject();
+    if (selected === undefined) return 0.25;
+    switch (selected.type){
+      case SelectionType.Book:
+        return 0.1;
+    }
+  })
 
   constructor(){
     effect(() => {
