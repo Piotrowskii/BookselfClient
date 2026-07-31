@@ -20,22 +20,15 @@
 />
 <!-- Floor -->
 <ngt-mesh receiveShadow [rotation]="[-PI / 2, 0, 0]">
-  <ngt-plane-geometry *args="[500, 500]" />
+  <ngt-plane-geometry *args="[1000, 1000]" />
   <ngt-mesh-standard-material color="#eeeeee" [metalness]="1"/>
 </ngt-mesh>
-
-
-<!-- Gizmo -->
-<ngts-gizmo-helper>
-  <ng-template gizmoHelperContent>
-    <ngts-gizmo-viewport [options]="{ axisColors: ['red', 'green', 'blue'] }" />
-  </ng-template>
-</ngts-gizmo-helper>
 
 <!-- Lights -->
 <ngt-directional-light
   castShadow
   [position]="[-5,20,45]"
+  [target]="lightTarget"
   [intensity]="2"
   [shadow.mapSize.width]="4096"
   [shadow.mapSize.height]="4096"
@@ -52,8 +45,5 @@
   [shadow.normalBias]="0.02"
   
 />
-<library-light-helper></library-light-helper>
 
 
-<!-- Camera -->
-<ngts-camera-controls/>

@@ -1,9 +1,9 @@
 <ion-content [fullscreen]="true">
     <div class="relative w-full h-full">
     
-        <ngt-canvas [shadows]="true" [frameloop]="frameloop()" class="w-full h-full">
+        <ngt-canvas [shadows]="true" [frameloop]="frameloop()" class="w-full h-full three-canvas">
             <ng-template canvasContent let-canvas let-host="host">
-                <library-bookshelf-scene></library-bookshelf-scene>
+                <library-main-scene></library-main-scene>
             </ng-template>
         </ngt-canvas>
 

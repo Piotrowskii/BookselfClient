@@ -1,47 +1,58 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, ElementRef, input, viewChild } from "@angular/core";
-import { NgtArgs, NgtSelectionApi } from "angular-three";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
+import {  NgtArgs } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
-import { bookPagesMaterial, selectedBookCoverMaterial } from "./simple-bookshelf-materials";
+import { bookPagesMaterial } from "./simple-bookshelf-materials";
 import * as THREE from 'three';
 
 @Component({
   selector: 'assets-simple-bookshelf-book',
   template: `
-    <ngt-group>
+    <ngt-group #bookGroup>
+      
+      @if(isSelected()){
+        <ngt-mesh 
+          [position.y]="(dimensions().height / 2) + 0.2"
+          [rotation.x]="PI" 
+          [position.z]="0.1"
+          [material]="pointerMaterial"
+        >
+          <ngt-cone-geometry *args="[0.15, 0.3, 6]" />
+        </ngt-mesh>
+      }
 
       <!-- pages -->
       <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="bookPagesMaterial"
-        [position.z]="-this.coverThicness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
+        [position.z]="-this.coverThickness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
       >
         <ngt-box-geometry *args="[
-          dimensions().width - this.coverThicness()*2,
+          dimensions().width - this.coverThickness()*2,
           dimensions().height - (dimensions().height * (1 - pagesSize)),
-          dimensions().depth - this.coverThicness() - (dimensions().depth * (1 - pagesSize))
+          dimensions().depth - this.coverThickness() - (dimensions().depth * (1 - pagesSize))
           ]" >
         </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Back cover -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
-        [position.z]="dimensions().depth/2 - this.coverThicness()/2"
+      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
+        [position.z]="dimensions().depth/2 - this.coverThickness()/2"
       >
-        <ngt-box-geometry *args="[dimensions().width - this.coverThicness()*2, dimensions().height, coverThicness()]" >
+        <ngt-box-geometry *args="[dimensions().width - this.coverThickness()*2, dimensions().height, coverThickness()]" >
         </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Left Side -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
-        [position.x]="-dimensions().width/2 + coverThicness()/2"
+      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
+        [position.x]="-dimensions().width/2 + coverThickness()/2"
       >
-        <ngt-box-geometry *args="[coverThicness(), dimensions().height, dimensions().depth]" >
+        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth]" >
         </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Right Side -->
-      <ngt-mesh #mesh2 castShadow receiveShadow [visible]="visible()" [material]="coverColor()" 
-        [position.x]="+dimensions().width/2 - coverThicness()/2"
+      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
+        [position.x]="+dimensions().width/2 - coverThickness()/2"
       >
-        <ngt-box-geometry *args="[coverThicness(), dimensions().height, dimensions().depth]" >
+        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth]" >
         </ngt-box-geometry>
       </ngt-mesh>
     </ngt-group>
@@ -55,12 +66,20 @@ import * as THREE from 'three';
 export class SimpleBookshelfBook extends BookshelfPart {
   public isSelected = input<boolean>(false);
 
-  protected coverThicness = computed(() => {
+  protected PI = Math.PI;
+  protected coverThickness = computed(() => {
     const d = this.dimensions();
     return d.width * 0.18; //18%
   });
+  protected coverColor: THREE.MeshStandardMaterial;
+  protected pagesSize = 0.95; //% of the whole book dimensions
+  protected bookPagesMaterial = bookPagesMaterial;
+  protected pointerMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffffff
+  })
 
-  protected coverColor = computed(() => {
+  constructor(){
+    super();
     const bookCoverColors = [
       0x1e3a5f,
       0x2f5d50,
@@ -78,13 +97,6 @@ export class SimpleBookshelfBook extends BookshelfPart {
       roughness: 0.7,
     });
 
-    const isSelected = this.isSelected();
-    return isSelected ? selectedBookCoverMaterial : randomMeterial;
-  });
-  protected pagesSize = 0.95; //% of the whole book dimensions
-
-  protected selectedBookCoverMaterial = selectedBookCoverMaterial;
-  protected bookPagesMaterial = bookPagesMaterial;
-
-  
+    this.coverColor = randomMeterial;
+  }
 }

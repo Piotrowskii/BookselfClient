@@ -1,0 +1,13 @@
+<library-bookshelf-scene></library-bookshelf-scene>
+
+<ngts-camera-controls #controls/>
+<!-- Debug helpers -->
+@if (environment.libraryDebugView()) {
+  <!-- Gizmo -->
+  <ngts-gizmo-helper>
+    <ng-template gizmoHelperContent>
+      <ngts-gizmo-viewport [options]="{ axisColors: ['red', 'green', 'blue'] }" />
+    </ng-template>
+  </ngts-gizmo-helper>
+  <library-light-helper></library-light-helper>
+}

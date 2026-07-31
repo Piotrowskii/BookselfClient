@@ -1,12 +1,12 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
-import { NgtObjectEvents, NgtSelect, NgtThreeEvent } from "angular-three";
-import { NgtsRoundedBox, NgtsRoundedBoxOptions } from "angular-three-soba/abstractions";
-import { ShelfBook } from "../../../database/entities/shelf-book.entity";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, Signal } from "@angular/core";
+import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
-import * as THREE from 'three';
 import { Shelf } from "../../../database/entities/shelf.entity";
 import { BookObject } from "./book-object";
 import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-shelf";
+import { LibraryScrollBox } from "../helpers/scroll-box";
+import * as THREE from 'three';
+import { LibraryService } from "../../../core/services/library-service";
 
 @Component({
   selector: 'library-shelf-object',
@@ -23,14 +23,27 @@ import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-books
       >
       </assets-simple-bookshelf-shelf>
 
+      @if(libraryService.selectedBook() !== undefined && libraryService.selectedBook()!.shelf.id === shelf().id ){
+        <library-scroll-box-helper 
+          [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
+          [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
+          [emitInterval]="50"
+          [treshold]="10"
+          (scroll)="onShelfScroll($event)"
+          >
+        </library-scroll-box-helper>
+      }
+
       @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
-        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: -PARAMS.BOOK_DEPTH_GAP/2}"[shelfBook]="shelfBook"></library-book-object>
+        @let bookPoistionZ = i === selectedBookIndex() ? PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP : -PARAMS.BOOK_DEPTH_GAP/2;
+
+        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
       }
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -39,7 +52,13 @@ export class ShelfObject {
   public position = input.required<Position3D>();
   public showShelfModel = input(true);
 
+  protected libraryService = inject(LibraryService);
   protected PARAMS = LIBRARY_CONSTANTS;
+  protected selectedBookIndex: Signal<number | undefined> = computed(() => {
+    const selected = this.libraryService.selectedBook();
+    if (selected === undefined) return undefined;
+    return this.shelf().shelfBooks.findIndex(x => x.id === selected.id);
+  });
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
@@ -50,8 +69,28 @@ export class ShelfObject {
     return (this.PARAMS.SHELF_HEIGHT/2) + (this.PARAMS.BOOK_HEIGHT/2);
   }
 
+  get scrollBoxPositionY(){
+    return this.PARAMS.BOOK_HEIGHT/2 + this.PARAMS.SHELF_TOP_GAP/2 + this.PARAMS.SHELF_HEIGHT/2;
+  }
+
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
-    console.log(this.shelf());
+  }
+
+  protected onShelfScroll(direction: THREE.Vector2){
+    //RIGHT
+    if (direction.x > 0)  this.selectNextBook(-1);
+    //LEFT
+    if (direction.x < 0) this.selectNextBook(1);
+  }
+
+  selectNextBook(indexOffset: number){
+    const currentIndex = this.selectedBookIndex();
+    if (currentIndex === undefined || currentIndex + indexOffset === -1) return;
+
+    const rightBook = this.shelf().shelfBooks.at(currentIndex + indexOffset);
+    if (rightBook === undefined) return;
+
+    this.libraryService.selectedBook.set(rightBook);
   }
 }

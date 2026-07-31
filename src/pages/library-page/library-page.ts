@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent, ViewWillEnter, ViewDidLeave } from "@ionic/angular/standalone";
 import { NgtCanvas } from "angular-three/dom";
-import { BookshelfScene } from '../../features/library-view/bookshelf-scene/bookshelf-scene/bookshelf-scene';
 import { UiOverlay } from '../../features/library-view/ui-overlay/ui-overlay/ui-overlay';
+import { MainScene } from "../../features/library-view/main-scene/main-scene";
 
 @Component({
   selector: 'app-library-page',
-  imports: [IonContent, NgtCanvas, BookshelfScene, UiOverlay],
+  imports: [IonContent, NgtCanvas, UiOverlay, MainScene],
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
