@@ -1,5 +1,4 @@
 <div class="flex flex-col h-full">
-  
   <!-- SearchBar -->
   <div class="grow-0">
     <ion-searchbar
@@ -15,19 +14,17 @@
     <div class="flex justify-center items-center h-full py-10">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
-  } 
+  }
   <!-- No book in the book list/Database -->
-  @else if((booksResource.value() ?? []).length === 0) {
+  @else if ((booksResource.value() ?? []).length === 0) {
     <div class="flex flex-col justify-center items-center h-full p-6 text-center">
       <ion-icon name="alert-circle-outline" color="medium" class="text-6xl mb-3"></ion-icon>
       <p class="text-lg font-medium">Brak książek</p>
-      <p class="text-sm" style="color: var(--ion-color-medium)">
-        Nie posiadasz żadnych książek
-      </p>
+      <p class="text-sm" style="color: var(--ion-color-medium)">Nie posiadasz żadnych książek</p>
     </div>
-  } 
+  }
   <!-- No results found in search -->
-  @else if (filteredBooks().length === 0){
+  @else if (filteredBooks().length === 0) {
     <div class="flex flex-col justify-center items-center h-full p-6 text-center">
       <ion-icon name="book-outline" color="medium" class="text-6xl mb-3"></ion-icon>
       <p class="text-lg font-medium">Brak wyników</p>
@@ -51,11 +48,7 @@
               class="my-2 w-12 h-16 m-0 mr-4 rounded overflow-hidden shadow-md"
             >
               @if (book.isbnBook?.coverUrl; as coverUrl) {
-                <img
-                  [src]="coverUrl"
-                  alt="Okładka"
-                  class="rounded object-cover w-full h-full"
-                />
+                <img [src]="coverUrl" alt="Okładka" class="rounded object-cover w-full h-full" />
               } @else {
                 <app-book-placeholder></app-book-placeholder>
               }
@@ -86,5 +79,18 @@
       </cdk-virtual-scroll-viewport>
     </div>
   }
-  
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="m-4 mb-15">
+    <ion-fab-button (click)="isFormVisible.set(true)">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  @if (isFormVisible()) {
+    <app-add-book-form
+      (closeForm)="isFormVisible.set(false)"
+      class="absolute inset-0 z-50 bg-black block w-full h-full"
+    >
+    </app-add-book-form>
+  }
 </div>

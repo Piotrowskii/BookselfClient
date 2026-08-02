@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { addIcons } from 'ionicons';
+import { AddBookForm } from '../add-book-form/add-book-form';
 import {
   book,
   bookOutline,
@@ -12,9 +13,26 @@ import {
   helpCircle,
   chevronForwardOutline,
   alertCircleOutline,
+  add,
 } from 'ionicons/icons';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
-import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonLabel, IonButton, IonBadge, SearchbarCustomEvent, IonHeader, IonToolbar, IonContent } from '@ionic/angular/standalone';
+import {
+  IonSearchbar,
+  IonItem,
+  IonIcon,
+  IonList,
+  IonThumbnail,
+  IonSpinner,
+  IonLabel,
+  IonButton,
+  IonBadge,
+  SearchbarCustomEvent,
+  IonHeader,
+  IonToolbar,
+  IonContent,
+  IonFab,
+  IonFabButton,
+} from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-book-list',
@@ -31,7 +49,10 @@ import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonL
     IonSpinner,
     IonLabel,
     IonButton,
-    IonBadge
+    IonBadge,
+    IonFab,
+    IonFabButton,
+    AddBookForm,
   ],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
@@ -39,6 +60,7 @@ import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonL
 export class BookListComponent {
   private bookRepo = inject(MemberBookRepository);
   private searchQuery = signal('');
+  isFormVisible = signal(false);
 
   protected booksResource = resource({
     loader: () => this.bookRepo.getAll(),
@@ -70,7 +92,8 @@ export class BookListComponent {
       trash,
       helpCircle,
       chevronForwardOutline,
-      alertCircleOutline
+      alertCircleOutline,
+      add,
     });
   }
 
