@@ -6,6 +6,8 @@ import {
   resource,
   afterNextRender,
   effect,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
@@ -41,6 +43,7 @@ export class BookshelfScene {
   private libraryService = inject(LibraryService);
   private store = injectStore();
 
+  protected bookshelfGroup = viewChild<ElementRef<THREE.Group>>('bookshelfGroup');
   protected PI = Math.PI;
   protected environment = inject(Environment);
   protected PARAMS = LIBRARY_CONSTANTS;
@@ -104,9 +107,32 @@ export class BookshelfScene {
     scene.add(hemisphere);
   }
 
+  // If this ever get's changed to calculations based on real 3d object width and height
+  // remember to exclude ScrollBoxHelper from calculations
   setStartCameraPosition(){
-    this.libraryService.cameraPosition.set(new THREE.Vector3(0,8,12));
-    this.libraryService.cameraLookAt.set(new THREE.Vector3(0,8,0));
+    const bookshelf = this.currentBookshelf.value();
+    const camera = this.store.camera();
+    if (bookshelf === null || bookshelf === undefined || !(camera instanceof THREE.PerspectiveCamera)){
+      this.libraryService.cameraPosition.set(new THREE.Vector3(0,8,12));
+      this.libraryService.cameraLookAt.set(new THREE.Vector3(0,8,0));
+      return;
+    }
+
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+
+    const bookshelfHeight = this.PARAMS.SHELF_SPACING * bookshelf.shelves.length + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
+    const bookshelfWidth = this.PARAMS.SHELF_WIDTH + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
+
+    const distanceHeight = (bookshelfHeight / 2) / Math.tan(vFov / 2);
+    const distanceWidth = (bookshelfWidth / 2) / Math.tan(hFov / 2);
+
+    const heightOffset = 1.2;
+    const distance = Math.max(distanceHeight, distanceWidth);
+
+
+    this.libraryService.cameraPosition.set(new THREE.Vector3(0,bookshelfHeight/2, distance * heightOffset));
+    this.libraryService.cameraLookAt.set(new THREE.Vector3(0,bookshelfHeight/2, 0));
   }
 
 }
