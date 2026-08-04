@@ -7,6 +7,8 @@ import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-books
 import { LibraryScrollBox } from "../helpers/scroll-box";
 import * as THREE from 'three';
 import { LibraryService } from "../../../core/services/library-service";
+import { Environment } from "../../../environments/environment.development";
+import { BookTextInfo } from "../helpers/book-text-info";
 
 @Component({
   selector: 'library-shelf-object',
@@ -36,14 +38,17 @@ import { LibraryService } from "../../../core/services/library-service";
 
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPoistionZ = i === selectedBookIndex() ? PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP : -PARAMS.BOOK_DEPTH_GAP/2;
-
         <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
+        
+        @if(environment.libraryDebugView()){
+          <library-book-text-info-helper [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
+        }
       }
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -52,6 +57,7 @@ export class ShelfObject {
   public position = input.required<Position3D>();
   public showShelfModel = input(true);
 
+  protected environment = inject(Environment);
   protected libraryService = inject(LibraryService);
   protected PARAMS = LIBRARY_CONSTANTS;
   protected sortedBooks = computed(() => {
@@ -74,12 +80,6 @@ export class ShelfObject {
 
   get scrollBoxPositionY(){
     return this.PARAMS.BOOK_HEIGHT/2 + this.PARAMS.SHELF_TOP_GAP/2 + this.PARAMS.SHELF_HEIGHT/2;
-  }
-
-  constructor(){
-    setTimeout(() => {
-      this.shelf().shelfBooks[0].order = 5;
-    }, 1000)
   }
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){

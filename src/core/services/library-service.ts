@@ -37,7 +37,7 @@ export class LibraryService {
       case SelectionType.Book:
         return 0.1;
     }
-  })
+  });
 
   constructor(){
     effect(() => {

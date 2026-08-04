@@ -5,6 +5,8 @@ import { SelectionType } from '../../../../enums/library/selection-type';
 import { IonButton, IonIcon } from '@ionic/angular/standalone';
 import {addIcons} from 'ionicons';
 import { arrowUndo, closeOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
+import { LibraryEditService } from '../../../../core/services/library-edit-service';
+import { LibraryEditMode } from '../../../../enums/library/library-edit-mode';
 
 @Component({
   selector: 'library-ui-edit-overlay',
@@ -14,8 +16,10 @@ import { arrowUndo, closeOutline, saveOutline, swapHorizontalOutline, trashBinOu
 })
 export class UiEditOverlay {
   protected libraryService = inject(LibraryService);
+  protected libEditService = inject(LibraryEditService);
   protected LibraryMode = LibraryMode;
   protected SelectionType = SelectionType;
+  protected LibraryEditMode = LibraryEditMode;
 
   constructor(){
     addIcons({saveOutline, closeOutline, trashBinOutline, swapHorizontalOutline, arrowUndo});
@@ -47,5 +51,6 @@ export class UiEditOverlay {
 
   discardChanges(){
     this.libraryService.libraryMode.set(LibraryMode.View);
+    this.libEditService.editMode.set(LibraryEditMode.Disabled);
   }
 }

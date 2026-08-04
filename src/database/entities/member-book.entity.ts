@@ -39,6 +39,10 @@ export class MemberBook extends SyncEntity{
   @OneToOne(() => ShelfBook, sb => sb.memberBook, { nullable: true})
   shelfBook?: ShelfBook | null;
 
+  get bookTitle(): string{
+    return this.isbnBook?.title ?? this.title;
+  }
+
   get hasCover(): boolean{
     const coverUrl = this.isbnBook?.coverUrl;
     return coverUrl != undefined && coverUrl != null;
