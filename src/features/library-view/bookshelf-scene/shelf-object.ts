@@ -34,7 +34,7 @@ import { LibraryService } from "../../../core/services/library-service";
         </library-scroll-box-helper>
       }
 
-      @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
+      @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPoistionZ = i === selectedBookIndex() ? PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP : -PARAMS.BOOK_DEPTH_GAP/2;
 
         <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
@@ -54,6 +54,9 @@ export class ShelfObject {
 
   protected libraryService = inject(LibraryService);
   protected PARAMS = LIBRARY_CONSTANTS;
+  protected sortedBooks = computed(() => {
+    return [...this.shelf().shelfBooks].sort((a,b) => a.order - b.order);
+  })
   protected selectedBookIndex: Signal<number | undefined> = computed(() => {
     const selected = this.libraryService.selectedBook();
     if (selected === undefined) return undefined;
@@ -71,6 +74,12 @@ export class ShelfObject {
 
   get scrollBoxPositionY(){
     return this.PARAMS.BOOK_HEIGHT/2 + this.PARAMS.SHELF_TOP_GAP/2 + this.PARAMS.SHELF_HEIGHT/2;
+  }
+
+  constructor(){
+    setTimeout(() => {
+      this.shelf().shelfBooks[0].order = 5;
+    }, 1000)
   }
 
   protected onClick(event: NgtThreeEvent<MouseEvent>){

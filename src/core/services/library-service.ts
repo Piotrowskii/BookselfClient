@@ -4,12 +4,15 @@ import { ShelfBook } from '../../database/entities/shelf-book.entity';
 import * as THREE from 'three';
 import { SelectedObject } from '../../types/library/selected-object';
 import { SelectionType } from '../../enums/library/selection-type';
+import { LibraryMode } from '../../enums/library/library-mode';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LibraryService {
   private bookshelfRepository = inject(BookshelfRepository);
+
+  public libraryMode = signal(LibraryMode.View);
   public aviableBookshelves = resource({
     loader: ({params}) => this.bookshelfRepository.getAllIdsAndNames()
   });

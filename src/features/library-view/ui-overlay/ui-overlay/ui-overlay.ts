@@ -1,20 +1,19 @@
 import { Component, inject } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
-import { BookCard } from '../book-card/book-card';
-import { IonButton, IonIcon } from "@ionic/angular/standalone";
 import { addIcons } from 'ionicons';
 import { arrowUndo, arrowUndoOutline } from 'ionicons/icons';
+import { LibraryMode } from '../../../../enums/library/library-mode';
+import { UiViewOverlay } from "../ui-view-overlay/ui-view-overlay";
+import { UiEditOverlay } from "../ui-edit-overlay/ui-edit-overlay";
+import { IonButton, IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'library-ui-overlay',
-  imports: [BookCard, IonButton, IonIcon],
+  imports: [UiViewOverlay, UiEditOverlay],
   templateUrl: './ui-overlay.html',
   styleUrl: './ui-overlay.css',
 })
 export class UiOverlay {
   protected libraryService = inject(LibraryService);
-  
-  constructor(){
-    addIcons({arrowUndo});
-  }
+  protected readonly LibraryMode = LibraryMode;
 }

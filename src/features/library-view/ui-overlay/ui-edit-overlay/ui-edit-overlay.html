@@ -1,0 +1,26 @@
+@if(libraryService.libraryMode() === LibraryMode.EditOrder){
+  
+}
+@else if(libraryService.libraryMode() === LibraryMode.Edit && libraryService.selectedObject()?.type === SelectionType.Book){
+  <div class="flex w-full justify-center gap-3">
+    <ion-button class="normal-case pointer-events-auto size-16" color="primary" shape="round" (click)="cancelBookSelection()">
+      <ion-icon slot="icon-only" name="arrow-undo" class="size-8"></ion-icon>
+    </ion-button>
+    <ion-button class="normal-case pointer-events-auto size-16" color="tertiary" shape="round" (click)="enableBookOrderMovement()">
+      <ion-icon slot="icon-only" name="swap-horizontal-outline" class="size-8"></ion-icon>
+    </ion-button>
+    <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="removeBook()">
+      <ion-icon slot="icon-only" name="trash-bin-outline" class="size-8"></ion-icon>
+    </ion-button>
+  </div>
+}
+@else {
+  <div class="flex w-full justify-center gap-3">
+    <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="discardChanges()">
+      <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
+    </ion-button>
+    <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="saveChanges()">
+      <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
+    </ion-button>
+  </div>
+}

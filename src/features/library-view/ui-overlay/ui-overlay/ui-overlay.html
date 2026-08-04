@@ -1,17 +1,9 @@
 <div class="flex flex-col fixed bottom-0  w-full gap-4 p-5 pointer-events-none">
-  @if (libraryService.selectedObject()){
-    <div class="self-end">
-      <ion-button class="size-16 normal-case pointer-events-auto"  shape="round" (click)="libraryService.unselectObject()">
-        <div>
-          <ion-icon name="arrow-undo" class="size-6"></ion-icon>
-          <p class="text-md">Wróć</p>
-        </div>
-      </ion-button>
-    </div>
+  
+  @if (libraryService.libraryMode() === LibraryMode.View){
+    <library-ui-view-overlay></library-ui-view-overlay>
   }
-  @if (libraryService.selectedBook(); as book) {
-    <div class="w-full self-center md:w-2/3 xl:w-2/4 2xl:w-2/5 flex items-center justify-center">
-      <library-ui-book-card [book]="book.memberBook" class="min-w-full pointer-events-auto"></library-ui-book-card>
-    </div>
+  @else{
+    <library-ui-edit-overlay></library-ui-edit-overlay>
   }
 </div>
