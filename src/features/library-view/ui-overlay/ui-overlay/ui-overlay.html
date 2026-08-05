@@ -1,6 +1,6 @@
 <div class="pointer-events-none">
   
-  @if (libraryService.libraryMode() === LibraryMode.View){
+  @if (bookshelfService.viewMode() === ViewMode.View){
     <library-ui-view-overlay></library-ui-view-overlay>
   }
   @else{

@@ -1,11 +1,8 @@
 import { Component, inject } from '@angular/core';
-import { LibraryService } from '../../../../core/services/library-service';
-import { addIcons } from 'ionicons';
-import { arrowUndo, arrowUndoOutline } from 'ionicons/icons';
-import { LibraryMode } from '../../../../enums/library/library-mode';
 import { UiViewOverlay } from "../ui-view-overlay/ui-view-overlay";
 import { UiEditOverlay } from "../ui-edit-overlay/ui-edit-overlay";
-import { IonButton, IonIcon } from '@ionic/angular/standalone';
+import { ViewMode } from '../../../../enums/library/view-mode';
+import { BookshelfService } from '../../../../core/services/bookshelf-service';
 
 @Component({
   selector: 'library-ui-overlay',
@@ -14,6 +11,6 @@ import { IonButton, IonIcon } from '@ionic/angular/standalone';
   styleUrl: './ui-overlay.css',
 })
 export class UiOverlay {
-  protected libraryService = inject(LibraryService);
-  protected readonly LibraryMode = LibraryMode;
+  protected bookshelfService = inject(BookshelfService);
+  protected readonly ViewMode = ViewMode;
 }

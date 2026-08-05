@@ -6,11 +6,10 @@ import { BookObject } from "./book-object";
 import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-shelf";
 import { LibraryScrollBox } from "../helpers/scroll-box";
 import * as THREE from 'three';
-import { LibraryService } from "../../../core/services/library-service";
 import { Environment } from "../../../environments/environment.development";
 import { BookTextInfo } from "../helpers/book-text-info";
-import { LibraryEditService } from "../../../core/services/library-edit-service";
-import { LibraryEditMode } from "../../../enums/library/library-edit-mode";
+import { BookshelfService } from "../../../core/services/bookshelf-service";
+import { ViewMode } from "../../../enums/library/view-mode";
 
 @Component({
   selector: 'library-shelf-object',
@@ -27,7 +26,7 @@ import { LibraryEditMode } from "../../../enums/library/library-edit-mode";
       >
       </assets-simple-bookshelf-shelf>
 
-      @if(libraryService.selectedBook() !== undefined && libraryService.selectedBook()!.shelf.id === shelf().id ){
+      @if(bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelf.id === shelf().id ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
           [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
@@ -60,18 +59,16 @@ export class ShelfObject {
   public showShelfModel = input(true);
 
   protected environment = inject(Environment);
-  protected libraryService = inject(LibraryService);
+  protected bookshelfService = inject(BookshelfService);
   protected PARAMS = LIBRARY_CONSTANTS;
   protected sortedBooks = computed(() => {
     return [...this.shelf().shelfBooks].sort((a,b) => a.order - b.order);
   })
   protected selectedBookIndex: Signal<number | undefined> = computed(() => {
-    const selected = this.libraryService.selectedBook();
+    const selected = this.bookshelfService.selectedBook();
     if (selected === undefined) return undefined;
     return this.sortedBooks().findIndex(x => x.id === selected.id);
   });
-
-  private libEditService = inject(LibraryEditService);
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
@@ -93,11 +90,11 @@ export class ShelfObject {
   protected onShelfScroll(direction: THREE.Vector2){
     const offset = direction.x > 0 ? -1 : 1;
 
-    if(this.libEditService.editMode() !== LibraryEditMode.EditBookOrder){
+    if(this.bookshelfService.viewMode() !== ViewMode.EditBookOrder){
       this.selectNextBook(offset);
     }
     else{
-      this.libEditService.changeBookOrder(offset);
+      this.bookshelfService.changeBookOrder(offset);
     }
 
     // //RIGHT
@@ -113,6 +110,6 @@ export class ShelfObject {
     const nextBook = this.sortedBooks().at(currentIndex + indexOffset);
     if (nextBook === undefined) return;
 
-    this.libraryService.selectedBook.set(nextBook);
+    this.bookshelfService.selectedBook.set(nextBook);
   }
 }

@@ -6,6 +6,7 @@ import { LibraryService } from "../../../core/services/library-service";
 import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-book";
 import { SelectionType } from "../../../enums/library/selection-type";
 import * as THREE from 'three';
+import { BookshelfService } from "../../../core/services/bookshelf-service";
 
 @Component({
   selector: 'library-book-object',
@@ -41,8 +42,9 @@ export class BookObject {
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected libraryService = inject(LibraryService);
+  protected bookshelfService = inject(BookshelfService);
   protected isSelected = computed(() => {
-    return this.libraryService.selectedBook()?.id === this.shelfBook().id;
+    return this.bookshelfService.selectedBook()?.id === this.shelfBook().id;
   })
 
   constructor(){
@@ -108,7 +110,7 @@ export class BookObject {
   }
 
   protected onSelect(){
-    if(this.libraryService.disableBookSelection()) return;
-    this.libraryService.selectedBook.set(this.shelfBook());
+    if(this.bookshelfService.disableBookSelection()) return;
+    this.bookshelfService.selectedBook.set(this.shelfBook());
   }
 }

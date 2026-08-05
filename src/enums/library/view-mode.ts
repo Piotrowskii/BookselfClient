@@ -1,5 +1,5 @@
-export enum LibraryEditMode {
-  Disabled,
+export enum ViewMode{
+  View,
   Edit,
   EditBookOrder,
   EditShelfOrder

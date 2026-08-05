@@ -4,9 +4,9 @@ import { IonButton, IonIcon } from '@ionic/angular/standalone';
 import { BookCard } from '../book-card/book-card';
 import { addIcons } from 'ionicons';
 import { arrowUndo, pencil } from 'ionicons/icons';
-import { LibraryMode } from '../../../../enums/library/library-mode';
-import { LibraryEditService } from '../../../../core/services/library-edit-service';
-import { LibraryEditMode } from '../../../../enums/library/library-edit-mode';
+import { BookshelfService } from '../../../../core/services/bookshelf-service';
+import { ViewMode } from '../../../../enums/library/view-mode';
+import { SelectionType } from '../../../../enums/library/selection-type';
 
 @Component({
   selector: 'library-ui-view-overlay',
@@ -15,16 +15,26 @@ import { LibraryEditMode } from '../../../../enums/library/library-edit-mode';
   styleUrl: './ui-view-overlay.css',
 })
 export class UiViewOverlay {
-  private libEditService = inject(LibraryEditService);
+  protected bookshelfService = inject(BookshelfService);
   protected libraryService = inject(LibraryService);
- 
 
   constructor(){
     addIcons({arrowUndo, pencil});
   }
 
   enableEditMode(){
-    this.libraryService.libraryMode.set(LibraryMode.Edit);
-    this.libEditService.editMode.set(LibraryEditMode.Edit);
+    this.bookshelfService.viewMode.set(ViewMode.Edit);
+  }
+
+  unselectObject(){
+    const selected = this.libraryService.selectedObject();
+    this.libraryService.unselectObject();
+
+    if(selected === undefined) return;
+    switch(selected.type){
+      case SelectionType.Book:
+        this.bookshelfService.selectedBook.set(undefined);
+        break;
+    }
   }
 }
