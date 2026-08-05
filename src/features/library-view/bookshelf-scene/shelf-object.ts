@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, Signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, Signal } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import { Shelf } from "../../../database/entities/shelf.entity";
@@ -66,7 +66,7 @@ export class ShelfObject {
   protected selectedBookIndex: Signal<number | undefined> = computed(() => {
     const selected = this.libraryService.selectedBook();
     if (selected === undefined) return undefined;
-    return this.shelf().shelfBooks.findIndex(x => x.id === selected.id);
+    return this.sortedBooks().findIndex(x => x.id === selected.id);
   });
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
@@ -97,9 +97,9 @@ export class ShelfObject {
     const currentIndex = this.selectedBookIndex();
     if (currentIndex === undefined || currentIndex + indexOffset === -1) return;
 
-    const rightBook = this.shelf().shelfBooks.at(currentIndex + indexOffset);
-    if (rightBook === undefined) return;
+    const nextBook = this.sortedBooks().at(currentIndex + indexOffset);
+    if (nextBook === undefined) return;
 
-    this.libraryService.selectedBook.set(rightBook);
+    this.libraryService.selectedBook.set(nextBook);
   }
 }

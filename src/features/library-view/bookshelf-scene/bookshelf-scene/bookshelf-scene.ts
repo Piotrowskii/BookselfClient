@@ -8,6 +8,7 @@ import {
   effect,
   viewChild,
   ElementRef,
+  computed,
 } from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
@@ -20,6 +21,8 @@ import * as THREE from 'three';
 import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-decoration-1";
 import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-background-scene';
 import { Environment } from '../../../../environments/environment.development';
+import { LibraryMode } from '../../../../enums/library/library-mode';
+import { LibraryEditService } from '../../../../core/services/library-edit-service';
 
 
 
@@ -41,6 +44,7 @@ import { Environment } from '../../../../environments/environment.development';
 export class BookshelfScene {
   private bookshelfRepository = inject(BookshelfRepository);
   private libraryService = inject(LibraryService);
+  private libEditService = inject(LibraryEditService);
   private store = injectStore();
 
   protected bookshelfGroup = viewChild<ElementRef<THREE.Group>>('bookshelfGroup');
@@ -48,12 +52,12 @@ export class BookshelfScene {
   protected environment = inject(Environment);
   protected PARAMS = LIBRARY_CONSTANTS;
   protected lightTarget = new THREE.Object3D();
-  protected currentBookshelf = resource({
-    params: () => {
-      const selected = this.libraryService.selectedBookshelf();
-      return selected ? { id: selected.id } : undefined;
-    },
-    loader: ({params}) => this.bookshelfRepository.getOneWithBooks(params.id)
+  protected currentBookshelf = computed(() => {
+    const selected = this.libraryService.selectedBookshelf.value();
+    const active = this.libEditService.activeBookshelf.value();
+    const mode = this.libraryService.libraryMode();
+
+    return mode === LibraryMode.View ? selected : active;
   });
 
   constructor(){
@@ -110,7 +114,7 @@ export class BookshelfScene {
   // If this ever get's changed to calculations based on real 3d object width and height
   // remember to exclude ScrollBoxHelper from calculations
   setStartCameraPosition(){
-    const bookshelf = this.currentBookshelf.value();
+    const bookshelf = this.currentBookshelf();
     const camera = this.store.camera();
     if (bookshelf === null || bookshelf === undefined || !(camera instanceof THREE.PerspectiveCamera)){
       this.libraryService.cameraPosition.set(new THREE.Vector3(0,8,12));

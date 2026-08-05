@@ -17,7 +17,14 @@ export class LibraryService {
     loader: ({params}) => this.bookshelfRepository.getAllIdsAndNames()
   });
 
-  public selectedBookshelf = signal<BookshelfIdAndName | undefined>(undefined);
+  public selectedBookshelfId = signal<BookshelfIdAndName | undefined>(undefined);
+  public selectedBookshelf = resource({
+    params: () => {
+      const id  =this.selectedBookshelfId()?.id;
+      return id !== undefined ? {id: id} : undefined;
+    },
+    loader: ({params}) => this.bookshelfRepository.getOneWithBooks(params.id)
+  });
   public selectedBook = signal<ShelfBook | undefined>(undefined);
   public selectedObject = signal<SelectedObject | undefined>(undefined);
   public selectedObjectPosition: Signal<THREE.Vector3 | undefined> = computed(() => {
@@ -47,8 +54,8 @@ export class LibraryService {
         return;
       }
 
-      if(this.selectedBookshelf() === undefined){
-        this.selectedBookshelf.set(bookshelves[0]);
+      if(this.selectedBookshelfId() === undefined){
+        this.selectedBookshelfId.set(bookshelves[0]);
       }
     })
   }

@@ -15,6 +15,7 @@ import { IonBadge } from '@ionic/angular/standalone';
 })
 export class BookCard {
   public book = input.required<MemberBook>();
+  public smallVersion = input(false);
 
   constructor(){
     addIcons({calendar, book, heart, heartOutline, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, calendarOutline})

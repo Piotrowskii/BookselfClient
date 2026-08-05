@@ -1,5 +1,5 @@
 <!-- Objects -->
-@if (currentBookshelf.value(); as bookshelf) {
+@if (currentBookshelf(); as bookshelf) {
   <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
 }
 <ngt-group [position.x]="6.5" [position.z]="0.5">

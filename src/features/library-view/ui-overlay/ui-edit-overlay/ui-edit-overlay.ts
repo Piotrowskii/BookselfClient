@@ -7,10 +7,11 @@ import {addIcons} from 'ionicons';
 import { arrowUndo, closeOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { LibraryEditService } from '../../../../core/services/library-edit-service';
 import { LibraryEditMode } from '../../../../enums/library/library-edit-mode';
+import { BookCard } from "../book-card/book-card";
 
 @Component({
   selector: 'library-ui-edit-overlay',
-  imports: [IonButton, IonIcon],
+  imports: [IonButton, IonIcon, BookCard],
   templateUrl: './ui-edit-overlay.html',
   styleUrl: './ui-edit-overlay.css',
 })

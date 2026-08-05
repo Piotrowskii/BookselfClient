@@ -1,26 +1,40 @@
-@if(libEditService.editMode() === LibraryEditMode.EditBookOrder){
-  
-}
-@else if(libraryService.libraryMode() === LibraryMode.Edit && libraryService.selectedObject()?.type === SelectionType.Book){
-  <div class="flex w-full justify-center gap-3">
-    <ion-button class="normal-case pointer-events-auto size-16" color="primary" shape="round" (click)="cancelBookSelection()">
-      <ion-icon slot="icon-only" name="arrow-undo" class="size-8"></ion-icon>
-    </ion-button>
-    <ion-button class="normal-case pointer-events-auto size-16" color="tertiary" shape="round" (click)="enableBookOrderMovement()">
-      <ion-icon slot="icon-only" name="swap-horizontal-outline" class="size-8"></ion-icon>
-    </ion-button>
-    <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="removeBook()">
-      <ion-icon slot="icon-only" name="trash-bin-outline" class="size-8"></ion-icon>
-    </ion-button>
+<!-- Edit mode label -->
+<div class="w-full h-2 bg-green-400 flex justify-center">
+  <div class="w-1/2 h-10 bg-green-400 rounded-b-full flex items-center justify-center text-black font-bold">
+    <div>TRYB EDYTOWANIA</div>
   </div>
-}
-@else {
-  <div class="flex w-full justify-center gap-3">
-    <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="discardChanges()">
-      <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
-    </ion-button>
-    <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="saveChanges()">
-      <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
-    </ion-button>
-  </div>
-}
+</div>
+
+
+<div class="flex flex-col fixed bottom-0 w-full">
+  @if(libEditService.editMode() === LibraryEditMode.EditBookOrder){
+    
+  }
+  @else if(libraryService.libraryMode() === LibraryMode.Edit && libraryService.selectedObject()?.type === SelectionType.Book){
+    <div class="flex flex-row gap-2 p-2 w-full">
+      <library-ui-book-card [book]="libraryService.selectedBook()?.memberBook!" [smallVersion]="true" class="grow self-end"></library-ui-book-card>
+      <div class="flex flex-col justify-center gap-3">
+        <ion-button class="normal-case pointer-events-auto size-16" color="primary" shape="round" (click)="cancelBookSelection()">
+          <ion-icon slot="icon-only" name="arrow-undo" class="size-8"></ion-icon>
+        </ion-button>
+        <ion-button class="normal-case pointer-events-auto size-16" color="tertiary" shape="round" (click)="enableBookOrderMovement()">
+          <ion-icon slot="icon-only" name="swap-horizontal-outline" class="size-8"></ion-icon>
+        </ion-button>
+        <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="removeBook()">
+          <ion-icon slot="icon-only" name="trash-bin-outline" class="size-8"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  }
+  @else {
+    <div class="flex w-full justify-center gap-3 p-4">
+      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="discardChanges()">
+        <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
+      </ion-button>
+      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="saveChanges()">
+        <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
+      </ion-button>
+    </div>
+  }
+</div>
+
