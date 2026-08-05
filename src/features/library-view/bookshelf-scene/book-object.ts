@@ -108,6 +108,7 @@ export class BookObject {
   }
 
   protected onSelect(){
+    if(this.libraryService.disableBookSelection()) return;
     this.libraryService.selectedBook.set(this.shelfBook());
   }
 }

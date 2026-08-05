@@ -8,7 +8,21 @@
 
 <div class="flex flex-col fixed bottom-0 w-full">
   @if(libEditService.editMode() === LibraryEditMode.EditBookOrder){
-    
+    <div class="flex flex-row justify-center gap-3 p-4">
+      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="cancelBookOrder()">
+        <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
+      </ion-button>
+      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="saveBookOrder()" >
+        <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
+      </ion-button>
+      <div class="w-1 rounded-2xl bg-(--ion-color-medium)"></div>
+      <ion-button class="normal-case pointer-events-auto size-16" color="primary" shape="round" (click)="changeBookOrderUp()">
+        <ion-icon slot="icon-only" name="arrow-up-outline" class="size-8"></ion-icon>
+      </ion-button>
+      <ion-button class="normal-case pointer-events-auto size-16" color="primary" shape="round" (click)="changeBookOrderDown()">
+        <ion-icon slot="icon-only" name="arrow-down-outline" class="size-8"></ion-icon>
+      </ion-button>
+    </div>
   }
   @else if(libraryService.libraryMode() === LibraryMode.Edit && libraryService.selectedObject()?.type === SelectionType.Book){
     <div class="flex flex-row gap-2 p-2 w-full">

@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { LibraryService } from "../../../core/services/library-service";
 import { Environment } from "../../../environments/environment.development";
 import { BookTextInfo } from "../helpers/book-text-info";
+import { LibraryEditService } from "../../../core/services/library-edit-service";
+import { LibraryEditMode } from "../../../enums/library/library-edit-mode";
 
 @Component({
   selector: 'library-shelf-object',
@@ -69,6 +71,8 @@ export class ShelfObject {
     return this.sortedBooks().findIndex(x => x.id === selected.id);
   });
 
+  private libEditService = inject(LibraryEditService);
+
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
     return -this.PARAMS.SHELF_WIDTH / 2 + this.PARAMS.BOOK_WIDTH / 2;
@@ -87,10 +91,19 @@ export class ShelfObject {
   }
 
   protected onShelfScroll(direction: THREE.Vector2){
-    //RIGHT
-    if (direction.x > 0)  this.selectNextBook(-1);
-    //LEFT
-    if (direction.x < 0) this.selectNextBook(1);
+    const offset = direction.x > 0 ? -1 : 1;
+
+    if(this.libEditService.editMode() !== LibraryEditMode.EditBookOrder){
+      this.selectNextBook(offset);
+    }
+    else{
+      this.libEditService.changeBookOrder(offset);
+    }
+
+    // //RIGHT
+    // if (direction.x > 0)  this.selectNextBook(-1);
+    // //LEFT
+    // if (direction.x < 0) this.selectNextBook(1);
   }
 
   selectNextBook(indexOffset: number){

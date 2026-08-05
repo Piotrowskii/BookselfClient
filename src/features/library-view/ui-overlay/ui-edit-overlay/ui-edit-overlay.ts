@@ -4,7 +4,7 @@ import { LibraryMode } from '../../../../enums/library/library-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
 import { IonButton, IonIcon } from '@ionic/angular/standalone';
 import {addIcons} from 'ionicons';
-import { arrowUndo, closeOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
+import { arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, closeOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { LibraryEditService } from '../../../../core/services/library-edit-service';
 import { LibraryEditMode } from '../../../../enums/library/library-edit-mode';
 import { BookCard } from "../book-card/book-card";
@@ -23,26 +23,36 @@ export class UiEditOverlay {
   protected LibraryEditMode = LibraryEditMode;
 
   constructor(){
-    addIcons({saveOutline, closeOutline, trashBinOutline, swapHorizontalOutline, arrowUndo});
+    addIcons({saveOutline, closeOutline, trashBinOutline, swapHorizontalOutline, arrowUndo, arrowUpOutline, arrowDownOutline});
+  }
+
+  changeBookOrderUp(){
+
+  }
+
+  changeBookOrderDown(){
+
+  }
+
+  saveBookOrder(){
+
+  }
+
+  cancelBookOrder(){
+    this.libEditService.cancelBookOrderChange();
   }
 
   cancelBookSelection(){
     this.libraryService.unselectObject();
   }
 
-  cancelBookOrderMovement(){
-
-  }
-
   enableBookOrderMovement(){
-
+    const selectedBook = this.libraryService.selectedBook();
+    if(selectedBook === undefined) return;
+    this.libEditService.selectBookForOrderChange(selectedBook);
   }
 
   removeBook(){
-
-  }
-
-  saveBookOrder(){
 
   }
 

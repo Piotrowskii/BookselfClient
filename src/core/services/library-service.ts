@@ -34,6 +34,7 @@ export class LibraryService {
     selected.object.getWorldPosition(pos);
     return pos;
   });
+  public disableBookSelection = signal(false);
 
   public cameraPosition = signal(new THREE.Vector3(0,0,0));
   public cameraLookAt = signal(new THREE.Vector3(0,0,0));
