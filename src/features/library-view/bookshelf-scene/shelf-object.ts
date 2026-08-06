@@ -26,7 +26,10 @@ import { ViewMode } from "../../../enums/library/view-mode";
       >
       </assets-simple-bookshelf-shelf>
 
-      @if(bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id ){
+      <!-- First check if moves based on edit mode, second based on normal view -->
+      @if( (bookshelfService.viewMode() !== ViewMode.View && bookshelfService.currentlyMovedBook()?.shelfId === shelf().id) 
+        || (bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id) 
+      ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
           [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
@@ -58,6 +61,7 @@ export class ShelfObject {
   public position = input.required<Position3D>();
   public showShelfModel = input(true);
 
+  protected ViewMode = ViewMode;
   protected environment = inject(Environment);
   protected bookshelfService = inject(BookshelfService);
   protected PARAMS = LIBRARY_CONSTANTS;

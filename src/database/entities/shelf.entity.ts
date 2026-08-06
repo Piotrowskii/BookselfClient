@@ -2,9 +2,11 @@ import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMan
 import { Bookshelf } from './bookshelf.entity';
 import { ShelfBook } from './shelf-book.entity';
 import { SyncEntity } from './abstractions/sync-entity';
+import { immerable } from 'immer';
 
 @Entity('Shelves')
 export class Shelf extends SyncEntity{
+  [immerable] = true;
 
   @Column({type: 'integer', nullable: false})
   order!: number;

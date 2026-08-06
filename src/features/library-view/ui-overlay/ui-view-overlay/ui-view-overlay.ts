@@ -23,7 +23,7 @@ export class UiViewOverlay {
   }
 
   enableEditMode(){
-    this.bookshelfService.viewMode.set(ViewMode.Edit);
+    this.bookshelfService.enterEditMode();
   }
 
   unselectObject(){

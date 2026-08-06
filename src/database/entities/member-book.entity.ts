@@ -10,9 +10,11 @@ import { IsbnBook } from './isbn-book.entity';
 import { ShelfBook } from './shelf-book.entity';
 import { MemberBookStatus } from './enums/member-book-status';
 import { SyncEntity } from './abstractions/sync-entity';
+import { immerable } from 'immer';
 
 @Entity('MemberBooks')
 export class MemberBook extends SyncEntity{
+  [immerable] = true;
 
   @Column({type: 'boolean', nullable: false})
   isFavourite!: boolean;

@@ -26,19 +26,11 @@ export class UiEditOverlay {
   }
 
   changeBookOrderUp(){
-
+    this.bookshelfService.changeBookShelf(1);
   }
 
   changeBookOrderDown(){
-
-  }
-
-  saveBookOrder(){
-
-  }
-
-  cancelBookOrder(){
-    this.bookshelfService.cancelBookOrderChange();
+    this.bookshelfService.changeBookShelf(-1); 
   }
 
   cancelBookSelection(){
@@ -56,7 +48,7 @@ export class UiEditOverlay {
   enableBookOrderMovement(){
     const selectedBook = this.bookshelfService.selectedBook();
     if(selectedBook === undefined) return;
-    this.bookshelfService.selectBookForOrderChange(selectedBook);
+    this.bookshelfService.selectBookForOrderChange(selectedBook.id);
   }
 
   removeBook(){
@@ -65,9 +57,5 @@ export class UiEditOverlay {
 
   saveChanges(){
 
-  }
-
-  discardChanges(){
-    this.bookshelfService.viewMode.set(ViewMode.View);
   }
 }

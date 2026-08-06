@@ -1,8 +1,11 @@
 import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
 import { MemberBook } from './member-book.entity';
+import { immerable } from 'immer';
 
 @Entity('IsbnBooks')
 export class IsbnBook {
+  [immerable] = true;
+
   @PrimaryColumn({type: 'text'})
   isbn!: string;
 

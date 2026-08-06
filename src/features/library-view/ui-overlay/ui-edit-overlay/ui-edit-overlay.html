@@ -9,10 +9,10 @@
 <div class="flex flex-col fixed bottom-0 w-full">
   @if(bookshelfService.viewMode() === ViewMode.EditBookOrder){
     <div class="flex flex-row justify-center gap-3 p-4">
-      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="cancelBookOrder()">
+      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="this.bookshelfService.cancelBookOrderChange()">
         <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
       </ion-button>
-      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="saveBookOrder()" >
+      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="this.bookshelfService.saveBookOrderChange()" >
         <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
       </ion-button>
       <div class="w-1 rounded-2xl bg-(--ion-color-medium)"></div>
@@ -42,10 +42,10 @@
   }
   @else {
     <div class="flex w-full justify-center gap-3 p-4">
-      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="discardChanges()">
+      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="this.bookshelfService.quitEditModeAndDicardChanges()">
         <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
       </ion-button>
-      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="saveChanges()">
+      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="this.bookshelfService.quitEditModeAndSaveChanges()">
         <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
       </ion-button>
     </div>

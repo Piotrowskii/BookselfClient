@@ -10,10 +10,12 @@ import {
 import { Shelf } from './shelf.entity';
 import { MemberBook } from './member-book.entity';
 import { SyncEntity } from './abstractions/sync-entity';
+import { immerable } from 'immer';
 
 @Entity('ShelfBooks')
 export class ShelfBook extends SyncEntity{
-  
+  [immerable] = true;
+
   @Column({type: 'integer', nullable: false,})
   order!: number;
 
