@@ -1,4 +1,4 @@
-import { computed, Injectable, Signal, signal } from '@angular/core';
+import { computed, effect, Injectable, Signal, signal } from '@angular/core';
 import * as THREE from 'three';
 import { SelectedObject } from '../../types/library/selected-object';
 import { SelectionType } from '../../enums/library/selection-type';
@@ -8,13 +8,7 @@ import { SelectionType } from '../../enums/library/selection-type';
 })
 export class LibraryService {
   public selectedObject = signal<SelectedObject | undefined>(undefined);
-  public selectedObjectPosition: Signal<THREE.Vector3 | undefined> = computed(() => {
-    const selected = this.selectedObject();
-    if(selected === undefined || !selected.object.parent) return undefined;
-    const pos = new THREE.Vector3(0,0,0);
-    selected.object.getWorldPosition(pos);
-    return pos;
-  });
+  public selectedObjectPosition = signal<THREE.Vector3 | undefined>(undefined);
 
   public cameraPosition = signal(new THREE.Vector3(0,0,0));
   public cameraLookAt = signal(new THREE.Vector3(0,0,0));
@@ -26,6 +20,10 @@ export class LibraryService {
         return 0.1;
     }
   });
+
+  unselectObjectAndSetCameraPosition(){
+
+  }
 
   unselectObject(){
     this.selectedObject.set(undefined);

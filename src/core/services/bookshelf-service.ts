@@ -7,6 +7,7 @@ import { SelectedObject } from '../../types/library/selected-object';
 import { SelectionType } from '../../enums/library/selection-type';
 import { ViewMode } from '../../enums/library/view-mode';
 import { Bookshelf } from '../../database/entities/bookshelf.entity';
+import { Shelf } from '../../database/entities/shelf.entity';
 
 @Injectable({
   providedIn: 'root',
@@ -98,12 +99,14 @@ export class BookshelfService {
 
   selectBookForOrderChange(book: ShelfBook){
     this.currentlyMovedBook.set(book);
+    this.disableBookSelection.set(true);
     this.viewMode.set(ViewMode.EditBookOrder);
   }
 
   cancelBookOrderChange(){
     this.currentlyMovedBook.set(undefined);
     this.viewMode.set(ViewMode.Edit);
+    this.disableBookSelection.set(false);
   }
 
   //consider using https://www.npmjs.com/package/immer

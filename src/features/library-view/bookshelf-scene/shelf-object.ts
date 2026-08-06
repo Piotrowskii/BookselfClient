@@ -26,7 +26,7 @@ import { ViewMode } from "../../../enums/library/view-mode";
       >
       </assets-simple-bookshelf-shelf>
 
-      @if(bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelf.id === shelf().id ){
+      @if(bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
           [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
