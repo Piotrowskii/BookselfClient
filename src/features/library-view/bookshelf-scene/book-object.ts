@@ -111,6 +111,6 @@ export class BookObject {
 
   protected onSelect(){
     if(this.bookshelfService.disableBookSelection()) return;
-    this.bookshelfService.selectedBook.set(this.shelfBook());
+    this.bookshelfService.selectedBookId.set(this.shelfBook().id);
   }
 }

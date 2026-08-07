@@ -33,7 +33,7 @@ export class UiViewOverlay {
     if(selected === undefined) return;
     switch(selected.type){
       case SelectionType.Book:
-        this.bookshelfService.selectedBook.set(undefined);
+        this.bookshelfService.selectedBookId.set(undefined);
         break;
     }
   }

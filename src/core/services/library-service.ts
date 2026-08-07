@@ -21,10 +21,6 @@ export class LibraryService {
     }
   });
 
-  unselectObjectAndSetCameraPosition(){
-
-  }
-
   unselectObject(){
     this.selectedObject.set(undefined);
   }

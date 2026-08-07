@@ -27,13 +27,12 @@ import { ViewMode } from "../../../enums/library/view-mode";
       </assets-simple-bookshelf-shelf>
 
       <!-- First check if moves based on edit mode, second based on normal view -->
-      @if( (bookshelfService.viewMode() !== ViewMode.View && bookshelfService.currentlyMovedBook()?.shelfId === shelf().id) 
-        || (bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id) 
+      @if(  (bookshelfService.viewMode() === ViewMode.EditBookOrder && bookshelfService.selectedBook()?.shelfId === shelf().id) 
+        || ((bookshelfService.viewMode() === ViewMode.Edit || bookshelfService.viewMode() === ViewMode.View) && bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id) 
       ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
           [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
-          [emitInterval]="50"
           [treshold]="10"
           (scroll)="onShelfScroll($event)"
           >
@@ -41,7 +40,7 @@ import { ViewMode } from "../../../enums/library/view-mode";
       }
 
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
-        @let bookPoistionZ = i === selectedBookIndex() ? PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP : -PARAMS.BOOK_DEPTH_GAP/2;
+        @let bookPoistionZ = getBookPositionZ(i);
         <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
         
         @if(environment.libraryDebugView()){
@@ -87,6 +86,18 @@ export class ShelfObject {
     return this.PARAMS.BOOK_HEIGHT/2 + this.PARAMS.SHELF_TOP_GAP/2 + this.PARAMS.SHELF_HEIGHT/2;
   }
 
+  protected getBookPositionZ(index: number): number{
+    if(index === this.selectedBookIndex() && this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
+      return this.PARAMS.BOOK_DEPTH;
+    }
+    else if(index === this.selectedBookIndex()){
+      return this.PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP;
+    }
+    else{
+      return -this.PARAMS.BOOK_DEPTH_GAP/2;
+    }
+  }
+
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
   }
@@ -114,6 +125,6 @@ export class ShelfObject {
     const nextBook = this.sortedBooks().at(currentIndex + indexOffset);
     if (nextBook === undefined) return;
 
-    this.bookshelfService.selectedBook.set(nextBook);
+    this.bookshelfService.selectedBookId.set(nextBook.id);
   }
 }
