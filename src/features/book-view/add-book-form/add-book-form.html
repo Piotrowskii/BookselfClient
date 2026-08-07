@@ -5,6 +5,9 @@
       <ion-button (click)="cancel()">Anuluj</ion-button>
     </ion-buttons>
     <ion-buttons slot="end">
+      <ion-button (click)="scanBarcode()">
+        <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+      </ion-button>
       <ion-button (click)="saveBook()" [disabled]="!title()">Zapisz</ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -34,10 +37,11 @@
 
     <ion-item>
       <ion-select label="Status" labelPlacement="floating" [(ngModel)]="status">
-        <ion-select-option value="Nieprzeczytana">Nieprzeczytana</ion-select-option>
-        <ion-select-option value="Czytana">Czytana</ion-select-option>
-        <ion-select-option value="Przeczytana">Przeczytana</ion-select-option>
-        <ion-select-option value="Porzucona">Porzucona</ion-select-option>
+        <ion-select-option [value]="MemberBookStatus.Unread">Nieprzeczytana</ion-select-option>
+        <ion-select-option [value]="MemberBookStatus.Reading">Czytana</ion-select-option>
+        <ion-select-option [value]="MemberBookStatus.Read">Przeczytana</ion-select-option>
+        <ion-select-option [value]="MemberBookStatus.Abandoned">Porzucona</ion-select-option>
+        <ion-select-option [value]="MemberBookStatus.Removed">Usunięta</ion-select-option>
       </ion-select>
     </ion-item>
   </ion-list>

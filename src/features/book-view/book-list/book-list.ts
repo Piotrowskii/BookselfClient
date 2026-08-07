@@ -57,7 +57,7 @@ import {
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
-export class BookListComponent {
+export class BookList {
   private bookRepo = inject(MemberBookRepository);
   private searchQuery = signal('');
   isFormVisible = signal(false);
