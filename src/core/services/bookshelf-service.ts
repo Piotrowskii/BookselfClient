@@ -101,22 +101,24 @@ export class BookshelfService {
   }
 
   cancelBookOrderChange(){
-    this.selectedBookId.set(undefined);
-    this.disableBookSelection.set(false);
-    this.unselectObject();
+    this.quitBookOrderChange();
     this.discardCurrentChanges();
-    this.viewMode.set(ViewMode.Edit);
   }
 
   saveBookOrderChange(){
+    this.quitBookOrderChange();
+    this.saveCurrentChanges();
+  }
+
+  private quitBookOrderChange(){
     this.selectedBookId.set(undefined);
     this.disableBookSelection.set(false);
     this.unselectObject();
-    this.saveCurrentChanges();
     this.viewMode.set(ViewMode.Edit);
   }
 
   quitEditModeAndSaveChanges(){
+    this.saveAllChanges();
     this.quitEditMode();
   }
 
@@ -124,18 +126,40 @@ export class BookshelfService {
     this.quitEditMode();
   }
 
+  checkForUnsavedChanges(): boolean{
+    const changes = this.getChangedShelfsAndBooks();
+    return (changes.changedBooks.length + changes.changedShelves.length) > 0;
+  }
+
   private quitEditMode(){
+    this.unselectObject();
     this.selectedBookshelf.reload();
     this.viewMode.set(ViewMode.View);
   }
 
+  private saveAllChanges(){
+
+  }
+
   private saveCurrentChanges(){
     this.savedEditBookshelf.set(this.activeEditBookshelf());
-    this.getChangedShelfsAndBooks();
+    console.log(this.getChangedShelfsAndBooks());
   }
 
   private discardCurrentChanges(){
     this.activeEditBookshelf.set(this.savedEditBookshelf());
+  }
+
+  deleteBook(){
+    const bookshelf = this.activeEditBookshelf();
+    const activeBook = this.selectedBook();
+    if(!activeBook || !bookshelf || this.viewMode() !== ViewMode.Edit) return;
+
+    const updatedBookshelf = this.updateBookDeletion(bookshelf, activeBook.id, activeBook.shelfId);
+
+    this.unselectObject();
+    this.activeEditBookshelf.set(updatedBookshelf);
+    this.saveCurrentChanges();
   }
 
   changeBookOrder(offset: number){
@@ -177,6 +201,22 @@ export class BookshelfService {
     this.activeEditBookshelf.set(updatedBookshelf);
   }
 
+  private updateBookDeletion(bookshelf: Bookshelf, bookId: string, shelfId: string): Bookshelf{
+    return produce(bookshelf, draft => {
+      const shelf = draft.shelves.find(s => s.id === shelfId);
+      if(!shelf) return;
+
+      const bookIndex = shelf.shelfBooks.findIndex(b => b.id === bookId);
+      if(bookIndex === -1) return;
+
+      const deletedBook = shelf.shelfBooks[bookIndex];
+      const affected = shelf.shelfBooks.filter(b => b.order > deletedBook.order);
+      affected.forEach(b => b.order = b.order - 1);
+
+      shelf.shelfBooks.splice(bookIndex, 1);
+    });
+  }
+
 
   private updateBookShelf(bookshelf: Bookshelf, oldShelfId: string, newShelfId: string, movedBookId: string): Bookshelf{
     return produce(bookshelf, draft =>{
@@ -202,7 +242,7 @@ export class BookshelfService {
     });
   }
 
-  private updateBookInShelf(bookshelf: Bookshelf,  shelfId: string, bookId: string, changes: Partial<ShelfBook>): Bookshelf{
+  private updateBookInShelf(bookshelf: Bookshelf, shelfId: string, bookId: string, changes: Partial<ShelfBook>): Bookshelf{
     return produce(bookshelf, draft => {
       const shelf = draft.shelves.find(shelf => shelf.id === shelfId)
       if (shelf === undefined) return;
@@ -229,15 +269,23 @@ export class BookshelfService {
     const changedShelves: Shelf[] = [];
     const changedBooks: ShelfBook[] = [];
 
-    //Shelfs
+    //Shelfs (only check for order change)
     for(const [id, newShelf] of editedShelves){
-      if (!originalShelves.has(id)){
+      const oldShelf = originalShelves.get(id);
+
+      if(!oldShelf){
         changedShelves.push({...newShelf, syncStatus: SyncStatus.Created});
-      } 
-      else if (originalShelves.get(id) !== newShelf){
-        changedShelves.push({...newShelf, syncStatus: SyncStatus.Updated});
       }
-    } 
+      else if(oldShelf !== newShelf){
+        let areDifferent = false;
+
+        if (oldShelf.order !== newShelf.order) areDifferent = true;
+
+        if(areDifferent){
+          changedShelves.push({...newShelf, syncStatus: SyncStatus.Updated});
+        }
+      }
+    }
 
     for(const [id, oldShelf] of originalShelves){
       if(!editedShelves.has(id)){
@@ -247,12 +295,21 @@ export class BookshelfService {
 
     //Books
     for(const [id, newBook] of editedBooks){
-      if(!originalBooks.has(id)){
+      const oldBook = originalBooks.get(id);
+      if(!oldBook){
         changedBooks.push({...newBook, syncStatus: SyncStatus.Created});
       }
-      else if(originalBooks.get(id) !== newBook){
-        changedBooks.push({...newBook, syncStatus: SyncStatus.Updated});
+      else if(oldBook !== newBook){
+        let areDifferent = false;
+
+        if(oldBook.shelfId !== newBook.shelfId) areDifferent = true;
+        else if(oldBook.order !== newBook.order) areDifferent = true; 
+
+        if(areDifferent){
+          changedBooks.push({...newBook, syncStatus: SyncStatus.Updated});
+        }
       }
+
     }
 
     for(const [id, oldBook] of originalBooks){
