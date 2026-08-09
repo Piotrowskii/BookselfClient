@@ -33,6 +33,7 @@ import {
   IonFab,
   IonFabButton,
 } from '@ionic/angular/standalone';
+import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
 
 @Component({
   selector: 'app-book-list',
@@ -57,8 +58,9 @@ import {
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
-export class BookList {
-  private bookRepo = inject(MemberBookRepository);
+export class Booklist {
+  private readonly bookRepo = inject(MemberBookRepository);
+  private readonly isbnBookRepo = inject(IsbnBookRepository);
   private searchQuery = signal('');
   isFormVisible = signal(false);
 
@@ -104,5 +106,29 @@ export class BookList {
   goToBookDetails(bookId: string) {
     if (!bookId) return;
     console.log('Kliknięto książkę o ID:', bookId);
+  }
+
+  public async addNewBookToDatabase(bookData: any) {
+    try {
+      // Najpierw upewnij się, że wspólny wpis IsbnBook istnieje
+      await this.isbnBookRepo.findOrCreate({
+        isbn: bookData.isbn,
+        title: bookData.title,
+        authors: bookData.authors,
+        description: bookData.description,
+        publisher: bookData.publisher,
+        yearPublished: bookData.yearPublished,
+        language: bookData.language,
+        coverUrl: bookData.coverUrl,
+      });
+
+      // Dopiero teraz zapisz MemberBook, który się do niego odwołuje
+      await this.bookRepo.save(bookData);
+
+      this.isFormVisible.set(false);
+      this.booksResource.reload();
+    } catch (error) {
+      console.error('Wystąpił błąd podczas zapisywania do bazy danych:', error);
+    }
   }
 }

@@ -1,14 +1,13 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>Dodaj książkę</ion-title>
     <ion-buttons slot="start">
-      <ion-button (click)="cancel()">Anuluj</ion-button>
+      <ion-button color="medium" (click)="cancel()">Anuluj</ion-button>
     </ion-buttons>
+
+    <ion-title>Dodaj książkę</ion-title>
+
     <ion-buttons slot="end">
-      <ion-button (click)="scanBarcode()">
-        <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
-      </ion-button>
-      <ion-button (click)="saveBook()" [disabled]="!title()">Zapisz</ion-button>
+      <ion-button color="primary" (click)="saveBook()">Zapisz</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -17,10 +16,11 @@
   <ion-list>
     <ion-item>
       <ion-input
-        label="Tytuł książki"
+        label="Tytuł"
         labelPlacement="floating"
-        [(ngModel)]="title"
-        placeholder="Wpisz tytuł..."
+        placeholder="Wprowadź tytuł"
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event)"
       >
       </ion-input>
     </ion-item>
@@ -29,19 +29,43 @@
       <ion-input
         label="Autor"
         labelPlacement="floating"
-        [(ngModel)]="author"
-        placeholder="Wpisz autora..."
+        placeholder="Wprowadź autora"
+        [ngModel]="author()"
+        (ngModelChange)="author.set($event)"
       >
       </ion-input>
     </ion-item>
 
     <ion-item>
-      <ion-select label="Status" labelPlacement="floating" [(ngModel)]="status">
-        <ion-select-option [value]="MemberBookStatus.Unread">Nieprzeczytana</ion-select-option>
-        <ion-select-option [value]="MemberBookStatus.Reading">Czytana</ion-select-option>
+      <ion-input
+        label="ISBN"
+        labelPlacement="floating"
+        placeholder="Wprowadź lub zeskanuj kod"
+        [ngModel]="isbn()"
+        (ngModelChange)="isbn.set($event)"
+      >
+      </ion-input>
+
+      <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
+        <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+      </ion-button>
+
+      <ion-button slot="end" fill="clear" (click)="scanBarcode()">
+        <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+
+    <ion-item>
+      <ion-select
+        label="Status"
+        labelPlacement="floating"
+        [ngModel]="status()"
+        (ngModelChange)="status.set($event)"
+      >
+        <ion-select-option [value]="MemberBookStatus.Unread">Do przeczytania</ion-select-option>
+        <ion-select-option [value]="MemberBookStatus.Reading">W trakcie czytania</ion-select-option>
         <ion-select-option [value]="MemberBookStatus.Read">Przeczytana</ion-select-option>
         <ion-select-option [value]="MemberBookStatus.Abandoned">Porzucona</ion-select-option>
-        <ion-select-option [value]="MemberBookStatus.Removed">Usunięta</ion-select-option>
       </ion-select>
     </ion-item>
   </ion-list>

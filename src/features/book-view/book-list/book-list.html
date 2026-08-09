@@ -81,6 +81,7 @@
   @if (isFormVisible()) {
     <app-add-book-form
       (closeForm)="isFormVisible.set(false)"
+      (bookSaved)="addNewBookToDatabase($event)"
       class="absolute inset-0 z-50 bg-black block w-full h-full"
     >
     </app-add-book-form>
