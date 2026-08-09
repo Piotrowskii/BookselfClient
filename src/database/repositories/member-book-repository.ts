@@ -36,4 +36,27 @@ export class MemberBookRepository {
 
     return await this.repository.save(bookToSave);
   }
+
+  public async updateStatus(id: string, bookStatus: MemberBookStatus): Promise<void> {
+    await this.repository.update(id, {
+      bookStatus,
+      updatedAt: new Date().toISOString(),
+      syncStatus: 0,
+    });
+  }
+
+  public async toggleFavourite(id: string, isFavourite: boolean): Promise<void> {
+    await this.repository.update(id, {
+      isFavourite,
+      updatedAt: new Date().toISOString(),
+      syncStatus: 0,
+    });
+  }
+
+  public async findById(id: string): Promise<MemberBook | null> {
+    return this.repository.findOne({
+      where: { id },
+      relations: ['isbnBook'],
+    });
+  }
 }
