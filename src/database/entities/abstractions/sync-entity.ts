@@ -11,7 +11,7 @@ export abstract class SyncEntity {
   updatedAt!: Date;
 
   @DeleteDateColumn({type: 'datetime', nullable: true})
-  deletedAt!: Date;
+  deletedAt!: Date | null;
 
   @Column({type: 'integer',default: SyncStatus.Created})
   syncStatus!: SyncStatus;
