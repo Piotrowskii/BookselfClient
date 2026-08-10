@@ -9,6 +9,8 @@ import { LibraryService } from './library-service';
 import { SelectionType } from '../../enums/library/selection-type';
 import { SyncStatus } from '../../database/entities/enums/sync-status';
 import { Shelf } from '../../database/entities/shelf.entity';
+import { ShelfRepository } from '../../database/repositories/shelf-repository';
+import { ShelfBookRepository } from '../../database/repositories/shelf-book-repository';
 
 
 @Injectable({
@@ -16,6 +18,8 @@ import { Shelf } from '../../database/entities/shelf.entity';
 })
 export class BookshelfService {
   private bookshelfRepository = inject(BookshelfRepository);
+  private shelfRepo = inject(ShelfRepository);
+  private shelfBookRepo = inject(ShelfBookRepository)
   private libraryService = inject(LibraryService);
 
   public viewMode = signal(ViewMode.View);
@@ -117,8 +121,8 @@ export class BookshelfService {
     this.viewMode.set(ViewMode.Edit);
   }
 
-  quitEditModeAndSaveChanges(){
-    this.saveAllChanges();
+  async quitEditModeAndSaveChanges(){
+    await this.saveAllChanges();
     this.quitEditMode();
   }
 
@@ -137,13 +141,14 @@ export class BookshelfService {
     this.viewMode.set(ViewMode.View);
   }
 
-  private saveAllChanges(){
-
+  private async saveAllChanges(){
+    const changes = this.getChangedShelfsAndBooks();
+    await this.shelfRepo.upsert(changes.changedShelves);
+    await this.shelfBookRepo.upsert(changes.changedBooks);
   }
 
   private saveCurrentChanges(){
     this.savedEditBookshelf.set(this.activeEditBookshelf());
-    console.log(this.getChangedShelfsAndBooks());
   }
 
   private discardCurrentChanges(){

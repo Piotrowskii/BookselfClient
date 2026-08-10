@@ -42,12 +42,19 @@
   }
   @else {
     <div class="flex w-full justify-center gap-3 p-4">
-      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="quitAndDiscardAllChanges()">
+      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" [disabled]="isSavingChanges()" (click)="quitAndDiscardAllChanges()">
         <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
       </ion-button>
-      <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="this.bookshelfService.quitEditModeAndSaveChanges()">
-        <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
-      </ion-button>
+      @if(isSavingChanges()){
+        <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" [disabled]="true">
+          <ion-spinner name="dots" class="scale-200"></ion-spinner>
+        </ion-button>
+      }
+      @else{
+        <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="quitAndSaveAllChanges()">
+          <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
+        </ion-button>
+      }
     </div>
   }
 </div>
