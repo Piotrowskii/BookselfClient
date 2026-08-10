@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AppDataSource } from '../datasources/AppDataSource';
-import { InsertResult, Repository } from 'typeorm';
+import { InsertResult, Repository, UpdateResult } from 'typeorm';
 import { ShelfBook } from '../entities/shelf-book.entity';
 
 @Injectable({

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AppDataSource } from '../datasources/AppDataSource';
-import { InsertResult, Repository } from 'typeorm';
+import { InsertResult, Repository, UpdateResult } from 'typeorm';
 import { Shelf } from '../entities/shelf.entity';
 
 @Injectable({
@@ -14,5 +14,4 @@ export class ShelfRepository {
   upsert(shelfs: Shelf[] | Shelf): Promise<InsertResult>{
     return this.repository.upsert(shelfs, ['id']);
   }
-
 }
