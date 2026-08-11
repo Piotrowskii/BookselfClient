@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, resource, signal } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
@@ -7,21 +7,25 @@ import {addIcons} from 'ionicons';
 import { arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, closeOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
+import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
+import { AddShelfBooksSheet } from "../add-shelf-books-sheet/add-shelf-books-sheet";
 
 @Component({
   selector: 'library-ui-edit-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner],
+  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksSheet],
   templateUrl: './ui-edit-overlay.html',
   styleUrl: './ui-edit-overlay.css',
 })
 export class UiEditOverlay {
+  private memberBookRepo = inject(MemberBookRepository);
+
   protected bookshelfService = inject(BookshelfService);
   protected libraryService = inject(LibraryService);
   protected ViewMode = ViewMode;
   protected SelectionType = SelectionType;
   protected showQuitDiscardModal = signal(false);
   protected isSavingChanges = signal(false);
-
+  protected isAddBooksOpen = signal(false);
 
   constructor(){
     addIcons({saveOutline, closeOutline, trashBinOutline, swapHorizontalOutline, arrowUndo, arrowUpOutline, arrowDownOutline});
@@ -68,5 +72,9 @@ export class UiEditOverlay {
     const selectedBook = this.bookshelfService.selectedBook();
     if(selectedBook === undefined) return;
     this.bookshelfService.selectBookForOrderChange(selectedBook.id);
+  }
+
+  onAddBooksToggle(toggle: boolean){
+    this.isAddBooksOpen.set(toggle);
   }
 }

@@ -11,7 +11,7 @@ export class ShelfRepository {
     return AppDataSource.getRepository(Shelf);
   }
 
-  upsert(shelfs: Shelf[] | Shelf): Promise<InsertResult>{
+  upsert(shelfs: Shelf[]): Promise<InsertResult>{
     return this.repository.upsert(shelfs, ['id']);
   }
 }

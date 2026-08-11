@@ -1,0 +1,27 @@
+<div class="flex item rounded-r-2xl mb-2 transition-all duration-500 ease-in-out overflow-hidden h-30 w-dvw pr-1">
+  <!-- Expandable Book list -->
+  <div class="transition-all duration-500 ease-in-out overflow-hidden" 
+    [class.w-full]="isOpen()" 
+    [class.pointer-events-auto]="isOpen()" 
+    [class.w-0]="!isOpen()"
+  >
+    <div class="p-2 animate-fadeIn w-full min-w-0 h-full backdrop-blur-md border-green-100 border-t border-r border-b bg-transparent">
+
+      <!-- list -->
+      <div class="flex gap-3 overflow-x-auto pb-1 w-full h-full">
+        @if (booksToAdd.value(); as books) {
+          @for (book of books; track book.id) {
+            <div class="shrink-0 bg-black rounded-xl shadow p-3 cursor-pointer">
+              {{ book.title }}
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab -->
+  <div class="w-8 shrink-0 py-3 flex items-center justify-center rounded-r-2xl bg-green-500 h-full border-l border-green-600/30 pointer-events-auto"  (click)="toggle.emit(!isOpen())">
+    <p class="[writing-mode:vertical-rl]"> Dodaj książki </p>
+  </div>
+</div>

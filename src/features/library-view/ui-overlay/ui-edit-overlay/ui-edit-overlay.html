@@ -7,6 +7,7 @@
 
 
 <div class="flex flex-col fixed bottom-0 w-full">
+  <!-- Editing Book order options -->
   @if(bookshelfService.viewMode() === ViewMode.EditBookOrder){
     <div class="flex flex-row justify-center gap-3 p-4">
       <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="this.bookshelfService.cancelBookOrderChange()">
@@ -24,6 +25,7 @@
       </ion-button>
     </div>
   }
+  <!-- Book editing options -->
   @else if(bookshelfService.viewMode() === ViewMode.Edit && libraryService.selectedObject()?.type === SelectionType.Book){
     <div class="flex flex-row gap-2 p-2 w-full">
       <library-ui-book-card [book]="bookshelfService.selectedBook()?.memberBook!" [smallVersion]="true" class="grow self-end"></library-ui-book-card>
@@ -40,20 +42,28 @@
       </div>
     </div>
   }
+  <!-- Save and Discard All changes options + adding books -->
   @else {
-    <div class="flex w-full justify-center gap-3 p-4">
-      <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" [disabled]="isSavingChanges()" (click)="quitAndDiscardAllChanges()">
-        <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
-      </ion-button>
-      @if(isSavingChanges()){
-        <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" [disabled]="true">
-          <ion-spinner name="dots" class="scale-200"></ion-spinner>
-        </ion-button>
-      }
-      @else{
-        <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="quitAndSaveAllChanges()">
-          <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
-        </ion-button>
+    <div class="relatvie flex flex-row w-full">
+    
+      <library-ui-add-shelf-books-sheet [isOpen]="isAddBooksOpen()" (toggle)="onAddBooksToggle($event)" class="z-50"></library-ui-add-shelf-books-sheet>
+
+      @if(!isAddBooksOpen()){
+        <div class="flex w-full justify-center gap-3 self-center absolute left-1/2 -translate-x-1/2 bottom-4 z-40">
+          <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" [disabled]="isSavingChanges()" (click)="quitAndDiscardAllChanges()">
+            <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
+          </ion-button>
+          @if(isSavingChanges()){
+            <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" [disabled]="true">
+              <ion-spinner name="dots" class="scale-200"></ion-spinner>
+            </ion-button>
+          }
+          @else{
+            <ion-button class="normal-case pointer-events-auto size-16" color="success" shape="round" (click)="quitAndSaveAllChanges()">
+              <ion-icon slot="icon-only" name="save-outline" class="size-8"></ion-icon>
+            </ion-button>
+          }
+        </div>
       }
     </div>
   }

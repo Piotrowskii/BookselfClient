@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MemberBook } from '../entities/member-book.entity';
 import { AppDataSource } from '../datasources/AppDataSource';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 @Injectable({
   providedIn: 'root',
@@ -16,5 +16,14 @@ export class MemberBookRepository {
       relations: ['isbnBook'],
       order: { updatedAt: 'DESC' },
     });
+  }
+
+  getAllWithoutShelfBooks(): Promise<MemberBook[]>{
+    return this.repository
+      .createQueryBuilder('memberBook')
+      .leftJoinAndSelect('memberBook.isbnBook', 'isbnBook')
+      .leftJoin('memberBook.shelfBook', 'shelfBook')        
+      .where('shelfBook.id IS NULL')                        
+      .getMany();
   }
 }
