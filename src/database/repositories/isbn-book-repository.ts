@@ -11,9 +11,11 @@ export class IsbnBookRepository {
     return AppDataSource.getRepository(IsbnBook);
   }
 
-  public async findOrCreate(isbnData: Partial<IsbnBook>): Promise<IsbnBook> {
-    const existing = await this.repository.findOne({ where: { isbn: isbnData.isbn } });
-    if (existing) return existing;
+  public async findByIsbn(isbn: string): Promise<IsbnBook | null> {
+    return await this.repository.findOne({ where: { isbn } });
+  }
+
+  public async create(isbnData: Partial<IsbnBook>): Promise<IsbnBook> {
     return await this.repository.save(isbnData);
   }
 }

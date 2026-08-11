@@ -1,89 +1,46 @@
 <div class="flex flex-col h-full">
-  <div class="grow-0">
+  <div class="grow-0 flex items-center gap-1 px-2">
     <ion-searchbar
       placeholder="Szukaj po tytule lub autorze..."
       (ionInput)="onSearch($event)"
       [debounce]="250"
+      class="flex-1"
     >
     </ion-searchbar>
+
+    <ion-button id="sort-trigger" fill="clear" class="m-0">
+      <ion-icon slot="icon-only" name="options-outline"></ion-icon>
+    </ion-button>
   </div>
 
-  @if (booksResource.isLoading()) {
-    <div class="flex justify-center items-center h-full py-10">
-      <ion-spinner name="crescent"></ion-spinner>
-    </div>
-  } @else if ((booksResource.value() ?? []).length === 0) {
-    <div class="flex flex-col justify-center items-center h-full p-6 text-center">
-      <ion-icon name="alert-circle-outline" color="medium" class="text-6xl mb-3"></ion-icon>
-      <p class="text-lg font-medium">Brak książek</p>
-      <p class="text-sm" style="color: var(--ion-color-medium)">Nie posiadasz żadnych książek</p>
-    </div>
-  } @else if (filteredBooks().length === 0) {
-    <div class="flex flex-col justify-center items-center h-full p-6 text-center">
-      <ion-icon name="book-outline" color="medium" class="text-6xl mb-3"></ion-icon>
-      <p class="text-lg font-medium">Brak wyników</p>
-      <p class="text-sm" style="color: var(--ion-color-medium)">
-        Nie znaleziono pasujących książek
-      </p>
-    </div>
-  } @else {
-    <div class="flex-1 min-h-0">
-      <cdk-virtual-scroll-viewport itemSize="81" class="h-full">
-        <ion-list class="pt-0 pb-0 bg-transparent">
-          <ion-item
-            *cdkVirtualFor="let book of filteredBooks()"
-            lines="full"
-            class="--background-transparent bg-transparent m-0 p-0"
-          >
-            <ion-thumbnail
+  <ion-popover trigger="sort-trigger" [dismissOnSelect]="false">
+    <ng-template>
+      <ion-content>
+        <ion-list>
+          <ion-list-header>Sortuj według</ion-list-header>
+          <ion-radio-group [value]="sortBy()" (ionChange)="sortBy.set($event.detail.value)">
+            <ion-item lines="none">
+              <ion-radio value="addedAt">Data dodania</ion-radio>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-radio value="updatedAt">Ostatnia edycja</ion-radio>
+            </ion-item>
+            <ion-item lines="none">
+              <ion-radio value="isFavourite">Ulubione</ion-radio>
+            </ion-item>
+          </ion-radio-group>
+
+          <ion-item lines="full" button (click)="toggleSortDirection()">
+            <ion-icon
+              [name]="sortDirection() === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"
               slot="start"
-              class="my-2 w-12 h-16 m-0 mr-4 rounded overflow-hidden shadow-md"
-            >
-              @if (book.isbnBook?.coverUrl; as coverUrl) {
-                <img [src]="coverUrl" alt="Okładka" class="rounded object-cover w-full h-full" />
-              } @else {
-                <app-book-placeholder></app-book-placeholder>
-              }
-            </ion-thumbnail>
-
-            <ion-label class="m-0 flex flex-col justify-center">
-              <h2 class="font-semibold m-0 leading-tight">{{ book.title }}</h2>
-              <p class="text-sm m-0 mt-0.5" style="color: var(--ion-color-medium)">
-                {{ book.authors?.join(', ') }}
-              </p>
-
-              <div class="mt-1.5 flex items-center">
-                <ion-badge
-                  [color]="book.bookStatusColor"
-                  class="flex items-center gap-1 px-2 py-0.5 text-xs rounded font-medium"
-                >
-                  <ion-icon [name]="book.bookStatusIcon"></ion-icon>
-                  <span>{{ book.bookStatusLabel }}</span>
-                </ion-badge>
-              </div>
-            </ion-label>
-
-            <ion-button slot="end" fill="clear" color="medium" (click)="goToBookDetails(book.id)">
-              <ion-icon name="chevron-forward-outline"></ion-icon>
-            </ion-button>
+            ></ion-icon>
+            <ion-label>{{ sortDirection() === 'asc' ? 'Rosnąco' : 'Malejąco' }}</ion-label>
           </ion-item>
-        </ion-list>
-      </cdk-virtual-scroll-viewport>
-    </div>
-  }
 
-  <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="m-4 mb-15">
-    <ion-fab-button (click)="isFormVisible.set(true)">
-      <ion-icon name="add"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
-
-  @if (isFormVisible()) {
-    <app-add-book-form
-      (closeForm)="isFormVisible.set(false)"
-      (bookSaved)="addNewBookToDatabase($event)"
-      class="absolute inset-0 z-50 bg-black block w-full h-full"
-    >
-    </app-add-book-form>
-  }
+          <ion-list-header>Grupuj</ion-list-header></ion-list
+        ></ion-content
+      ></ng-template
+    ></ion-popover
+  >
 </div>

@@ -18,8 +18,9 @@ import { addIcons } from 'ionicons';
 import { scanOutline, searchOutline } from 'ionicons/icons';
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
-import { IsbnApiService } from '../../../core/services/isbn-api.service';
+import { IsbnApiService } from '../../../core/services/isbn-api-service';
 import type { PluginListenerHandle } from '@capacitor/core';
+import { CreateMemberBookDto } from '../../../database/repositories/member-book-repository';
 
 @Component({
   selector: 'app-add-book-form',
@@ -44,12 +45,7 @@ import type { PluginListenerHandle } from '@capacitor/core';
 export class AddBookForm {
   public closeForm = output<void>();
 
-  public bookSaved = output<{
-    title: string;
-    author: string;
-    isbn: string;
-    status: MemberBookStatus;
-  }>();
+  public bookSaved = output<CreateMemberBookDto>();
 
   protected title = signal('');
   protected author = signal('');
@@ -151,15 +147,13 @@ export class AddBookForm {
   protected saveBook() {
     const newBook = {
       title: this.title(),
-      author: this.author(),
-      authors: this.author() ? this.author().split(', ') : [],
-      isbn: this.isbn(),
-      status: this.status(),
-      coverUrl: this.coverUrl(),
-      description: this.description(),
-      publisher: this.publisher(),
-      yearPublished: this.yearPublished(),
-      language: this.language(),
+      authors: this.author()
+        ? this.author()
+            .split(',')
+            .map((a) => a.trim())
+        : [],
+      isbn: this.isbn() || null,
+      bookStatus: this.status(),
     };
 
     this.bookSaved.emit(newBook);
