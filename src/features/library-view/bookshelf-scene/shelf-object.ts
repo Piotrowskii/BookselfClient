@@ -10,6 +10,7 @@ import { Environment } from "../../../environments/environment.development";
 import { BookTextInfo } from "../helpers/book-text-info";
 import { BookshelfService } from "../../../core/services/bookshelf-service";
 import { ViewMode } from "../../../enums/library/view-mode";
+import { LibraryShelfBoxHighLighter } from "../helpers/shelf-box-highlighter";
 
 @Component({
   selector: 'library-shelf-object',
@@ -22,9 +23,18 @@ import { ViewMode } from "../../../enums/library/view-mode";
     >
       <assets-simple-bookshelf-shelf
         [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
-        [visible]="showShelfModel()"
+        [visible]="showShelfModel()"    
       >
       </assets-simple-bookshelf-shelf>
+
+      <!-- Highlight when hovering to add book -->
+      @if(bookshelfService.viewMode() === ViewMode.EditBookAdd){
+        <library-shelf-box-highlighter 
+          [shelfId]="shelf().id"
+          [dimensions]="{width: PARAMS.SHELF_WIDTH, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP), depth: PARAMS.SHELF_TOTAL_DEPTH}" 
+          [position]="{x: 0, y:scrollBoxPositionY, z:0}">
+        </library-shelf-box-highlighter>
+      }
 
       <!-- First check if moves based on edit mode, second based on normal view -->
       @if(  (bookshelfService.viewMode() === ViewMode.EditBookOrder && bookshelfService.selectedBook()?.shelfId === shelf().id) 
@@ -51,7 +61,7 @@ import { ViewMode } from "../../../enums/library/view-mode";
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryShelfBoxHighLighter],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -127,4 +137,5 @@ export class ShelfObject {
 
     this.bookshelfService.selectedBookId.set(nextBook.id);
   }
+
 }

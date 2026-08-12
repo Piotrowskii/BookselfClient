@@ -88,6 +88,10 @@ export class BookshelfService {
   //EDITING LOGIC
   private activeEditBookshelf = signal<Bookshelf | undefined>(undefined);
   private savedEditBookshelf = signal<Bookshelf | undefined>(undefined);
+  private bookToAddId = signal<string | undefined>(undefined);
+  private bookToAddShelfId = signal<string | undefined>(undefined);
+  public highlightedShelfId = computed(() => {return this.bookToAddShelfId()})
+  
 
   enterEditMode(){
     const bookshelf = this.selectedBookshelf.value();
@@ -112,6 +116,25 @@ export class BookshelfService {
   saveBookOrderChange(){
     this.quitBookOrderChange();
     this.saveCurrentChanges();
+  }
+
+  selectBookForAdding(memberBookId: string){
+    this.viewMode.set(ViewMode.EditBookAdd);
+    this.bookToAddId.set(memberBookId);
+  }
+
+  unselectBookForAdding(){
+    this.bookToAddId.set(undefined);
+    this.viewMode.set(ViewMode.Edit);
+  }
+
+  selectShelfForAddingBook(shelfId: string){
+    if (this.bookToAddShelfId() !== undefined) return;
+    this.bookToAddShelfId.set(shelfId);
+  }
+
+  unselectShelfForAddingBook(){
+    this.bookToAddShelfId.set(undefined);
   }
 
   private quitBookOrderChange(){
