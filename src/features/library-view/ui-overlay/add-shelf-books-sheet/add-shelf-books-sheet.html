@@ -12,14 +12,13 @@
 
       <!-- list -->
       <div class="flex gap-3 overflow-x-auto pb-2 w-full h-full" cdkDropList>
-        @if (booksToAdd.value(); as books) {
-          <ion-card class="flex flex-col w-28 shrink-0 rounded-lg p-1.5 items-center justify-center gap-2">
-            <ion-button shape="round" color="success">
+        <ion-card class="flex flex-col w-28 shrink-0 rounded-lg p-1.5 items-center justify-center gap-2">
+            <ion-button shape="round" color="success" (click)="goToBookList()">
               <ion-icon slot="icon-only" name="add-outline"></ion-icon>
             </ion-button>
             <p class="text-center">Dodaj więcej książek</p>
           </ion-card>
-
+        @if (booksToAdd.value(); as books) {
           @for (book of books; track book.id) {
 
             <div 

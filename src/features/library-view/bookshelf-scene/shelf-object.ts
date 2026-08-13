@@ -168,6 +168,7 @@ export class ShelfObject {
     finally{
       this.isAddingShelfBook = false;
       this.bookshelfService.unselectShelfForAddingBook();
+      this.bookshelfService.unselectBookForAdding();
     }
   
   }

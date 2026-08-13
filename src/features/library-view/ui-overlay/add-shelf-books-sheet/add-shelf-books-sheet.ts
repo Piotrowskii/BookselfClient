@@ -9,6 +9,7 @@ import { MemberBook } from '../../../../database/entities/member-book.entity';
 import { CdkDragStart, CdkDragEnd } from '@angular/cdk/drag-drop';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'library-ui-add-shelf-books-sheet',
@@ -24,12 +25,23 @@ export class AddShelfBooksSheet {
 
   protected bookshelfService = inject(BookshelfService);
   protected ViewMode = ViewMode;
+  
 
   protected booksToAdd = resource({
-    loader: ({params}) => this.memberBookRepo.getAllWithoutShelfBooks()
+    params: () => {
+      const bookshelf = this.bookshelfService.activeBookshelf();
+      if(!bookshelf) return undefined;
+
+      const ids = bookshelf.shelves
+        .flatMap(sh => sh.shelfBooks)
+        .map(sb => sb.memberBookId);
+
+      return {ids: ids}
+    },
+    loader: ({params}) => this.memberBookRepo.getAllNotIn(params.ids)
   })
 
-  constructor(){
+  constructor(private router: Router){
     addIcons({addOutline, moveOutline});
   }
   
@@ -40,5 +52,9 @@ export class AddShelfBooksSheet {
   //possible race condition with the shelf
   async onBookDragEnd(event: CdkDragEnd){
     this.bookshelfService.unselectBookForAdding();
+  }
+
+  goToBookList(){
+    this.router.navigate(['home/book-list']);
   }
 }

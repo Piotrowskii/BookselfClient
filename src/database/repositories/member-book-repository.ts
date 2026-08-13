@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MemberBook } from '../entities/member-book.entity';
 import { AppDataSource } from '../datasources/AppDataSource';
-import { IsNull, Repository } from 'typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +23,14 @@ export class MemberBookRepository {
       relations: ['isbnBook'],
       order: { updatedAt: 'DESC' },
     });
+  }
+
+  getAllNotIn(ids: string[]): Promise<MemberBook[]>{
+    return this.repository.find({
+      relations: ['isbnBook'],
+      order: { updatedAt: 'DESC' },
+      where: { id: Not(In(ids))}
+    })
   }
 
   getAllWithoutShelfBooks(): Promise<MemberBook[]>{
