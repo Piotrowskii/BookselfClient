@@ -10,7 +10,7 @@ import { Environment } from "../../../environments/environment.development";
 import { BookTextInfo } from "../helpers/book-text-info";
 import { BookshelfService } from "../../../core/services/bookshelf-service";
 import { ViewMode } from "../../../enums/library/view-mode";
-import { LibraryShelfBoxHighLighter } from "../helpers/shelf-box-highlighter";
+import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
 
 @Component({
   selector: 'library-shelf-object',
@@ -29,11 +29,16 @@ import { LibraryShelfBoxHighLighter } from "../helpers/shelf-box-highlighter";
 
       <!-- Highlight when hovering to add book -->
       @if(bookshelfService.viewMode() === ViewMode.EditBookAdd){
-        <library-shelf-box-highlighter 
-          [shelfId]="shelf().id"
+        <library-box-highlighter 
+          [isHoveringOver]="isHoveringOverHighlight()"
           [dimensions]="{width: PARAMS.SHELF_WIDTH, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP), depth: PARAMS.SHELF_TOTAL_DEPTH}" 
-          [position]="{x: 0, y:scrollBoxPositionY, z:0}">
-        </library-shelf-box-highlighter>
+          [position]="{x: 0, y:scrollBoxPositionY, z:0}"
+          (onPointerEnter)="onHighlightEnter()"
+          (onPointerLeave)="onHighlightLeave()"
+          (onPointerMove)="onHighlightEnter()"
+          (onPointerUp)="onHighlightUp()"
+          >
+        </library-box-highlighter>
       }
 
       <!-- First check if moves based on edit mode, second based on normal view -->
@@ -61,7 +66,7 @@ import { LibraryShelfBoxHighLighter } from "../helpers/shelf-box-highlighter";
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryShelfBoxHighLighter],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -82,6 +87,12 @@ export class ShelfObject {
     if (selected === undefined) return undefined;
     return this.sortedBooks().findIndex(x => x.id === selected.id);
   });
+  protected isHoveringOverHighlight = computed(() => {
+    if (this.bookshelfService.viewMode() !== ViewMode.EditBookAdd) return false;
+    return this.bookshelfService.highlightedShelfId() === this.shelf().id;
+  });
+
+  private isAddingShelfBook = false;
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
@@ -138,4 +149,26 @@ export class ShelfObject {
     this.bookshelfService.selectedBookId.set(nextBook.id);
   }
 
+  //Adding Book Edit logic
+  onHighlightLeave(){
+    if(this.isAddingShelfBook) return;
+    this.bookshelfService.unselectShelfForAddingBook();
+  }
+
+  onHighlightEnter(){
+    this.bookshelfService.selectShelfForAddingBook(this.shelf().id);
+  }
+
+  async onHighlightUp(){
+    this.isAddingShelfBook = true;
+
+    try{
+      await this.bookshelfService.addBookToShelf();
+    }
+    finally{
+      this.isAddingShelfBook = false;
+      this.bookshelfService.unselectShelfForAddingBook();
+    }
+  
+  }
 }

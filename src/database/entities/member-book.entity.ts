@@ -4,7 +4,8 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
-  OneToOne
+  OneToOne,
+  OneToMany
 } from 'typeorm';
 import { IsbnBook } from './isbn-book.entity';
 import { ShelfBook } from './shelf-book.entity';
@@ -38,8 +39,8 @@ export class MemberBook extends SyncEntity{
   @JoinColumn({ name: 'isbn' })
   isbnBook?: IsbnBook | null;
 
-  @OneToOne(() => ShelfBook, sb => sb.memberBook, { nullable: true})
-  shelfBook?: ShelfBook | null;
+  @OneToMany(() => ShelfBook, sb => sb.memberBook)
+  shelfBooks?: ShelfBook[];
 
   get bookTitle(): string{
     return this.isbnBook?.title ?? this.title;

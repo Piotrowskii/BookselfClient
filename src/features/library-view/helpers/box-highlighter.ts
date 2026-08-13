@@ -1,10 +1,10 @@
-import { Component, AfterViewInit, inject, DestroyRef, input, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, computed, signal, effect, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, inject, DestroyRef, input, CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, computed, signal, effect, OnDestroy, output } from '@angular/core';
 import { injectStore, NgtArgs, NgtThreeEvent } from 'angular-three';
 import * as THREE from 'three';
 import { BookshelfService } from '../../../core/services/bookshelf-service';
 
 @Component({
-  selector: 'library-shelf-box-highlighter',
+  selector: 'library-box-highlighter',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -14,10 +14,10 @@ import { BookshelfService } from '../../../core/services/bookshelf-service';
       [position.z]="position().z"
       [material]="material"
 
-      (pointerup)="onPointerUp($event)"
-      (pointermove)="onPointerEnter($event)"
-      (pointerleave)="onPointerLeave($event)"
-      (pointerenter)="onPointerEnter($event)"
+      (pointerup)="onPointerUp.emit($event)"
+      (pointermove)="onPointerEnter.emit($event)"
+      (pointerleave)="onPointerLeave.emit($event)"
+      (pointerenter)="onPointerEnter.emit($event)"
     >
       <ngt-box-geometry *args="[
         dimensions().width,
@@ -29,16 +29,19 @@ import { BookshelfService } from '../../../core/services/bookshelf-service';
   `,
   imports: [NgtArgs]
 })
-export class LibraryShelfBoxHighLighter implements OnDestroy {
+export class LibraryBoxHighLighter implements OnDestroy {
   public position = input.required<Position3D>();
   public dimensions = input.required<Dimensions3D>();
-  public shelfId = input.required<string>();
   public color = input<THREE.ColorRepresentation>(0x00ff00);
 
-  private bookshelfService = inject(BookshelfService);
-  private isHoveringOver = computed(() => this.bookshelfService.highlightedShelfId() === this.shelfId());
+  public onPointerUp = output<NgtThreeEvent<PointerEvent>>();
+  public onPointerMove = output<NgtThreeEvent<PointerEvent>>();
+  public onPointerLeave = output<NgtThreeEvent<PointerEvent>>();
+  public onPointerEnter = output<NgtThreeEvent<PointerEvent>>();
+
+  public isHoveringOver = input.required<boolean>();
   private animationFrameId: number | undefined = undefined;
-  
+
   protected material = new THREE.MeshStandardMaterial({
     color: this.color(), 
     transparent: true,
@@ -55,18 +58,6 @@ export class LibraryShelfBoxHighLighter implements OnDestroy {
         this.animateOpacity(0);
       }
     })
-  }
-
-  onPointerUp(event: NgtThreeEvent<PointerEvent>){
-
-  }
-
-  onPointerLeave(event: NgtThreeEvent<PointerEvent>){
-    this.bookshelfService.unselectShelfForAddingBook();
-  }
-
-  onPointerEnter(event: NgtThreeEvent<PointerEvent>){
-    this.bookshelfService.selectShelfForAddingBook(this.shelfId());
   }
 
   animateOpacity(targetOpacity: number){

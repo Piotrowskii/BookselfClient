@@ -11,6 +11,8 @@ import { SyncStatus } from '../../database/entities/enums/sync-status';
 import { Shelf } from '../../database/entities/shelf.entity';
 import { ShelfRepository } from '../../database/repositories/shelf-repository';
 import { ShelfBookRepository } from '../../database/repositories/shelf-book-repository';
+import { MemberBookRepository } from '../../database/repositories/member-book-repository';
+import { MemberBook } from '../../database/entities/member-book.entity';
 
 
 @Injectable({
@@ -18,6 +20,7 @@ import { ShelfBookRepository } from '../../database/repositories/shelf-book-repo
 })
 export class BookshelfService {
   private bookshelfRepository = inject(BookshelfRepository);
+  private memberBookRepo = inject(MemberBookRepository);
   private shelfRepo = inject(ShelfRepository);
   private shelfBookRepo = inject(ShelfBookRepository)
   private libraryService = inject(LibraryService);
@@ -90,7 +93,7 @@ export class BookshelfService {
   private savedEditBookshelf = signal<Bookshelf | undefined>(undefined);
   private bookToAddId = signal<string | undefined>(undefined);
   private bookToAddShelfId = signal<string | undefined>(undefined);
-  public highlightedShelfId = computed(() => {return this.bookToAddShelfId()})
+  public highlightedShelfId = computed(() => this.bookToAddShelfId())
   
 
   enterEditMode(){
@@ -137,6 +140,23 @@ export class BookshelfService {
     this.bookToAddShelfId.set(undefined);
   }
 
+  async addBookToShelf(){
+    const memberBookId = this.bookToAddId();
+    const shelfId = this.bookToAddShelfId();
+    const bookshelf = this.activeEditBookshelf();
+
+    if(!memberBookId || !shelfId || !bookshelf || this.viewMode() !== ViewMode.EditBookAdd) return;
+
+    const memberBook = await this.memberBookRepo.get(memberBookId);
+
+    if(!memberBook) return;
+
+    const updatedBookshelf = this.updateBookAdd(bookshelf, memberBook, shelfId)
+
+    this.activeEditBookshelf.set(updatedBookshelf);
+    this.saveCurrentChanges();
+  }
+
   private quitBookOrderChange(){
     this.selectedBookId.set(undefined);
     this.disableBookSelection.set(false);
@@ -166,11 +186,27 @@ export class BookshelfService {
 
   private async saveAllChanges(){
     const changes = this.getChangedShelfsAndBooks();
-    if(changes.changedShelves.length > 0){
-      await this.shelfRepo.upsert(changes.changedShelves);
+
+    const deletedShelves = changes.changedShelves.filter(s => s.deletedAt !== null);
+    const upsertedShelves = changes.changedShelves.filter(s => s.deletedAt === null);
+
+    const deletedBooks = changes.changedBooks.filter(b => b.deletedAt !== null);
+    const upsertedBooks = changes.changedBooks.filter(b => b.deletedAt === null);
+
+    if (deletedBooks.length > 0) {
+      await this.shelfBookRepo.upsert(deletedBooks);
     }
-    if(changes.changedBooks.length > 0){
-      await this.shelfBookRepo.upsert(changes.changedBooks);
+
+    if (deletedShelves.length > 0) {
+      await this.shelfRepo.upsert(deletedShelves);
+    }
+
+    if (upsertedShelves.length > 0) {
+      await this.shelfRepo.upsert(upsertedShelves);
+    }
+
+    if (upsertedBooks.length > 0) {
+      await this.shelfBookRepo.upsert(upsertedBooks);
     }
   }
 
@@ -283,6 +319,21 @@ export class BookshelfService {
       if (book === undefined) return;
 
       Object.assign(book, changes);
+    })
+  }
+
+  private updateBookAdd(bookshelf: Bookshelf, memberBook: MemberBook, shelfId: string){
+    return produce(bookshelf, draft => {
+      const shelf = draft.shelves.find(shelf => shelf.id === shelfId)
+      if (shelf === undefined) return;
+
+      const order = shelf.shelfBooks.length > 0 ? Math.max(...shelf.shelfBooks.map(sb => sb.order)) + 1 : 1;
+
+      const shelfBook = ShelfBook.create({order: order, shelfId: shelfId, memberBookId: memberBook.id });
+
+      shelfBook.memberBook = memberBook;
+
+      shelf.shelfBooks.push(shelfBook);
     })
   }
 
