@@ -4,15 +4,18 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
-  OneToOne
+  OneToOne,
+  OneToMany
 } from 'typeorm';
 import { IsbnBook } from './isbn-book.entity';
 import { ShelfBook } from './shelf-book.entity';
 import { MemberBookStatus } from './enums/member-book-status';
 import { SyncEntity } from './abstractions/sync-entity';
+import { immerable } from 'immer';
 
 @Entity('MemberBooks')
 export class MemberBook extends SyncEntity{
+  [immerable] = true;
 
   @Column({type: 'boolean', nullable: false})
   isFavourite!: boolean;
@@ -36,9 +39,17 @@ export class MemberBook extends SyncEntity{
   @JoinColumn({ name: 'isbn' })
   isbnBook?: IsbnBook | null;
 
-  @OneToOne(() => ShelfBook, sb => sb.memberBook, { nullable: true})
-  shelfBook?: ShelfBook | null;
+  @OneToMany(() => ShelfBook, sb => sb.memberBook)
+  shelfBooks?: ShelfBook[];
 
+  get bookTitle(): string{
+    return this.isbnBook?.title ?? this.title;
+  }
+
+  get hasCover(): boolean{
+    const coverUrl = this.isbnBook?.coverUrl;
+    return coverUrl != undefined && coverUrl != null;
+  }
 
   get bookStatusColor(): string{
     switch (this.bookStatus) {

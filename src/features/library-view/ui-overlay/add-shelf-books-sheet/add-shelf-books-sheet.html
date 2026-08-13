@@ -1,0 +1,62 @@
+<div class="flex item rounded-r-2xl mb-2 transition-[width] duration-500 ease-in-out overflow-hidden h-40 w-dvw pr-1" 
+  [class.opacity-0]="bookshelfService.viewMode() === ViewMode.EditBookAdd"
+  [class.pointer-events-none]="bookshelfService.viewMode() === ViewMode.EditBookAdd"
+  [class.pointer-events-auto]="isOpen() && bookshelfService.viewMode() !== ViewMode.EditBookAdd"
+  >
+  <!-- Expandable Book list -->
+  <div class="transition-all duration-500 ease-in-out overflow-hidden" 
+    [class.w-full]="isOpen()" 
+    [class.w-0]="!isOpen()"
+  >
+    <div class="p-1 animate-fadeIn w-full min-w-0 h-full backdrop-blur-md border-green-100 border-t border-r border-b bg-transparent ">
+
+      <!-- list -->
+      <div class="flex gap-3 overflow-x-auto pb-2 w-full h-full" cdkDropList>
+        <ion-card class="flex flex-col w-28 shrink-0 rounded-lg p-1.5 items-center justify-center gap-2">
+            <ion-button shape="round" color="success" (click)="goToBookList()">
+              <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+            </ion-button>
+            <p class="text-center">Dodaj więcej książek</p>
+          </ion-card>
+        @if (booksToAdd.value(); as books) {
+          @for (book of books; track book.id) {
+
+            <div 
+              (cdkDragStarted)="onBookDragStart(book, $event)" 
+              (cdkDragEnded)="onBookDragEnd($event)" 
+              cdkDrag
+            >
+              <div class="relative flex flex-row h-full max-w-30 shrink-0 rounded-lg p-1.5 items-center justify-center bg-(--ion-color-light) overflow-hidden">
+
+                <div class="absolute z-20 left-0 top-0 rounded-br-xl bg-(--ion-color-tertiary) p-1" cdkDragHandle>
+                  <ion-icon slot="icon-only" name="move-outline" class="text-black size-4 mt-1"></ion-icon>
+                </div>
+
+                <div class="relative aspect-2/3 overflow-hidden h-full" 
+                  [class.rounded-lg]="book.hasCover" 
+                  [class.border]="book.hasCover" 
+                  [class.border-white]="book.hasCover"
+                >
+                  @if(book.hasCover){
+                    <img [src]="book.isbnBook!.coverUrl!" class="absolute object-cover shrink-0 inset-0"/>
+                  }
+                  @else{
+                    <div class="absolute inset-0 w-full h-full flex items-center justify-center">
+                      <app-book-placeholder class="w-full h-full"></app-book-placeholder>
+                    </div>
+                  }
+                </div>
+                <p class="line-clamp-1 mt-1 flex-none text-[11px] [writing-mode:vertical-rl]">{{ book.bookTitle }}</p>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab -->
+  <div class="w-8 shrink-0 py-3 flex items-center justify-center rounded-r-2xl bg-green-500 h-full border-l border-green-600/30 pointer-events-auto"  (click)="toggle.emit(!isOpen())">
+    <p class="[writing-mode:vertical-rl]"> Dodaj książki </p>
+  </div>
+</div>
