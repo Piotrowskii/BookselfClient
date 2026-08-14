@@ -357,7 +357,7 @@ export class BookshelfService {
       const oldShelf = originalShelves.get(id);
 
       if(!oldShelf){
-        changedShelves.push({...newShelf, updatedAt: new Date(), syncStatus: SyncStatus.Created});
+        changedShelves.push({...newShelf, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
       }
       else if(oldShelf !== newShelf){
         let areDifferent = false;
@@ -365,14 +365,14 @@ export class BookshelfService {
         if (oldShelf.order !== newShelf.order) areDifferent = true;
 
         if(areDifferent){
-          changedShelves.push({...newShelf, updatedAt: new Date(), syncStatus: SyncStatus.Updated});
+          changedShelves.push({...newShelf, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
         }
       }
     }
 
     for(const [id, oldShelf] of originalShelves){
       if(!editedShelves.has(id)){
-        changedShelves.push({... oldShelf, updatedAt: new Date(), deletedAt: new Date(), syncStatus: SyncStatus.Deleted}); 
+        changedShelves.push({... oldShelf, updatedAt: new Date(), deletedAt: new Date(), syncStatus: SyncStatus.NotSynced}); 
       }
     }
 
@@ -380,7 +380,7 @@ export class BookshelfService {
     for(const [id, newBook] of editedBooks){
       const oldBook = originalBooks.get(id);
       if(!oldBook){
-        changedBooks.push({...newBook, updatedAt: new Date(), syncStatus: SyncStatus.Created});
+        changedBooks.push({...newBook, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
       }
       else if(oldBook !== newBook){
         let areDifferent = false;
@@ -389,7 +389,7 @@ export class BookshelfService {
         else if(oldBook.order !== newBook.order) areDifferent = true; 
 
         if(areDifferent){
-          changedBooks.push({...newBook, updatedAt: new Date(), syncStatus: SyncStatus.Updated});
+          changedBooks.push({...newBook, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
         }
       }
 
@@ -397,7 +397,7 @@ export class BookshelfService {
 
     for(const [id, oldBook] of originalBooks){
       if(!editedBooks.has(id)){
-        changedBooks.push({...oldBook, updatedAt: new Date(), deletedAt: new Date(), syncStatus: SyncStatus.Deleted});
+        changedBooks.push({...oldBook, updatedAt: new Date(), deletedAt: new Date(), syncStatus: SyncStatus.NotSynced});
       }
     }
 

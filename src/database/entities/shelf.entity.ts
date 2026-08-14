@@ -3,6 +3,13 @@ import { Bookshelf } from './bookshelf.entity';
 import { ShelfBook } from './shelf-book.entity';
 import { SyncEntity } from './abstractions/sync-entity';
 import { immerable } from 'immer';
+import { SyncStatus } from './enums/sync-status';
+import { v7 as uuidv7} from 'uuid';
+
+type ShelfProps = {
+  order: number;
+  bookshelfId: string;
+};
 
 @Entity('Shelves')
 export class Shelf extends SyncEntity{
@@ -20,4 +27,19 @@ export class Shelf extends SyncEntity{
 
   @OneToMany(() => ShelfBook, sb => sb.shelf)
   shelfBooks!: ShelfBook[];
+
+
+  static create(props: ShelfProps): Shelf{
+    const entity = new Shelf();
+
+    entity.id = uuidv7();
+    entity.updatedAt = new Date();
+    entity.deletedAt = null;
+    entity.syncStatus = SyncStatus.NotSynced;
+;
+    entity.order = props.order;
+    entity.bookshelfId = props.bookshelfId;
+
+    return entity;
+  }
 }
