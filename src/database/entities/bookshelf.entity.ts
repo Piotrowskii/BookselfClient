@@ -2,6 +2,12 @@ import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
 import { Shelf } from './shelf.entity';
 import { SyncEntity } from './abstractions/sync-entity';
 import { immerable } from 'immer';
+import { v7 as uuidv7} from 'uuid';
+import { SyncStatus } from './enums/sync-status';
+
+type BookshelfProps = {
+  name: string;
+};
 
 @Entity('Bookshelves')
 export class Bookshelf extends SyncEntity{
@@ -12,4 +18,17 @@ export class Bookshelf extends SyncEntity{
 
   @OneToMany(() => Shelf, s => s.bookshelf)
   shelves!: Shelf[];
+
+  static create(props: BookshelfProps): Bookshelf{
+    const entity = new Bookshelf();
+
+    entity.id = uuidv7();
+    entity.updatedAt = new Date();
+    entity.deletedAt = null;
+    entity.syncStatus = SyncStatus.NotSynced;
+
+    entity.name = props.name;
+
+    return entity;
+  }
 }

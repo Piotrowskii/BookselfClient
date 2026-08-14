@@ -2,6 +2,17 @@ import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
 import { MemberBook } from './member-book.entity';
 import { immerable } from 'immer';
 
+type IsbnBookProps = {
+  isbn: string;
+  title: string;
+  description: string | null;
+  publisher: string | null;
+  yearPublished: number | null;
+  language: string | null;
+  coverUrl: string | null;
+  authors: string[];
+};
+
 @Entity('IsbnBooks')
 export class IsbnBook {
   [immerable] = true;
@@ -32,4 +43,19 @@ export class IsbnBook {
 
   @OneToMany(() => MemberBook, mb => mb.isbnBook)
   memberBooks!: MemberBook[];
+
+  static create(props: IsbnBookProps): IsbnBook{
+    const entity = new IsbnBook();
+
+    entity.isbn = props.isbn;
+    entity.title = props.title;
+    entity.description = props.description;
+    entity.publisher = props.publisher;
+    entity.yearPublished = props.yearPublished;
+    entity.language = props.language;
+    entity.coverUrl = props.coverUrl;
+    entity.authors = props.authors;
+
+    return entity;
+  }
 }

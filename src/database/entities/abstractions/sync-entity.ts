@@ -1,4 +1,4 @@
-import { PrimaryColumn, Column, DeleteDateColumn } from 'typeorm';
+import { PrimaryColumn, Column, DeleteDateColumn, BeforeUpdate, BeforeInsert } from 'typeorm';
 import { SyncStatus } from '../enums/sync-status';
 
 export abstract class SyncEntity {
@@ -13,6 +13,18 @@ export abstract class SyncEntity {
   @DeleteDateColumn({type: 'datetime', nullable: true})
   deletedAt!: Date | null;
 
-  @Column({type: 'integer',default: SyncStatus.Created})
+  @Column({type: 'integer',default: SyncStatus.NotSynced})
   syncStatus!: SyncStatus;
+
+  @BeforeUpdate()
+  setInitialState(){
+    this.updatedAt = new Date();
+    this.syncStatus = SyncStatus.NotSynced;
+  }
+
+  @BeforeInsert()
+  updateState(){
+    this.updatedAt = new Date();
+    this.syncStatus = SyncStatus.NotSynced;
+  }
 }

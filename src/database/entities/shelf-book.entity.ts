@@ -48,7 +48,7 @@ export class ShelfBook extends SyncEntity{
     entity.id = uuidv7();
     entity.updatedAt = new Date();
     entity.deletedAt = null;
-    entity.syncStatus = SyncStatus.Created;
+    entity.syncStatus = SyncStatus.NotSynced;
 
     entity.order = props.order;
     entity.memberBookId = props.memberBookId;
