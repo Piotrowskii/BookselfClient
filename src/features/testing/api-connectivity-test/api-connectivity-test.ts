@@ -15,8 +15,8 @@ export class ApiConnectivityTest {
   private http = inject(HttpClient);
   private environment = inject(Environment);
 
-  testApiConnection(): void {
-    this.http.get(this.environment.apiUrl() + 'WeatherForecast').subscribe({
+  pingServer(url: string): void {
+    this.http.get(this.environment.apiUrl() + url).subscribe({
       next: res => {
         console.log('✅',res);
         this.resultEvent.emit(res);

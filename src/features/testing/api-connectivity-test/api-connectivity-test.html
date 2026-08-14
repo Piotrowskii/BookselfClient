@@ -1,4 +1,10 @@
-<div class="flex flex-row gap-10">
- <h2>Test api connection</h2>
- <ion-button (click)="testApiConnection()" shape="round">Test</ion-button> 
+<div class="flex flex-col gap-4">
+  <div class="flex flex-row gap-10">
+  <h2>Normal ping</h2>
+  <ion-button (click)="pingServer('test/ping')" shape="round">Test</ion-button> 
+  </div>
+  <div class="flex flex-row gap-10">
+  <h2>Authorized ping</h2>
+  <ion-button (click)="pingServer('test/auth-ping')" shape="round">Test</ion-button> 
+  </div>
 </div>
