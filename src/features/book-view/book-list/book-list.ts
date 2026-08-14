@@ -247,7 +247,6 @@ export class Booklist {
           await this.isbnBookRepo.create({
             isbn: bookData.isbn,
             title: (bookData as any).title,
-            // reszta pól z ISBN — do tego wrócimy w punkcie 12, gdy przerobimy add-book-form
           });
         }
       }

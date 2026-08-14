@@ -53,7 +53,6 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     id: bookshelfId,
     name: "My Main Bookshelf",
     updatedAt: now,
-    isDeleted: false,
     syncStatus: SyncStatus.Synced
   });
   await bookshelfRepo.save(bookshelf);
@@ -66,7 +65,6 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
       order: i,
       bookshelfId: bookshelfId, 
       updatedAt: now,
-      isDeleted: false,
       syncStatus: SyncStatus.Synced
     }));
   }
@@ -96,7 +94,6 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
       isFavourite: false,
       addedAt: now,
       updatedAt: now,
-      isDeleted: false,
       syncStatus: SyncStatus.Synced,
       isbn: isSpecialIsbnBook ? isbnBook.isbn : null
     }));
@@ -108,7 +105,6 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
       memberBookId: bookId, 
       shelfId: targetShelfId,
       updatedAt: now,
-      isDeleted: false,
       syncStatus: SyncStatus.Synced
     }));
   }
