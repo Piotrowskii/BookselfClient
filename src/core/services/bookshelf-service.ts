@@ -194,19 +194,19 @@ export class BookshelfService {
     const upsertedBooks = changes.changedBooks.filter(b => b.deletedAt === null);
 
     if (deletedBooks.length > 0) {
-      await this.shelfBookRepo.upsert(deletedBooks);
+      await this.shelfBookRepo.save(deletedBooks);
     }
 
     if (deletedShelves.length > 0) {
-      await this.shelfRepo.upsert(deletedShelves);
+      await this.shelfRepo.save(deletedShelves);
     }
 
     if (upsertedShelves.length > 0) {
-      await this.shelfRepo.upsert(upsertedShelves);
+      await this.shelfRepo.save(upsertedShelves);
     }
 
     if (upsertedBooks.length > 0) {
-      await this.shelfBookRepo.upsert(upsertedBooks);
+      await this.shelfBookRepo.save(upsertedBooks);
     }
   }
 
@@ -356,23 +356,26 @@ export class BookshelfService {
     for(const [id, newShelf] of editedShelves){
       const oldShelf = originalShelves.get(id);
 
+      //created
       if(!oldShelf){
-        changedShelves.push({...newShelf, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
+        changedShelves.push(this.getChangedShelf(newShelf));
       }
       else if(oldShelf !== newShelf){
         let areDifferent = false;
 
         if (oldShelf.order !== newShelf.order) areDifferent = true;
 
+        //edited
         if(areDifferent){
-          changedShelves.push({...newShelf, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
+          changedShelves.push(this.getChangedShelf(newShelf));
         }
       }
     }
 
+    //deleted
     for(const [id, oldShelf] of originalShelves){
       if(!editedShelves.has(id)){
-        changedShelves.push({... oldShelf, updatedAt: new Date(), deletedAt: new Date(), syncStatus: SyncStatus.NotSynced}); 
+        changedShelves.push(this.getChangedShelf(oldShelf, new Date())); 
       }
     }
 
@@ -380,7 +383,7 @@ export class BookshelfService {
     for(const [id, newBook] of editedBooks){
       const oldBook = originalBooks.get(id);
       if(!oldBook){
-        changedBooks.push({...newBook, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
+        changedBooks.push(this.getChangedShelfBook(newBook));
       }
       else if(oldBook !== newBook){
         let areDifferent = false;
@@ -389,7 +392,7 @@ export class BookshelfService {
         else if(oldBook.order !== newBook.order) areDifferent = true; 
 
         if(areDifferent){
-          changedBooks.push({...newBook, updatedAt: new Date(), syncStatus: SyncStatus.NotSynced});
+          changedBooks.push(this.getChangedShelfBook(newBook));
         }
       }
 
@@ -397,10 +400,22 @@ export class BookshelfService {
 
     for(const [id, oldBook] of originalBooks){
       if(!editedBooks.has(id)){
-        changedBooks.push({...oldBook, updatedAt: new Date(), deletedAt: new Date(), syncStatus: SyncStatus.NotSynced});
+        changedBooks.push(this.getChangedShelfBook(oldBook, new Date()));
       }
     }
 
     return {changedShelves, changedBooks};
+  }
+
+  private getChangedShelf(shelf: Shelf, deletedAt: Date | null = null): Shelf{
+    const changedShelf = Object.assign(new Shelf(), shelf);
+    changedShelf.deletedAt = deletedAt;
+    return changedShelf;
+  }
+
+  private getChangedShelfBook(shelfBook: ShelfBook, deletedAt: Date | null = null): ShelfBook{
+    const changedShelfBook = Object.assign(new ShelfBook(), shelfBook);
+    changedShelfBook.deletedAt = deletedAt;
+    return changedShelfBook;
   }
 }

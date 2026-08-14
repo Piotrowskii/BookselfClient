@@ -20,7 +20,6 @@
           </ion-card>
         @if (booksToAdd.value(); as books) {
           @for (book of books; track book.id) {
-
             <div 
               (cdkDragStarted)="onBookDragStart(book, $event)" 
               (cdkDragEnded)="onBookDragEnd($event)" 
