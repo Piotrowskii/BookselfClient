@@ -1,13 +1,42 @@
-.viewport {
-  height: 100%;
+ion-thumbnail {
+  --size: auto;
+  width: 56px;
+  height: 84px;
+  margin-inline-end: 16px;
+}
+
+ion-thumbnail img,
+ion-thumbnail app-book-placeholder {
+  border-radius: 4px;
+  object-fit: cover;
   width: 100%;
+  height: 100%;
 }
 
-ion-list {
-  padding-top: 0;
-  padding-bottom: 0;
+.relative-thumbnail {
+  position: relative;
+  overflow: visible;
 }
 
-ion-item{
-  --min-height: 88px;
+.favorite-badge {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  background-color: var(--ion-background-color, #121212);
+  border-radius: 50%;
+  padding: 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: normal;
+  text-transform: none;
 }

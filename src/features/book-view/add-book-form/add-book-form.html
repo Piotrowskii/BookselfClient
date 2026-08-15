@@ -13,6 +13,18 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  @if (isIsbnLinked()) {
+    <div class="flex justify-center mb-4 mt-2">
+      <div class="h-48 w-32 shadow-md rounded overflow-hidden">
+        @if (coverUrl()) {
+          <img [src]="coverUrl()" alt="Okładka książki" class="w-full h-full object-cover" />
+        } @else {
+          <app-book-placeholder class="w-full h-full block"></app-book-placeholder>
+        }
+      </div>
+    </div>
+  }
+
   <ion-list>
     <ion-item>
       <ion-input
@@ -43,16 +55,24 @@
         placeholder="Wprowadź lub zeskanuj kod"
         [ngModel]="isbn()"
         (ngModelChange)="isbn.set($event)"
+        [disabled]="isIsbnLinked()"
       >
       </ion-input>
 
-      <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
-        <ion-icon slot="icon-only" name="search-outline"></ion-icon>
-      </ion-button>
+      @if (!isIsbnLinked()) {
+        <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
+          <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+        </ion-button>
+        <ion-button slot="end" fill="clear" (click)="scanBarcode()">
+          <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+        </ion-button>
+      }
 
-      <ion-button slot="end" fill="clear" (click)="scanBarcode()">
-        <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
-      </ion-button>
+      @if (isIsbnLinked()) {
+        <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
+          <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+        </ion-button>
+      }
     </ion-item>
 
     <ion-item>
@@ -68,5 +88,49 @@
         <ion-select-option [value]="MemberBookStatus.Abandoned">Porzucona</ion-select-option>
       </ion-select>
     </ion-item>
+
+    @if (isIsbnLinked()) {
+      @if (publisher()) {
+        <ion-item>
+          <ion-input
+            label="Wydawca"
+            labelPlacement="floating"
+            [value]="publisher()"
+            [readonly]="true"
+          ></ion-input>
+        </ion-item>
+      }
+      @if (yearPublished()) {
+        <ion-item>
+          <ion-input
+            label="Rok wydania"
+            labelPlacement="floating"
+            [value]="yearPublished()"
+            [readonly]="true"
+          ></ion-input>
+        </ion-item>
+      }
+      @if (language()) {
+        <ion-item>
+          <ion-input
+            label="Język"
+            labelPlacement="floating"
+            [value]="language()"
+            [readonly]="true"
+          ></ion-input>
+        </ion-item>
+      }
+      @if (description()) {
+        <ion-item>
+          <ion-textarea
+            label="Opis"
+            labelPlacement="floating"
+            [value]="description()"
+            [readonly]="true"
+            [autoGrow]="true"
+          ></ion-textarea>
+        </ion-item>
+      }
+    }
   </ion-list>
 </ion-content>

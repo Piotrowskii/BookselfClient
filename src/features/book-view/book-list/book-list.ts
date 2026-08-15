@@ -5,6 +5,8 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
+import { SelectedBookModal } from './selected-book-modal/selected-book-modal';
+import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import {
   book,
   bookOutline,
@@ -12,17 +14,13 @@ import {
   removeCircle,
   trash,
   helpCircle,
-  chevronForwardOutline,
-  alertCircleOutline,
+  heart,
+  heartOutline,
   add,
   optionsOutline,
   arrowUpOutline,
   arrowDownOutline,
-  heart,
-  heartOutline,
-  closeOutline,
 } from 'ionicons/icons';
-import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import {
   IonSearchbar,
   IonItem,
@@ -53,6 +51,23 @@ import {
 import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
+import { SyncStatus } from '../../../database/entities/enums/sync-status';
+
+export enum SortField {
+  AddedAt = 'addedAt',
+  UpdatedAt = 'updatedAt',
+  IsFavourite = 'isFavourite',
+}
+export enum SortDirection {
+  Asc = 'asc',
+  Desc = 'desc',
+}
+export enum GroupField {
+  None = 'none',
+  Authors = 'authors',
+  BookStatus = 'bookStatus',
+  Publisher = 'publisher',
+}
 
 @Component({
   selector: 'app-book-list',
@@ -60,34 +75,27 @@ import { MemberBookStatus } from '../../../database/entities/enums/member-book-s
   imports: [
     CommonModule,
     ScrollingModule,
-    BookPlaceholder,
     IonSearchbar,
     IonItem,
     IonIcon,
     IonList,
-    IonThumbnail,
-    IonSpinner,
     IonLabel,
     IonButton,
-    IonBadge,
-    IonFab,
-    IonFabButton,
-    AddBookForm,
     IonModal,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
     IonContent,
-    DatePipe,
-    IonSelect,
-    IonSelectOption,
     FormsModule,
     IonPopover,
     IonListHeader,
     IonRadioGroup,
     IonRadio,
     IonItemDivider,
+    SelectedBookModal,
+    IonFab,
+    IonFabButton,
+    AddBookForm,
+    IonThumbnail,
+    BookPlaceholder,
+    IonBadge,
   ],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
@@ -96,15 +104,19 @@ export class Booklist {
   private readonly bookRepo = inject(MemberBookRepository);
   private readonly isbnBookRepo = inject(IsbnBookRepository);
 
-  private searchQuery = signal('');
-  isFormVisible = signal(false);
-
+  protected searchQuery = signal('');
+  protected isFormVisible = signal(false);
   protected selectedBook = signal<MemberBook | null>(null);
 
-  protected sortBy = signal<'addedAt' | 'updatedAt' | 'isFavourite'>('updatedAt');
-  protected sortDirection = signal<'asc' | 'desc'>('desc');
-  protected groupBy = signal<'none' | 'authors' | 'bookStatus' | 'publisher'>('none');
+  protected sortBy = signal<SortField>(SortField.UpdatedAt);
+  protected sortDirection = signal<SortDirection>(SortDirection.Desc);
+  protected groupBy = signal<GroupField>(GroupField.None);
 
+  protected SortField = SortField;
+  protected SortDirection = SortDirection;
+  protected GroupField = GroupField;
+
+  // --- 3. COMPUTED & RESOURCES ---
   protected booksResource = resource({
     loader: () => this.bookRepo.getAll(),
   });
@@ -112,28 +124,23 @@ export class Booklist {
   protected filteredBySearch = computed(() => {
     const books = this.booksResource.value() || [];
     const query = this.searchQuery().toLowerCase().trim();
-
     if (!query) return books;
 
     return books.filter((b) => {
       const safeTitle = b.title ? b.title.toLowerCase() : '';
-      const titleMatch = safeTitle.includes(query);
-
       const safeAuthors = b.authors ? b.authors.join(' ').toLowerCase() : '';
-      const authorMatch = safeAuthors.includes(query);
-
-      return titleMatch || authorMatch;
+      return safeTitle.includes(query) || safeAuthors.includes(query);
     });
   });
 
   private sortedBooks = computed(() => {
     const books = [...this.filteredBySearch()];
     const field = this.sortBy();
-    const dir = this.sortDirection() === 'asc' ? 1 : -1;
+    const dir = this.sortDirection() === SortDirection.Asc ? 1 : -1;
 
     books.sort((a, b) => {
       let cmp = 0;
-      if (field === 'isFavourite') {
+      if (field === SortField.IsFavourite) {
         cmp = Number(a.isFavourite) - Number(b.isFavourite);
       } else {
         cmp =
@@ -150,7 +157,7 @@ export class Booklist {
     const books = this.sortedBooks();
     const group = this.groupBy();
 
-    if (group === 'none') {
+    if (group === GroupField.None) {
       return books.map((book) => ({ type: 'book' as const, book }));
     }
 
@@ -172,6 +179,7 @@ export class Booklist {
     return result;
   });
 
+  // --- 4. CONSTRUCTOR ---
   constructor() {
     addIcons({
       book,
@@ -180,24 +188,29 @@ export class Booklist {
       removeCircle,
       trash,
       helpCircle,
-      chevronForwardOutline,
-      alertCircleOutline,
+      heart,
+      heartOutline,
       add,
       optionsOutline,
       arrowUpOutline,
       arrowDownOutline,
-      heart,
-      heartOutline,
-      closeOutline,
     });
   }
 
+  // --- 5. FUNCTIONS ---
   onSearch(event: SearchbarCustomEvent) {
     this.searchQuery.set(event.detail.value ?? '');
   }
 
-  toggleSortDirection() {
-    this.sortDirection.set(this.sortDirection() === 'asc' ? 'desc' : 'asc');
+  changeSort(field: SortField) {
+    if (this.sortBy() === field) {
+      this.sortDirection.set(
+        this.sortDirection() === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc,
+      );
+    } else {
+      this.sortBy.set(field);
+      this.sortDirection.set(SortDirection.Asc);
+    }
   }
 
   goToBookDetails(book: MemberBook) {
@@ -208,37 +221,42 @@ export class Booklist {
     this.selectedBook.set(null);
   }
 
-  async changeBookStatus(book: MemberBook, newStatus: MemberBookStatus | number) {
-    await this.bookRepo.updateStatus(book.id, newStatus as MemberBookStatus);
-    const updated = await this.bookRepo.findById(book.id);
-    this.selectedBook.set(updated);
-    this.booksResource.reload();
-  }
-
-  async toggleFavourite(book: MemberBook) {
-    await this.bookRepo.toggleFavourite(book.id, !book.isFavourite);
-    const updated = await this.bookRepo.findById(book.id);
-    this.selectedBook.set(updated);
-    this.booksResource.reload();
-  }
-
-  private getGroupLabel(book: MemberBook, group: 'authors' | 'bookStatus' | 'publisher'): string {
-    switch (group) {
-      case 'authors':
-        return book.authors?.length ? book.authors.join(', ') : 'Nieznany autor';
-      case 'bookStatus':
-        return book.bookStatusLabel;
-      case 'publisher':
-        return book.isbnBook?.publisher || 'Nieznany wydawca';
+  public async changeBookStatus(newStatus: MemberBookStatus) {
+    const book = this.selectedBook();
+    if (book) {
+      book.bookStatus = newStatus;
+      book.updatedAt = new Date();
+      book.syncStatus = SyncStatus.Updated;
+      await this.bookRepo.save(book);
+      this.booksResource.reload();
     }
   }
 
-  public async addNewBookToDatabase(bookData: {
-    title: string;
-    authors: string[];
-    isbn: string | null;
-    bookStatus?: MemberBookStatus;
-  }) {
+  public async toggleSelectedBookFavourite() {
+    const book = this.selectedBook();
+    if (book) {
+      book.isFavourite = !book.isFavourite;
+      book.updatedAt = new Date();
+      book.syncStatus = SyncStatus.Updated;
+      await this.bookRepo.save(book);
+      this.booksResource.reload();
+    }
+  }
+
+  private getGroupLabel(book: MemberBook, group: Exclude<GroupField, GroupField.None>): string {
+    switch (group) {
+      case GroupField.Authors:
+        return book.authors?.length ? book.authors.join(', ') : 'Nieznany autor';
+      case GroupField.BookStatus:
+        return book.bookStatusLabel;
+      case GroupField.Publisher:
+        return book.isbnBook?.publisher || 'Nieznany wydawca';
+      default:
+        return 'Inne';
+    }
+  }
+
+  public async addNewBookToDatabase(bookData: any) {
     try {
       if (bookData.isbn) {
         const existingIsbnBook = await this.isbnBookRepo.findByIsbn(bookData.isbn);
@@ -246,17 +264,24 @@ export class Booklist {
         if (!existingIsbnBook) {
           await this.isbnBookRepo.create({
             isbn: bookData.isbn,
-            title: (bookData as any).title,
+            title: bookData.title,
+            authors: bookData.authors,
+            description: bookData.description,
+            publisher: bookData.publisher,
+            yearPublished: bookData.yearPublished,
+            language: bookData.language,
+            coverUrl: bookData.coverUrl,
           });
         }
       }
 
-      await this.bookRepo.save(bookData);
+      const newEntity = this.bookRepo.create(bookData);
+      await this.bookRepo.save(newEntity);
 
       this.isFormVisible.set(false);
       this.booksResource.reload();
     } catch (error) {
-      console.error('Wystąpił błąd podczas zapisywania do bazy danych:', error);
+      console.error(error);
     }
   }
 }
