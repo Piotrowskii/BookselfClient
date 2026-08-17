@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, i
 import {  NgtArgs } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { bookPagesMaterial } from "./simple-bookshelf-materials";
+import { NgtsText, NgtsTextOptions } from 'angular-three-soba/abstractions';
+import { NgtsHTML, NgtsHTMLOptions, NgtsHTMLContentOptions } from 'angular-three-soba/misc';
 import * as THREE from 'three';
 
 @Component({
@@ -55,16 +57,34 @@ import * as THREE from 'three';
         <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth]" >
         </ngt-box-geometry>
       </ngt-mesh>
+
+      <!-- Title -->
+      <ngt-group [rotation]="[0,0,PI/2]" [position]="[0, 0, (dimensions().depth / 2) + 0.01]" [scale]="1">
+        <ngts-text [text]="displayedTitle()"
+          [options]="{fontSize: 0.18, outlineWidth: 0.03, maxWidth: dimensions().height, 
+            overflowWrap: 'normal',
+            clipRect: [-dimensions().height/2, -dimensions().width/2, dimensions().height/2, dimensions().width/2], 
+            whiteSpace: 'nowrap',
+            outlineColor: '#000000',
+            outlineOpacity: 0.5,
+            outlineBlur: 0.01,
+            outlineOffsetX: 0.01,
+            outlineOffsetY: -0.00,
+          }"
+          >
+        </ngts-text>
+      </ngt-group>
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [NgtArgs],
+  imports: [NgtArgs, NgtsText],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SimpleBookshelfBook extends BookshelfPart {
   public isSelected = input<boolean>(false);
+  public title = input<string>("Tytuł");
 
   protected PI = Math.PI;
   protected coverThickness = computed(() => {
@@ -76,6 +96,11 @@ export class SimpleBookshelfBook extends BookshelfPart {
   protected bookPagesMaterial = bookPagesMaterial;
   protected pointerMaterial = new THREE.MeshBasicMaterial({
     color: 0xffffff
+  })
+  protected displayedTitle = computed(() => {
+    const maxChars = 23;
+    const t = this.title();
+    return t.length > maxChars ? t.substring(0, maxChars - 3) + '..' : t;
   })
 
   constructor(){
