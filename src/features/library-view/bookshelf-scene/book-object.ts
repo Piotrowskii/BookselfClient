@@ -20,6 +20,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
       <assets-simple-bookshelf-book 
         [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
         [isSelected]="isSelected()"
+        [title]="shelfBook().memberBook.bookTitle"
       >
       </assets-simple-bookshelf-book>
     </ngt-mesh>

@@ -56,7 +56,11 @@ import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
 
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPoistionZ = getBookPositionZ(i);
-        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
+        <library-book-object 
+          [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"
+          [shelfBook]="shelfBook"
+          >
+        </library-book-object>
         
         @if(environment.libraryDebugView()){
           <library-book-text-info-helper [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>

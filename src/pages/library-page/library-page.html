@@ -1,18 +1,30 @@
 <ion-content [fullscreen]="true">
     <div class="relative w-full h-full">
     
+        <!-- TODO: When upgared to angular v22 use boundary and catch errors -->
         <ngt-canvas [shadows]="true" [frameloop]="frameloop()" class="w-full h-full three-canvas">
             <ng-template canvasContent let-canvas let-host="host">
                 <library-main-scene></library-main-scene>
             </ng-template>
         </ngt-canvas>
 
-        <!-- Overlay -->
+        <!-- UI Overlay -->
         <div class="absolute inset-0 z-10 pointer-events-none">
             <div class="pointer-events-auto">
                 <library-ui-overlay></library-ui-overlay>
             </div>
         </div>
 
+        <!-- Loading overlay -->
+        @if(!isLoaded()){
+            <div class="absolute inset-0 z-50 pointer-events-none h-full w-full bg-(--ion-color-light) flex flex-col items-center justify-center">
+                <ion-icon name="library" class="size-48"></ion-icon>
+                <ion-text class="text-center" color="primary">
+                    <p class="text-2xl mt-5 font-bold">Ładujemy twoją bibliotekę</p>
+                </ion-text>
+                <p class="text-md mt-1">Proszę czekać</p>
+                <ion-spinner class="size-18 mt-15" name="dots"></ion-spinner>
+            </div>
+        }
     </div>
 </ion-content>
