@@ -103,7 +103,7 @@ export class BookshelfObject {
   }
 
   get backHeight(): number{
-    var shelfsCombinedHeight = this.bookshelf().shelves.length * (this.PARAMS.SHELF_SPACING);
+    let shelfsCombinedHeight = this.bookshelf().shelves.length * (this.PARAMS.SHELF_SPACING);
     return shelfsCombinedHeight - this.PARAMS.SHELF_HEIGHT;
   }
 

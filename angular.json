@@ -8,6 +8,9 @@
   "newProjectRoot": "projects",
   "projects": {
     "bookself": {
+      "i18n": {
+        "sourceLocale": "pl"
+      },
       "projectType": "application",
       "schematics": {},
       "root": "",

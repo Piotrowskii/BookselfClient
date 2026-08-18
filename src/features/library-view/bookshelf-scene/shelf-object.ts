@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, inject, input, Signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, Signal } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import { Shelf } from "../../../database/entities/shelf.entity";
@@ -6,7 +6,11 @@ import { BookObject } from "./book-object";
 import { SimpleBookshelfShelf } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-shelf";
 import { LibraryScrollBox } from "../helpers/scroll-box";
 import * as THREE from 'three';
-import { LibraryService } from "../../../core/services/library-service";
+import { Environment } from "../../../environments/environment.development";
+import { BookTextInfo } from "../helpers/book-text-info";
+import { BookshelfService } from "../../../core/services/bookshelf-service";
+import { ViewMode } from "../../../enums/library/view-mode";
+import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
 
 @Component({
   selector: 'library-shelf-object',
@@ -19,31 +23,54 @@ import { LibraryService } from "../../../core/services/library-service";
     >
       <assets-simple-bookshelf-shelf
         [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
-        [visible]="showShelfModel()"
+        [visible]="showShelfModel()"    
       >
       </assets-simple-bookshelf-shelf>
 
-      @if(libraryService.selectedBook() !== undefined && libraryService.selectedBook()!.shelf.id === shelf().id ){
+      <!-- Highlight when hovering to add book -->
+      @if(bookshelfService.viewMode() === ViewMode.EditBookAdd){
+        <library-box-highlighter 
+          [isHoveringOver]="isHoveringOverHighlight()"
+          [dimensions]="{width: PARAMS.SHELF_WIDTH, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP), depth: PARAMS.SHELF_TOTAL_DEPTH}" 
+          [position]="{x: 0, y:scrollBoxPositionY, z:0}"
+          (onPointerEnter)="onHighlightEnter()"
+          (onPointerLeave)="onHighlightLeave()"
+          (onPointerMove)="onHighlightEnter()"
+          (onPointerUp)="onHighlightUp()"
+          >
+        </library-box-highlighter>
+      }
+
+      <!-- First check if moves based on edit mode, second based on normal view -->
+      @if(  (bookshelfService.viewMode() === ViewMode.EditBookOrder && bookshelfService.selectedBook()?.shelfId === shelf().id) 
+        || ((bookshelfService.viewMode() === ViewMode.Edit || bookshelfService.viewMode() === ViewMode.View) && bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id) 
+      ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
           [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
-          [emitInterval]="50"
           [treshold]="10"
           (scroll)="onShelfScroll($event)"
           >
         </library-scroll-box-helper>
       }
 
-      @for(shelfBook of shelf().shelfBooks; track shelfBook.id; let i = $index){
-        @let bookPoistionZ = i === selectedBookIndex() ? PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP : -PARAMS.BOOK_DEPTH_GAP/2;
-
-        <library-book-object [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"[shelfBook]="shelfBook"></library-book-object>
+      @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
+        @let bookPoistionZ = getBookPositionZ(i);
+        <library-book-object 
+          [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"
+          [shelfBook]="shelfBook"
+          >
+        </library-book-object>
+        
+        @if(environment.libraryDebugView()){
+          <library-book-text-info-helper [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
+        }
       }
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -52,13 +79,24 @@ export class ShelfObject {
   public position = input.required<Position3D>();
   public showShelfModel = input(true);
 
-  protected libraryService = inject(LibraryService);
+  protected ViewMode = ViewMode;
+  protected environment = inject(Environment);
+  protected bookshelfService = inject(BookshelfService);
   protected PARAMS = LIBRARY_CONSTANTS;
+  protected sortedBooks = computed(() => {
+    return [...this.shelf().shelfBooks].sort((a,b) => a.order - b.order);
+  })
   protected selectedBookIndex: Signal<number | undefined> = computed(() => {
-    const selected = this.libraryService.selectedBook();
+    const selected = this.bookshelfService.selectedBook();
     if (selected === undefined) return undefined;
-    return this.shelf().shelfBooks.findIndex(x => x.id === selected.id);
+    return this.sortedBooks().findIndex(x => x.id === selected.id);
   });
+  protected isHoveringOverHighlight = computed(() => {
+    if (this.bookshelfService.viewMode() !== ViewMode.EditBookAdd) return false;
+    return this.bookshelfService.highlightedShelfId() === this.shelf().id;
+  });
+
+  private isAddingShelfBook = false;
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
@@ -73,24 +111,69 @@ export class ShelfObject {
     return this.PARAMS.BOOK_HEIGHT/2 + this.PARAMS.SHELF_TOP_GAP/2 + this.PARAMS.SHELF_HEIGHT/2;
   }
 
+  protected getBookPositionZ(index: number): number{
+    if(index === this.selectedBookIndex() && this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
+      return this.PARAMS.BOOK_DEPTH;
+    }
+    else if(index === this.selectedBookIndex()){
+      return this.PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP;
+    }
+    else{
+      return -this.PARAMS.BOOK_DEPTH_GAP/2;
+    }
+  }
+
   protected onClick(event: NgtThreeEvent<MouseEvent>){
     event.stopPropagation();
   }
 
   protected onShelfScroll(direction: THREE.Vector2){
-    //RIGHT
-    if (direction.x > 0)  this.selectNextBook(-1);
-    //LEFT
-    if (direction.x < 0) this.selectNextBook(1);
+    const offset = direction.x > 0 ? -1 : 1;
+
+    if(this.bookshelfService.viewMode() !== ViewMode.EditBookOrder){
+      this.selectNextBook(offset);
+    }
+    else{
+      this.bookshelfService.changeBookOrder(offset);
+    }
+
+    // //RIGHT
+    // if (direction.x > 0)  this.selectNextBook(-1);
+    // //LEFT
+    // if (direction.x < 0) this.selectNextBook(1);
   }
 
   selectNextBook(indexOffset: number){
     const currentIndex = this.selectedBookIndex();
     if (currentIndex === undefined || currentIndex + indexOffset === -1) return;
 
-    const rightBook = this.shelf().shelfBooks.at(currentIndex + indexOffset);
-    if (rightBook === undefined) return;
+    const nextBook = this.sortedBooks().at(currentIndex + indexOffset);
+    if (nextBook === undefined) return;
 
-    this.libraryService.selectedBook.set(rightBook);
+    this.bookshelfService.selectedBookId.set(nextBook.id);
+  }
+
+  //Adding Book Edit logic
+  onHighlightLeave(){
+    if(this.isAddingShelfBook) return;
+    this.bookshelfService.unselectShelfForAddingBook();
+  }
+
+  onHighlightEnter(){
+    this.bookshelfService.selectShelfForAddingBook(this.shelf().id);
+  }
+
+  async onHighlightUp(){
+    this.isAddingShelfBook = true;
+
+    try{
+      await this.bookshelfService.addBookToShelf();
+    }
+    finally{
+      this.isAddingShelfBook = false;
+      this.bookshelfService.unselectShelfForAddingBook();
+      this.bookshelfService.unselectBookForAdding();
+    }
+  
   }
 }

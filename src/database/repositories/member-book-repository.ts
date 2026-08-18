@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Repository } from 'typeorm';
 import { AppDataSource } from '../datasources/AppDataSource';
 import { MemberBook } from '../entities/member-book.entity';
 import { MemberBookStatus } from '../entities/enums/member-book-status';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
 export interface CreateMemberBookDto {
   title: string;
@@ -15,6 +15,7 @@ export interface CreateMemberBookDto {
   yearPublished?: number | null;
   language?: string | null;
 }
+
 
 @Injectable({
   providedIn: 'root',
@@ -38,9 +39,33 @@ export class MemberBookRepository {
     return await this.repository.save(book);
   }
 
-  public async getAll(): Promise<MemberBook[]> {
-    return await this.repository.find({
+  get(id: string): Promise<MemberBook | null>{
+    return this.repository.findOne({
+      relations: ['isbnBook'],
+      where: {id: id}
+    });
+  }
+
+  getAll(): Promise<MemberBook[]> {
+    return this.repository.find({
       relations: ['isbnBook'],
     });
+  }
+
+  getAllNotIn(ids: string[]): Promise<MemberBook[]>{
+    return this.repository.find({
+      relations: ['isbnBook'],
+      order: { updatedAt: 'DESC' },
+      where: { id: Not(In(ids))}
+    })
+  }
+
+  getAllWithoutShelfBooks(): Promise<MemberBook[]>{
+    return this.repository
+      .createQueryBuilder('memberBook')
+      .leftJoinAndSelect('memberBook.isbnBook', 'isbnBook')
+      .leftJoin('memberBook.shelfBooks', 'shelfBook')        
+      .where('shelfBook.id IS NULL')                        
+      .getMany();
   }
 }

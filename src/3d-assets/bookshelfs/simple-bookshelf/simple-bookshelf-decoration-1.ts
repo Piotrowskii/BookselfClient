@@ -7,10 +7,10 @@ import seedrandom from 'seedrandom';
   selector: 'assets-simple-bookshelf-decoration-1',
   template: `
     <ngt-group [position.y]="dimensions().width/2" [rotation.z]="PI*0.5">
-      <assets-simple-bookshelf-book [dimensions]="{width: dimensions().width, height: dimensions().height, depth: dimensions().depth}"></assets-simple-bookshelf-book>
+      <assets-simple-bookshelf-book [isProp]="true" [dimensions]="{width: dimensions().width, height: dimensions().height, depth: dimensions().depth}"></assets-simple-bookshelf-book>
       @for (rotation of randomRotations(); track $index) {
         <ngt-group [position.x]="($index + 1) * dimensions().width" [rotation.x]="rotation">
-          <assets-simple-bookshelf-book [dimensions]="{width: dimensions().width, height: dimensions().height, depth: dimensions().depth}"></assets-simple-bookshelf-book>
+          <assets-simple-bookshelf-book [isProp]="true" [dimensions]="{width: dimensions().width, height: dimensions().height, depth: dimensions().depth}"></assets-simple-bookshelf-book>
         </ngt-group>
       }
     </ngt-group>

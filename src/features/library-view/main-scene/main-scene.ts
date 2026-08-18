@@ -1,5 +1,5 @@
 import { afterNextRender, Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, viewChild } from '@angular/core';
-import { injectStore } from 'angular-three';
+import { beforeRender, injectStore } from 'angular-three';
 import { NgtsCameraControls } from 'angular-three-soba/controls';
 import * as THREE from 'three';
 import { LibraryService } from '../../../core/services/library-service';
@@ -19,6 +19,7 @@ export class MainScene {
   private store = injectStore();
   private cameraControls = viewChild.required(NgtsCameraControls);
   private libraryService = inject(LibraryService);
+  private currentObjectPosition = new THREE.Vector3();
 
   protected environment = inject(Environment);
 
@@ -39,6 +40,19 @@ export class MainScene {
         true
       );
     })
+
+    beforeRender(() => {
+      const selected = this.libraryService.selectedObject();
+      
+      if(selected === undefined){
+        if(this.libraryService.selectedObjectPosition !== undefined) this.libraryService.selectedObjectPosition.set(undefined);
+        return;
+      }
+
+      selected.object.getWorldPosition(this.currentObjectPosition);
+    
+      this.libraryService.selectedObjectPosition.set(this.currentObjectPosition.clone());
+    });
 
     effect(() => {
       const cameraSpeed = this.libraryService.cameraSpeed();
