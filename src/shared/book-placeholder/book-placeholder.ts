@@ -1,18 +1,5 @@
 import { Component } from '@angular/core';
-import {
-  IonIcon,
-  IonTitle,
-  IonHeader,
-  IonToolbar,
-  IonButtons,
-  IonButton,
-  IonContent,
-  IonSelect,
-  IonItem,
-  IonList,
-  IonSelectOption,
-  IonLabel,
-} from '@ionic/angular/standalone';
+import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { helpCircle } from 'ionicons/icons';
 

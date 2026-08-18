@@ -1,3 +1,4 @@
+<!-- Header -->
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
@@ -13,6 +14,8 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+
+  <!-- Cover -->
   @if (isIsbnLinked()) {
     <div class="flex justify-center mb-4 mt-2">
       <div class="h-48 w-32 shadow-md rounded overflow-hidden">
@@ -26,6 +29,8 @@
   }
 
   <ion-list>
+
+    <!-- Title -->
     <ion-item>
       <ion-input
         label="Tytuł"
@@ -37,6 +42,7 @@
       </ion-input>
     </ion-item>
 
+    <!-- Author -->
     <ion-item>
       <ion-input
         label="Autor"
@@ -48,6 +54,7 @@
       </ion-input>
     </ion-item>
 
+    <!-- Isbn -->
     <ion-item>
       <ion-input
         label="ISBN"
@@ -75,6 +82,7 @@
       }
     </ion-item>
 
+    <!-- Status -->
     <ion-item>
       <ion-select
         label="Status"
@@ -89,6 +97,7 @@
       </ion-select>
     </ion-item>
 
+    <!-- isbnInfo -->
     @if (isIsbnLinked()) {
       @if (publisher()) {
         <ion-item>

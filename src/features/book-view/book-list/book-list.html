@@ -1,4 +1,6 @@
 <div class="flex flex-col h-full">
+
+  <!-- Search bar -->
   <div class="grow-0 flex items-center gap-1 px-2">
     <ion-searchbar
       placeholder="Szukaj po tytule lub autorze..."
@@ -12,6 +14,7 @@
     </ion-button>
   </div>
 
+  <!-- Sorting -->
   <ion-popover trigger="sort-trigger" [dismissOnSelect]="false" class="compact-popover">
     <ng-template>
       <ion-content>
@@ -87,6 +90,7 @@
     </ng-template>
   </ion-popover>
 
+  <!-- Book list -->
   <ion-content class="flex-1">
     <ion-list>
       @for (item of groupedItems(); track $index) {
@@ -111,9 +115,9 @@
             </ion-thumbnail>
 
             <ion-label class="ion-text-wrap py-2">
-              <h2 class="text-base font-bold">{{ item.book.title }}</h2>
+              <h2 class="text-base font-bold">{{ item.book.bookTitle }}</h2>
               <p class="text-sm text-gray-400 mt-1">
-                {{ item.book.authors?.join(', ') || 'Nieznany autor' }}
+                {{ item.book.bookAuthors?.join(', ') || 'Nieznany autor' }}
               </p>
 
               <div class="mt-2">
@@ -128,6 +132,7 @@
       }
     </ion-list>
 
+    <!-- Show add book form Fab-->
     @if (!isFormVisible()) {
       <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="m-4">
         <ion-fab-button (click)="isFormVisible.set(true)">
@@ -137,26 +142,12 @@
     }
   </ion-content>
 
-  <ion-modal
-    [isOpen]="selectedBook() !== null"
-    (didDismiss)="closeBookDetails()"
-    [initialBreakpoint]="0.75"
-    [breakpoints]="[0, 0.75, 1]"
-  >
-    <ng-template>
-      @if (selectedBook(); as book) {
-        <app-selected-book-modal
-          class="ion-page"
-          [book]="book"
-          (closeModal)="closeBookDetails()"
-          (statusChange)="changeBookStatus($event)"
-          (favouriteToggle)="toggleSelectedBookFavourite()"
-        >
-        </app-selected-book-modal>
-      }
-    </ng-template>
-  </ion-modal>
+  <!-- selected Book modal -->
+  @if(selectedBook(); as book){
+    <app-selected-book-modal [book]="book" [isOpen]="isSelectedBookModalOpen()" (onClose)="closeBookDetails()" (onDbChange)="onDbChange()"></app-selected-book-modal>
+  }
 
+  <!-- add book form -->
   <ion-modal [isOpen]="isFormVisible()" (didDismiss)="isFormVisible.set(false)">
     <ng-template>
       <app-add-book-form

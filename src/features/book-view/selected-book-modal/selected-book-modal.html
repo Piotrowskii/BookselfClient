@@ -1,0 +1,124 @@
+<ion-modal
+  [isOpen]="isOpen()"
+  (didDismiss)="onModalClose()"
+  [initialBreakpoint]="modalBreakpoints().initial"
+  [breakpoints]="modalBreakpoints().breakpoints"
+>
+  <ng-template>
+
+    <!-- Cover, title, favourite and authors -->
+    <ion-content>
+      <div class="p-4 pt-10 flex flex-col w-full">
+        
+        <div class="flex flex-row items-stretch gap-4 mb-4">
+
+          <!-- Cover With favourite Button -->
+          <div class="relative shrink-0">
+            <div>
+              @if (book().isbnBook?.coverUrl) {
+                <img [src]="book().isbnBook?.coverUrl" alt="Okładka" class="w-32 rounded block"/>
+              } @else {
+                <div class="w-28 aspect-2/3">
+                  <app-book-placeholder class="block h-full w-full"></app-book-placeholder>
+                </div>
+              }
+            </div>
+
+            <div class="absolute top-1 right-1 ">
+              <ion-button fill="clear" class="bg-white/10 backdrop-blur-sm rounded-4xl" shape="round" (click)="onFavouriteToggle()">
+                <ion-icon
+                  slot="icon-only"
+                  [name]="book().isFavourite ? 'heart' : 'heart-outline'"
+                  [color]="book().isFavourite ? 'danger' : 'light'"
+                  class="drop-shadow-xl"
+                ></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+
+
+          <!-- Title, authors, status button -->
+          <div class="flex flex-col items-start justify-start flex-1 min-w-0">
+            <ion-text color="primary" class="line-clamp-3">
+              <p class="text-2xl">{{ book().bookTitle }}</p>
+            </ion-text>
+            <ion-text color="medium" class="line-clamp-3">
+              <p>{{ book().bookAuthors?.join(', ') || 'Nieznany autor' }}</p>
+            </ion-text>
+
+
+            <div class="mt-auto">
+              <ion-badge [color]="book().bookStatusColor" class="flex items-stretch rounded-lg overflow-hidden">
+  
+              <div class="flex items-center gap-1.5 px-3 py-2">
+                <ion-icon [name]="book().bookStatusIcon"></ion-icon>
+                <span class="text-sm">{{ book().bookStatusLabel }}</span>
+              </div>
+
+              <div class="w-px bg-current opacity-30"></div>
+
+              <ion-button fill="clear" class="flex items-center justify-center text-current" (click)="statusSelect.open()">
+                <ion-icon name="chevron-down-outline"></ion-icon>
+              </ion-button>
+              
+            </ion-badge>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Status change pop up-->
+        <ion-select
+          #statusSelect
+          class="hidden"
+          [value]="book().bookStatus"
+          (ionChange)="onStatusChange($event)"
+        >
+          <ion-select-option [value]="MemberBookStatus.Unread">{{ getMemberBookStatusLabel(MemberBookStatus.Unread) }}</ion-select-option>
+          <ion-select-option [value]="MemberBookStatus.Reading">{{ getMemberBookStatusLabel(MemberBookStatus.Reading) }}</ion-select-option>
+          <ion-select-option [value]="MemberBookStatus.Read">{{ getMemberBookStatusLabel(MemberBookStatus.Read) }}</ion-select-option>
+          <ion-select-option [value]="MemberBookStatus.Abandoned">{{ getMemberBookStatusLabel(MemberBookStatus.Abandoned) }}</ion-select-option>
+          <ion-select-option [value]="MemberBookStatus.Removed">{{ getMemberBookStatusLabel(MemberBookStatus.Removed) }}</ion-select-option>
+        </ion-select>
+
+        <!-- IsbnBook details -->
+        @if (book().isbnBook; as isbnBook) {
+          <ion-list class="w-full rounded">
+          @if (isbnBook.publisher) {
+            <ion-item>
+              <ion-label>
+                <p>Wydawca</p>
+                <h2>{{ isbnBook.publisher }}</h2>
+              </ion-label>
+            </ion-item>
+          }
+          @if (isbnBook.yearPublished) {
+            <ion-item>
+              <ion-label>
+                <p>Rok wydania</p>
+                <h2>{{ isbnBook.yearPublished }}</h2>
+              </ion-label>
+            </ion-item>
+          }
+          @if (isbnBook.language) {
+            <ion-item>
+              <ion-label>
+                <p>Język</p>
+                <h2>{{ isbnBook.language }}</h2>
+              </ion-label>
+            </ion-item>
+          }
+          @if (isbnBook.description) {
+            <ion-item>
+              <ion-label>
+                <p>Opis</p>
+                <h2>{{ isbnBook.description }}</h2>
+              </ion-label>
+            </ion-item>
+          }
+          </ion-list>
+        }
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

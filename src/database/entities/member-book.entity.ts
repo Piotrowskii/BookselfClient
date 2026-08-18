@@ -74,6 +74,10 @@ export class MemberBook extends SyncEntity{
     return this.isbnBook?.title ?? this.title;
   }
 
+  get bookAuthors(): string[]{
+    return this.isbnBook?.authors ?? this.authors;
+  }
+
   get hasCover(): boolean{
     const coverUrl = this.isbnBook?.coverUrl;
     return coverUrl != undefined && coverUrl != null;
