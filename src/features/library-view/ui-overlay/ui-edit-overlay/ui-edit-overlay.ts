@@ -33,7 +33,7 @@ export class UiEditOverlay {
 
   quitAndDiscardAllChanges(){
     if(this.bookshelfService.checkForUnsavedChanges()) this.showQuitDiscardModal.set(true);
-    else this.bookshelfService.quitEditModeAndDicardChanges();
+    else this.bookshelfService.quitEditModeAndDiscardChanges();
   }
 
   dialogReturn(){
@@ -41,7 +41,7 @@ export class UiEditOverlay {
   }
 
   dialogQuit(){
-    this.bookshelfService.quitEditModeAndDicardChanges();
+    this.bookshelfService.quitEditModeAndDiscardChanges();
   }
 
   async quitAndSaveAllChanges(){

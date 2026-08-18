@@ -26,7 +26,7 @@ export class BookshelfService {
   private libraryService = inject(LibraryService);
 
   public viewMode = signal(ViewMode.View);
-  public aviableBookshelves = resource({
+  public availableBookshelves = resource({
     loader: ({params}) => this.bookshelfRepository.getAllIdsAndNames()
   });
 
@@ -64,7 +64,7 @@ export class BookshelfService {
   constructor(){
     //assign first bookshelf as selected
     effect(() => {
-      const bookshelves = this.aviableBookshelves.value();
+      const bookshelves = this.availableBookshelves.value();
 
       if(bookshelves === undefined || bookshelves.length === 0){
         return;
@@ -169,7 +169,7 @@ export class BookshelfService {
     this.quitEditMode();
   }
 
-  quitEditModeAndDicardChanges(){
+  quitEditModeAndDiscardChanges(){
     this.quitEditMode();
   }
 
