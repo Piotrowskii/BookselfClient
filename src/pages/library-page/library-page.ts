@@ -6,7 +6,6 @@ import { MainScene } from "../../features/library-view/main-scene/main-scene";
 import { progress } from 'angular-three-soba/loaders';
 import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
-import * as THREE from 'three';
 
 @Component({
   selector: 'app-library-page',
@@ -22,11 +21,15 @@ export class LibraryPage {
 
   constructor() {
     addIcons({library});
-    THREE.DefaultLoadingManager.onLoad = () => {
-      setTimeout(() => {
-        this.isLoaded.set(true);
-      },100)
-    };
+
+    // Loading screen
+    effect(() => {
+      if(!this.loadingState.active()){
+        setTimeout(() => {
+          this.isLoaded.set(true);
+        },200)
+      }
+    });
   }
 
   ionViewWillEnter(){
