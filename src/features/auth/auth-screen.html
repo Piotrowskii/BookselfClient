@@ -1,0 +1,87 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ isLoginMode() ? 'Zaloguj się' : 'Stwórz konto' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="ion-text-center ion-margin-bottom" style="margin-top: 20px">
+    <h2>{{ isLoginMode() ? 'Witaj z powrotem!' : 'Dołącz do nas!' }}</h2>
+    <p color="medium">
+      {{
+        isLoginMode()
+          ? 'Zaloguj się, aby uzyskać dostęp do swoich książek.'
+          : 'Utwórz konto w kilka sekund.'
+      }}
+    </p>
+  </div>
+
+  <form (ngSubmit)="submitForm()">
+    @if (!isLoginMode()) {
+      <ion-item>
+        <ion-input
+          label="Nazwa użytkownika"
+          labelPlacement="floating"
+          type="text"
+          [(ngModel)]="displayName"
+          name="displayName"
+          required
+        >
+        </ion-input>
+      </ion-item>
+    }
+
+    <ion-item>
+      <ion-input
+        label="Email"
+        labelPlacement="floating"
+        type="email"
+        [(ngModel)]="email"
+        name="email"
+        required
+      >
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-input
+        label="Hasło"
+        labelPlacement="floating"
+        type="password"
+        [(ngModel)]="password"
+        name="password"
+        required
+      >
+      </ion-input>
+    </ion-item>
+
+    @if (!isLoginMode()) {
+      <ion-item>
+        <ion-input
+          label="Kraj (opcjonalnie)"
+          labelPlacement="floating"
+          type="text"
+          [(ngModel)]="country"
+          name="country"
+        >
+        </ion-input>
+      </ion-item>
+    }
+
+    @if (errorMessage()) {
+      <ion-text color="danger">
+        <p class="ion-padding-horizontal">{{ errorMessage() }}</p>
+      </ion-text>
+    }
+
+    <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="isLoading()">
+      {{ isLoading() ? 'Przetwarzanie...' : isLoginMode() ? 'Zaloguj się' : 'Zarejestruj się' }}
+    </ion-button>
+  </form>
+
+  <div class="ion-text-center ion-margin-top">
+    <ion-button fill="clear" (click)="toggleMode()">
+      {{ isLoginMode() ? 'Nie masz konta? Zarejestruj się' : 'Masz już konto? Zaloguj się' }}
+    </ion-button>
+  </div>
+</ion-content>

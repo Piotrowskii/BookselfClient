@@ -10,12 +10,14 @@ import { routes } from './app.routes';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { DatabaseService } from '../core/services/database-service';
 import { provideNgtRenderer } from 'angular-three/dom';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { MemberBookRepository } from '../database/repositories/member-book-repository';
+import { jwtInterceptor } from '../core/interceptors/jwt.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
     provideHttpClient(),
     provideRouter(routes),
     provideIonicAngular({}),
