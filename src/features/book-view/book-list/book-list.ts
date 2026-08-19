@@ -1,7 +1,8 @@
 import { Component, inject, resource, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
+import { UserService } from '../../../core/services/user-service';
 import { addIcons } from 'ionicons';
 import {
   book,
@@ -12,15 +13,29 @@ import {
   helpCircle,
   chevronForwardOutline,
   alertCircleOutline,
+  logInOutline,
+  logOutOutline,
 } from 'ionicons/icons';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
-import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonLabel, IonButton, IonBadge, SearchbarCustomEvent, IonHeader, IonToolbar, IonContent } from '@ionic/angular/standalone';
+import {
+  IonSearchbar,
+  IonItem,
+  IonIcon,
+  IonList,
+  IonThumbnail,
+  IonSpinner,
+  IonLabel,
+  IonButton,
+  IonBadge,
+  SearchbarCustomEvent,
+  IonHeader,
+  IonToolbar,
+  IonContent,
+} from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-book-list',
-  standalone: true,
   imports: [
-    CommonModule,
     ScrollingModule,
     BookPlaceholder,
     IonSearchbar,
@@ -31,14 +46,19 @@ import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonL
     IonSpinner,
     IonLabel,
     IonButton,
-    IonBadge
+    IonBadge,
   ],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
 export class BookListComponent {
   private bookRepo = inject(MemberBookRepository);
+  private router = inject(Router);
+  private userService = inject(UserService);
+
   private searchQuery = signal('');
+
+  protected currentUser = this.userService.currentUser;
 
   protected booksResource = resource({
     loader: () => this.bookRepo.getAll(),
@@ -70,16 +90,26 @@ export class BookListComponent {
       trash,
       helpCircle,
       chevronForwardOutline,
-      alertCircleOutline
+      alertCircleOutline,
+      logInOutline,
+      logOutOutline,
     });
   }
 
-  onSearch(event: SearchbarCustomEvent) {
+  protected onSearch(event: SearchbarCustomEvent) {
     this.searchQuery.set(event.detail.value ?? '');
   }
 
-  goToBookDetails(bookId: string) {
+  protected goToBookDetails(bookId: string) {
     if (!bookId) return;
     console.log('Kliknięto książkę o ID:', bookId);
+  }
+
+  protected goToAuth() {
+    this.router.navigate(['/auth']);
+  }
+
+  protected logout() {
+    this.userService.logout();
   }
 }

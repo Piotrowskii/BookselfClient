@@ -1,5 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { addIcons } from 'ionicons';
+import { closeOutline } from 'ionicons/icons';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
@@ -11,6 +13,7 @@ import {
   IonInput,
   IonButton,
   IonText,
+  IonIcon,
 } from '@ionic/angular/standalone';
 import { UserService, LoginDto, RegisterDto } from '../../core/services/user-service';
 
@@ -26,6 +29,7 @@ import { UserService, LoginDto, RegisterDto } from '../../core/services/user-ser
     IonButton,
     IonText,
     FormsModule,
+    IonIcon,
   ],
   templateUrl: './auth-screen.html',
 })
@@ -42,7 +46,9 @@ export class AuthScreen {
   private userService = inject(UserService);
   private router = inject(Router);
 
-  constructor() {}
+  constructor() {
+    addIcons({ closeOutline });
+  }
 
   protected toggleMode(): void {
     this.isLoginMode.set(!this.isLoginMode());
@@ -87,5 +93,9 @@ export class AuthScreen {
     this.isLoading.set(false);
     this.errorMessage.set('Wystąpił błąd podczas autoryzacji. Sprawdź dane i spróbuj ponownie.');
     console.error('Błąd HTTP:', error.message);
+  }
+
+  protected closeAuth(): void {
+    this.router.navigate(['/home/book-list']);
   }
 }

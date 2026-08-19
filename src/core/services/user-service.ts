@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { Environment } from '../../environments/environment.development';
 
@@ -38,6 +39,7 @@ export class UserService {
 
   private http = inject(HttpClient);
   private environment = inject(Environment);
+  private router = inject(Router);
 
   constructor() {
     this.loadUserFromStorage();
@@ -70,12 +72,8 @@ export class UserService {
   }
 
   public logout(): void {
-    this.http
-      .post(`${this.environment.apiUrl()}Account/logout`, {}, { withCredentials: true })
-      .subscribe({
-        next: () => this.clearLocalSession(),
-        error: () => this.clearLocalSession(),
-      });
+    this.clearLocalSession();
+    this.router.navigate(['/home/book-list']);
   }
 
   public getToken(): string | null {
@@ -105,13 +103,17 @@ export class UserService {
   }
 
   private loadUserFromStorage(): void {
+    const token = localStorage.getItem('jwt_token');
     const userJson = localStorage.getItem('current_user');
-    if (userJson) {
+
+    if (token && userJson) {
       try {
         this.currentUser.set(JSON.parse(userJson));
       } catch (e) {
         this.clearLocalSession();
       }
+    } else {
+      this.clearLocalSession();
     }
   }
 }
