@@ -32,6 +32,7 @@ import {
   IonToolbar,
   IonContent,
 } from '@ionic/angular/standalone';
+import { UserPlaceholder } from '../../../shared/user-placeholder/user-placeholder';
 
 @Component({
   selector: 'app-book-list',
@@ -47,6 +48,7 @@ import {
     IonLabel,
     IonButton,
     IonBadge,
+    UserPlaceholder,
   ],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
