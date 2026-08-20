@@ -19,18 +19,7 @@ import { UserService, LoginDto, RegisterDto } from '../../core/services/user-ser
 
 @Component({
   selector: 'app-auth-screen',
-  imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonText,
-    FormsModule,
-    IonIcon,
-  ],
+  imports: [IonContent, IonItem, IonInput, IonButton, IonText, FormsModule, IonIcon],
   templateUrl: './auth-screen.html',
 })
 export class AuthScreen {

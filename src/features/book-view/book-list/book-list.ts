@@ -28,9 +28,6 @@ import {
   IonButton,
   IonBadge,
   SearchbarCustomEvent,
-  IonHeader,
-  IonToolbar,
-  IonContent,
 } from '@ionic/angular/standalone';
 import { UserPlaceholder } from '../../../shared/user-placeholder/user-placeholder';
 

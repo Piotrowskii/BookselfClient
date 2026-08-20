@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { Environment } from '../../environments/environment.development';
+import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 
 export interface UserDto {
   id: string;
@@ -76,14 +77,17 @@ export class UserService {
     this.router.navigate(['/home/book-list']);
   }
 
-  public getToken(): string | null {
-    return localStorage.getItem('jwt_token');
+  public async getToken(): Promise<string | null> {
+    try {
+      const token = await SecureStorage.get('jwt_token');
+      return token as string | null;
+    } catch {
+      return null;
+    }
   }
 
-  private handleAuthSuccess(user: UserDto): void {
+  private async handleAuthSuccess(user: UserDto): Promise<void> {
     if (user.token) {
-      localStorage.setItem('jwt_token', user.token);
-
       const userData = {
         id: user.id,
         email: user.email,
@@ -91,29 +95,37 @@ export class UserService {
         imageUrl: user.imageUrl,
       };
 
-      localStorage.setItem('current_user', JSON.stringify(userData));
       this.currentUser.set(userData);
+
+      try {
+        await SecureStorage.set('jwt_token', user.token);
+        await SecureStorage.set('current_user', JSON.stringify(userData));
+      } catch (e) {
+        console.error('Błąd zapisu do SecureStorage', e);
+      }
     }
   }
 
-  private clearLocalSession(): void {
-    localStorage.removeItem('jwt_token');
-    localStorage.removeItem('current_user');
+  private async clearLocalSession(): Promise<void> {
     this.currentUser.set(null);
+    try {
+      await SecureStorage.remove('jwt_token');
+      await SecureStorage.remove('current_user');
+    } catch (e) {}
   }
 
-  private loadUserFromStorage(): void {
-    const token = localStorage.getItem('jwt_token');
-    const userJson = localStorage.getItem('current_user');
+  private async loadUserFromStorage(): Promise<void> {
+    try {
+      const token = await SecureStorage.get('jwt_token');
+      const userJson = await SecureStorage.get('current_user');
 
-    if (token && userJson) {
-      try {
-        this.currentUser.set(JSON.parse(userJson));
-      } catch (e) {
-        this.clearLocalSession();
+      if (token && userJson) {
+        this.currentUser.set(JSON.parse(userJson as string));
+      } else {
+        await this.clearLocalSession();
       }
-    } else {
-      this.clearLocalSession();
+    } catch (e) {
+      await this.clearLocalSession();
     }
   }
 }
