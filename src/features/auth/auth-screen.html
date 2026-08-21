@@ -19,16 +19,14 @@
       </p>
     </div>
 
-    <form (ngSubmit)="submitForm()" class="flex flex-col gap-3">
+    <form novalidate class="flex flex-col gap-3">
       @if (!isLoginMode()) {
         <ion-item class="rounded-lg">
           <ion-input
             label="Nazwa użytkownika"
             labelPlacement="floating"
             type="text"
-            [(ngModel)]="displayName"
-            name="displayName"
-            required
+            [formField]="authForm.displayName"
           >
           </ion-input>
         </ion-item>
@@ -39,36 +37,122 @@
           label="Email"
           labelPlacement="floating"
           type="email"
-          [(ngModel)]="email"
-          name="email"
-          required
+          [formField]="authForm.email"
+          [color]="isEmailInvalid() ? 'danger' : 'default'"
         >
         </ion-input>
       </ion-item>
+
+      @if (isEmailInvalid()) {
+        <ion-text color="danger" class="text-xs px-4 -mt-2 block">
+          Podaj poprawny adres e-mail (np. nazwa@domena.pl)
+        </ion-text>
+      }
 
       <ion-item class="rounded-lg">
         <ion-input
           label="Hasło"
           labelPlacement="floating"
           type="password"
-          [(ngModel)]="password"
-          name="password"
-          required
+          [formField]="authForm.password"
         >
         </ion-input>
       </ion-item>
 
       @if (!isLoginMode()) {
+        <div class="px-4 mt-1 text-xs flex flex-col gap-1">
+          <p class="font-medium mb-1 text-gray-500">Hasło musi zawierać:</p>
+          <div class="grid grid-cols-2 gap-1">
+            <span
+              [class.text-green-500]="passwordRules().minLength"
+              [class.text-gray-400]="!passwordRules().minLength"
+            >
+              <ion-icon
+                [name]="passwordRules().minLength ? 'checkmark-circle' : 'ellipse-outline'"
+                class="align-middle mr-1"
+              ></ion-icon>
+              Min. 6 znaków
+            </span>
+            <span
+              [class.text-green-500]="passwordRules().hasUpper"
+              [class.text-gray-400]="!passwordRules().hasUpper"
+            >
+              <ion-icon
+                [name]="passwordRules().hasUpper ? 'checkmark-circle' : 'ellipse-outline'"
+                class="align-middle mr-1"
+              ></ion-icon>
+              Wielką literę
+            </span>
+            <span
+              [class.text-green-500]="passwordRules().hasLower"
+              [class.text-gray-400]="!passwordRules().hasLower"
+            >
+              <ion-icon
+                [name]="passwordRules().hasLower ? 'checkmark-circle' : 'ellipse-outline'"
+                class="align-middle mr-1"
+              ></ion-icon>
+              Małą literę
+            </span>
+            <span
+              [class.text-green-500]="passwordRules().hasNumber"
+              [class.text-gray-400]="!passwordRules().hasNumber"
+            >
+              <ion-icon
+                [name]="passwordRules().hasNumber ? 'checkmark-circle' : 'ellipse-outline'"
+                class="align-middle mr-1"
+              ></ion-icon>
+              Cyfrę
+            </span>
+            <span
+              [class.text-green-500]="passwordRules().hasSpecial"
+              [class.text-gray-400]="!passwordRules().hasSpecial"
+            >
+              <ion-icon
+                [name]="passwordRules().hasSpecial ? 'checkmark-circle' : 'ellipse-outline'"
+                class="align-middle mr-1"
+              ></ion-icon>
+              Znak specjalny
+            </span>
+          </div>
+        </div>
+
         <ion-item class="rounded-lg">
           <ion-input
-            label="Kraj (opcjonalnie)"
+            label="Powtórz hasło"
             labelPlacement="floating"
-            type="text"
-            [(ngModel)]="country"
-            name="country"
+            type="password"
+            [formField]="authForm.confirmPassword"
           >
           </ion-input>
         </ion-item>
+
+        @if (passwordMismatch()) {
+          <ion-text color="danger" class="text-xs px-4 mt-[-8] block">
+            Hasła nie są identyczne!
+          </ion-text>
+        }
+
+        <ion-item class="rounded-lg mt-1">
+          <ion-input
+            label="Kraj (opcjonalne)"
+            labelPlacement="floating"
+            type="text"
+            list="country-datalist"
+            [formField]="authForm.country"
+            [disabled]="locationService.countries.isLoading()"
+          ></ion-input>
+        </ion-item>
+      }
+      @if (filteredCountries().length > 0) {
+        <ion-list
+          class="rounded-lg shadow-sm border border-gray-700 mt-1 mb-2 bg-(--ion-item-background)"
+        >
+          @for (country of filteredCountries(); track country.code) {
+            <ion-item button lines="none" (click)="selectAutocompleteCountry(country.name)">
+              <ion-label class="pl-2">{{ country.name }}</ion-label>
+            </ion-item>
+          }
+        </ion-list>
       }
 
       @if (errorMessage()) {
@@ -77,7 +161,12 @@
         </ion-text>
       }
 
-      <ion-button expand="block" type="submit" class="mt-4" [disabled]="isLoading()">
+      <ion-button
+        expand="block"
+        (click)="submitForm()"
+        class="mt-4"
+        [disabled]="isLoading() || (!isLoginMode() && passwordMismatch())"
+      >
         {{ isLoading() ? 'Przetwarzanie...' : isLoginMode() ? 'Zaloguj się' : 'Zarejestruj się' }}
       </ion-button>
     </form>
