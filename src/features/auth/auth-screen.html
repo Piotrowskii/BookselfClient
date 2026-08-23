@@ -71,28 +71,9 @@
                 [name]="passwordRules().minLength ? 'checkmark-circle' : 'ellipse-outline'"
                 class="align-middle mr-1"
               ></ion-icon>
-              Min. 6 znaków
+              Min. 8 znaków
             </span>
-            <span
-              [class.text-green-500]="passwordRules().hasUpper"
-              [class.text-gray-400]="!passwordRules().hasUpper"
-            >
-              <ion-icon
-                [name]="passwordRules().hasUpper ? 'checkmark-circle' : 'ellipse-outline'"
-                class="align-middle mr-1"
-              ></ion-icon>
-              Wielką literę
-            </span>
-            <span
-              [class.text-green-500]="passwordRules().hasLower"
-              [class.text-gray-400]="!passwordRules().hasLower"
-            >
-              <ion-icon
-                [name]="passwordRules().hasLower ? 'checkmark-circle' : 'ellipse-outline'"
-                class="align-middle mr-1"
-              ></ion-icon>
-              Małą literę
-            </span>
+
             <span
               [class.text-green-500]="passwordRules().hasNumber"
               [class.text-gray-400]="!passwordRules().hasNumber"
@@ -102,16 +83,6 @@
                 class="align-middle mr-1"
               ></ion-icon>
               Cyfrę
-            </span>
-            <span
-              [class.text-green-500]="passwordRules().hasSpecial"
-              [class.text-gray-400]="!passwordRules().hasSpecial"
-            >
-              <ion-icon
-                [name]="passwordRules().hasSpecial ? 'checkmark-circle' : 'ellipse-outline'"
-                class="align-middle mr-1"
-              ></ion-icon>
-              Znak specjalny
             </span>
           </div>
         </div>
@@ -139,7 +110,7 @@
             type="text"
             list="country-datalist"
             [formField]="authForm.country"
-            [disabled]="locationService.countries.isLoading()"
+            [disabled]="countries.isLoading()"
           ></ion-input>
         </ion-item>
       }

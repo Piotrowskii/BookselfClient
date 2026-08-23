@@ -1,9 +1,9 @@
 import { Component, computed, inject, signal, effect, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { closeOutline } from 'ionicons/icons';
+import { closeOutline, ellipseOutline } from 'ionicons/icons';
 import { form, FormField } from '@angular/forms/signals';
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import {
   IonContent,
   IonItem,
@@ -15,15 +15,9 @@ import {
   IonLabel,
 } from '@ionic/angular/standalone';
 import { UserService, LoginDto, RegisterDto } from '../../core/services/user-service';
-import { LocationService } from '../../core/services/location-service';
-
-export interface AuthData {
-  email: string;
-  password: string;
-  confirmPassword: string;
-  displayName: string;
-  country: string;
-}
+import { Environment } from '../../environments/environment.development';
+import { CountryDto } from '../../core/interfaces/api/country-dto';
+import { AuthData } from '../../core/interfaces/api/auth-dto';
 
 @Component({
   selector: 'app-auth-screen',
@@ -55,34 +49,40 @@ export class AuthScreen {
 
   protected authForm = form(this.authModel);
 
-  protected locationService = inject(LocationService);
+  private env = inject(Environment);
+
+  protected countries = httpResource<CountryDto[]>(() => `${this.env.apiUrl()}Countries`);
+  protected detectedCountry = httpResource<CountryDto>(
+    () => `${this.env.apiUrl()}Countries/detect`,
+  );
+
   private userService = inject(UserService);
   private router = inject(Router);
 
   protected searchQuery = signal('');
 
   protected passwordMismatch = computed(() => {
-    if (this.isLoginMode()) return false;
-    return this.authModel().password !== this.authModel().confirmPassword;
+    const { password, confirmPassword } = this.authModel();
+
+    if (confirmPassword === '') {
+      return false;
+    }
+
+    return password !== confirmPassword;
   });
 
   protected passwordRules = computed(() => {
     const pass = this.authModel().password;
     return {
-      minLength: pass.length >= 6,
-      hasUpper: /[A-Z]/.test(pass),
-      hasLower: /[a-z]/.test(pass),
+      minLength: pass.length >= 8,
       hasNumber: /[0-9]/.test(pass),
-      hasSpecial: /[^A-Za-z0-9]/.test(pass),
     };
   });
 
   protected isPasswordValid = computed(() => {
     if (this.isLoginMode()) return true;
     const rules = this.passwordRules();
-    return (
-      rules.minLength && rules.hasUpper && rules.hasLower && rules.hasNumber && rules.hasSpecial
-    );
+    return rules.minLength && rules.hasNumber;
   });
 
   protected isEmailInvalid = computed(() => {
@@ -95,7 +95,7 @@ export class AuthScreen {
 
   protected filteredCountries = computed(() => {
     const query = this.authModel().country?.toLowerCase() || '';
-    const countries = this.locationService.countries.value() || [];
+    const countries = this.countries.value() || [];
 
     if (!query) return [];
 
@@ -109,23 +109,18 @@ export class AuthScreen {
   }
 
   constructor() {
-    addIcons({ closeOutline });
+    addIcons({ closeOutline, ellipseOutline });
 
     // Efekt do automatycznego wykrywania kraju na starcie
     effect(() => {
-      const detected = this.locationService.detectedCountry.value();
-      const countriesList = this.locationService.countries.value();
-      const isLogin = this.isLoginMode();
+      const detected = this.detectedCountry.value();
+      const allCountries = this.countries.value();
 
-      const currentCountry = untracked(() => this.authModel().country);
+      if (detected && detected.code && allCountries && !this.isLoginMode()) {
+        const matchedCountry = allCountries.find((c) => c.code === detected.code);
 
-      if (detected && countriesList && !isLogin && !currentCountry) {
-        const fullCountry = countriesList.find(
-          (c) => c.code.toUpperCase() === detected.code.toUpperCase(),
-        );
-
-        if (fullCountry) {
-          this.authModel.update((model) => ({ ...model, country: fullCountry.name }));
+        if (matchedCountry) {
+          this.authModel.update((model) => ({ ...model, country: matchedCountry.name }));
         }
       }
     });
@@ -187,7 +182,7 @@ export class AuthScreen {
     } else {
       let finalCountryCode = formData.country || null;
       if (finalCountryCode) {
-        const matchedCountry = this.locationService.countries
+        const matchedCountry = this.countries
           .value()
           ?.find((c) => c.name.toLowerCase() === finalCountryCode!.toLowerCase());
         if (matchedCountry) {
