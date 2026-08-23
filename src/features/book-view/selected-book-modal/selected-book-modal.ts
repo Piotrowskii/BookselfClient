@@ -26,8 +26,8 @@ export class SelectedBookModal {
   private memberBookRepo = inject(MemberBookRepository);
 
   protected modalBreakpoints = computed(() => {
-    if(this.book().isbnBook) return {initial: 0.75, breakpoints: [0,0.75,1] } ;
-    else return {initial: 0.35, breakpoints: [0,0.35] };
+    if(this.book().isbnBook) return {initial: 0.7, breakpoints: [0,0.7,1] } ;
+    else return {initial: 0.3, breakpoints: [0,0.3] };
   })
   protected MemberBookStatus = MemberBookStatus;
 

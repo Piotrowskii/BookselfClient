@@ -7,16 +7,17 @@ import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
-import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, optionsOutline, arrowUpOutline, arrowDownOutline} from 'ionicons/icons';
-import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonSpinner, IonLabel, IonButton, IonBadge, SearchbarCustomEvent, IonHeader, IonToolbar, IonContent, IonFab, IonFabButton, IonModal, IonTitle, IonButtons, IonSelect, IonSelectOption, IonPopover, IonListHeader, IonRadioGroup, IonRadio, IonItemDivider} from '@ionic/angular/standalone';
+import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add} from 'ionicons/icons';
+import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonModal, IonItemDivider} from '@ionic/angular/standalone';
 import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
+import { BookFileringPopover } from "../book-filering-popover/book-filering-popover";
 
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [ CommonModule, ScrollingModule, IonSearchbar, IonItem, IonIcon, IonList, IonLabel, IonButton, IonModal, IonContent, FormsModule, IonPopover, IonListHeader, IonRadioGroup, IonRadio, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge],
+  imports: [CommonModule, ScrollingModule, IonSearchbar, IonItem, IonIcon, IonList, IonLabel, IonModal, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
@@ -106,23 +107,12 @@ export class Booklist {
 
 
   constructor() {
-    addIcons({book,bookOutline,checkmarkCircle,removeCircle,trash,helpCircle,heart,heartOutline,add,optionsOutline,arrowUpOutline,arrowDownOutline});
+    addIcons({book,bookOutline,checkmarkCircle,removeCircle,trash,helpCircle,heart,heartOutline,add});
   }
 
   
   onSearch(event: SearchbarCustomEvent) {
     this.searchQuery.set(event.detail.value ?? '');
-  }
-
-  changeSort(field: SortField) {
-    if (this.sortBy() === field) {
-      this.sortDirection.set(
-        this.sortDirection() === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc,
-      );
-    } else {
-      this.sortBy.set(field);
-      this.sortDirection.set(SortDirection.Asc);
-    }
   }
 
   goToBookDetails(book: MemberBook) {
