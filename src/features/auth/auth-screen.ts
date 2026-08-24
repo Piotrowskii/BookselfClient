@@ -14,10 +14,11 @@ import {
   IonList,
   IonLabel,
 } from '@ionic/angular/standalone';
-import { UserService, LoginDto, RegisterDto } from '../../core/services/user-service';
+import { UserService } from '../../core/services/user-service';
 import { Environment } from '../../environments/environment.development';
 import { CountryDto } from '../../core/interfaces/api/country-dto';
 import { AuthData } from '../../core/interfaces/api/auth-dto';
+import { LoginDto, RegisterDto } from '../../core/interfaces/api/user-dto';
 
 @Component({
   selector: 'app-auth-screen',
