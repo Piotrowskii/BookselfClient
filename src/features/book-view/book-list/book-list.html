@@ -16,45 +16,97 @@
 
   <!-- Book list -->
   <ion-content class="flex-1">
-    <ion-list>
-      @for (item of groupedItems(); track $index) {
-        @if (item.type === 'header') {
-          <ion-item-divider>
-            <ion-label class="font-bold text-gray-600">{{ item.label }}</ion-label>
-          </ion-item-divider>
-        } @else {
-          <ion-item button (click)="goToBookDetails(item.book)" detail="true">
-            <ion-thumbnail slot="start" class="relative-thumbnail">
-              @if (item.book.isbnBook?.coverUrl) {
-                <img [src]="item.book.isbnBook.coverUrl" alt="Okładka" />
-              } @else {
-                <app-book-placeholder class="w-full h-full block"></app-book-placeholder>
-              }
 
-              @if (item.book.isFavourite) {
-                <div class="favorite-badge">
-                  <ion-icon name="heart" color="danger"></ion-icon>
+
+    @if (booksResource.isLoading()) {
+      <div class="flex flex-col justify-center items-center h-full py-10 gap-10">
+        <ion-text color="primary">
+          <p class="text-2xl font-medium">Ładowanie listy</p>
+        </ion-text>
+        <ion-spinner name="crescent" class="size-20"></ion-spinner>
+      </div>
+    } 
+    <!-- No book in the book list/Database -->
+    @else if((booksResource.value() ?? []).length === 0) {
+      <div class="flex flex-col justify-center items-center h-full p-6 text-center">
+        <ion-icon name="alert-circle-outline" color="medium" class="text-6xl mb-3"></ion-icon>
+        <p class="text-lg font-medium">Brak książek</p>
+        <p class="text-sm" style="color: var(--ion-color-medium)">
+          Nie posiadasz żadnych książek<br>
+          Dodaj je guzikiem (+) na dole
+        </p>
+      </div>
+    } 
+    <!-- No results found in search -->
+    @else if (filteredBooks().length === 0){
+      <div class="flex flex-col justify-center items-center h-full p-6 text-center">
+        <ion-icon name="book-outline" color="medium" class="text-6xl mb-3"></ion-icon>
+        <p class="text-lg font-medium">Brak wyników</p>
+        <p class="text-sm" style="color: var(--ion-color-medium)">
+          Nie znaleziono pasujących książek
+        </p>
+      </div>
+    }
+    <!-- Book List -->
+    @else{
+      <ion-list class="py-0!">
+          
+        <!-- grouped items -->
+        @for (group of groupedBooks(); track $index) {
+
+          <!-- Labels -->
+          @if(group.label; as label){
+            <ion-item-divider sticky="true" class="pl-2 py-0! border-b-2 border-(--ion-color-tertiary) -top-px" color="light">
+              <ion-label class="font-bold text-gray-600">{{ label }}</ion-label>
+            </ion-item-divider>
+          }
+          
+          <!-- Books -->
+          @for(book of group.books; track book.id){
+            <ion-item button (click)="goToBookDetails(book)" detail="true" class="overflow-visible">
+
+              <!-- Cover With favourite Icon -->
+              <ion-thumbnail class="relative h-fit overflow-visible">
+                <div>
+                  @if (book.isbnBook?.coverUrl) {
+                    <img [src]="book.isbnBook?.coverUrl" alt="Okładka" class="rounded block"/>
+                  } @else {
+                    <div class="aspect-2/3">
+                      <app-book-placeholder class="block h-full w-full"></app-book-placeholder>
+                    </div>
+                  }
                 </div>
-              }
-            </ion-thumbnail>
+                @if (book.isFavourite) {
+                  <div class="absolute top-0 left-0 -translate-x-1/3 -translate-y-1/3 bg-(--ion-color-light) rounded-full p-1 h-6 w-6 ">
+                    <div>
+                      <ion-icon name="heart" color="danger" class="size-4"></ion-icon>
+                    </div>
+                  </div>
+                }
+              </ion-thumbnail>
 
-            <ion-label class="ion-text-wrap py-2">
-              <h2 class="text-base font-bold">{{ item.book.bookTitle }}</h2>
-              <p class="text-sm text-gray-400 mt-1">
-                {{ item.book.bookAuthors?.join(', ') || 'Nieznany autor' }}
-              </p>
+              <!-- Title, status and authors -->
+              <ion-label class="ion-text-wrap py-4 px-2">
+                <h2 class="text-base font-bold">{{ book.bookTitle }}</h2>
+                <p class="text-sm text-gray-400 mt-1">
+                  {{ book.bookAuthors?.join(', ') || 'Nieznany autor' }}
+                </p>
 
-              <div class="mt-2">
-                <ion-badge [color]="item.book.bookStatusColor" class="status-badge">
-                  <ion-icon [name]="item.book.bookStatusIcon"></ion-icon>
-                  {{ item.book.bookStatusLabel }}
-                </ion-badge>
-              </div>
-            </ion-label>
-          </ion-item>
+                <div class="mt-2">
+                  <ion-badge [color]="book.bookStatusColor" class="p-1 px-2 flex flex-row items-center gap-2 w-fit">
+                    <ion-icon [name]="book.bookStatusIcon"></ion-icon>
+                    {{ book.bookStatusLabel }}
+                  </ion-badge>
+                </div>
+              </ion-label>
+            </ion-item>
+          } 
         }
-      }
-    </ion-list>
+        
+      </ion-list>
+    }
+
+    
 
     <!-- Show add book form Fab-->
     @if (!isFormVisible()) {

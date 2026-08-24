@@ -1,23 +1,27 @@
 import { Component, inject, resource, signal, computed } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
-import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add} from 'ionicons/icons';
-import { IonSearchbar, IonItem, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonModal, IonItemDivider} from '@ionic/angular/standalone';
+import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline} from 'ionicons/icons';
+import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonModal, IonItemDivider, IonSpinner} from '@ionic/angular/standalone';
 import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
 import { BookFileringPopover } from "../book-filering-popover/book-filering-popover";
 
+
+type GroupedBooks = {
+  label: string | undefined;
+  books: MemberBook[];
+}
+
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [CommonModule, ScrollingModule, IonSearchbar, IonItem, IonIcon, IonList, IonLabel, IonModal, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover],
+  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonModal, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
@@ -40,25 +44,24 @@ export class Booklist {
   protected GroupField = GroupField;
 
    
-
   protected booksResource = resource({
     loader: () => this.bookRepo.getAll(),
   });
 
-  protected filteredBySearch = computed(() => {
+  protected filteredBooks = computed(() => {
     const books = this.booksResource.value() || [];
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return books;
 
     return books.filter((b) => {
-      const safeTitle = b.title ? b.title.toLowerCase() : '';
-      const safeAuthors = b.authors ? b.authors.join(' ').toLowerCase() : '';
+      const safeTitle = b.bookTitle ? b.bookTitle.toLowerCase() : '';
+      const safeAuthors = b.bookAuthors ? b.bookAuthors.join(' ').toLowerCase() : '';
       return safeTitle.includes(query) || safeAuthors.includes(query);
     });
   });
 
   private sortedBooks = computed(() => {
-    const books = [...this.filteredBySearch()];
+    const books = [...this.filteredBooks()];
     const field = this.sortBy();
     const direction = this.sortDirection() === SortDirection.Asc ? 1 : -1;
 
@@ -79,35 +82,31 @@ export class Booklist {
     return books;
   });
 
-  protected groupedItems = computed(() => {
+  protected groupedBooks = computed<GroupedBooks[]>(() => {
     const books = this.sortedBooks();
     const group = this.groupBy();
 
-    if (group === GroupField.None) {
-      return books.map((book) => ({ type: 'book' as const, book }));
-    }
+    if (books.length === 0) return [];
+    if (group === GroupField.None) return [{label: undefined, books: books}];
 
-    const groups = new Map<string, MemberBook[]>();
-    for (const book of books) {
+    const groupedBooks: Map<string, MemberBook[]> = new Map<string, MemberBook[]>();
+    
+    for(const book of books){
       const label = this.getGroupLabel(book, group);
-      if (!groups.has(label)) groups.set(label, []);
-      groups.get(label)!.push(book);
-    }
-
-    const result: Array<{ type: 'header'; label: string } | { type: 'book'; book: MemberBook }> =
-      [];
-    for (const [label, groupBooks] of groups) {
-      result.push({ type: 'header', label });
-      for (const book of groupBooks) {
-        result.push({ type: 'book', book });
+      if(!groupedBooks.has(label)){
+        groupedBooks.set(label, [book]);
+      }
+      else{
+        groupedBooks.get(label)!.push(book);
       }
     }
-    return result;
+
+    return Array.from(groupedBooks.entries()).map(([label, books]) => ({label,books}));
   });
 
 
   constructor() {
-    addIcons({book,bookOutline,checkmarkCircle,removeCircle,trash,helpCircle,heart,heartOutline,add});
+    addIcons({book,bookOutline,alertCircleOutline,checkmarkCircle,removeCircle,trash,helpCircle,heart,heartOutline,add});
   }
 
   
@@ -127,10 +126,10 @@ export class Booklist {
     this.booksResource.reload();
   }
 
-  private getGroupLabel(book: MemberBook, group: Exclude<GroupField, GroupField.None>): string {
+  private getGroupLabel(book: MemberBook, group: GroupField): string {
     switch (group) {
       case GroupField.Authors:
-        return book.authors?.length ? book.authors.join(', ') : 'Nieznany autor';
+        return book.bookAuthors[0] ?? 'Nieznany autor';
       case GroupField.BookStatus:
         return book.bookStatusLabel;
       case GroupField.Publisher:
