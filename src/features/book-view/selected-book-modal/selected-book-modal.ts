@@ -5,7 +5,7 @@ import { MemberBook } from '../../../database/entities/member-book.entity';
 import { MemberBookStatus, getMemberBookStatusColor, getMemberBookStatusIcon, getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import { addIcons } from 'ionicons';
-import { chevronDownOutline, closeOutline, heart, heartOutline } from 'ionicons/icons';
+import { chevronDownOutline, closeOutline, heart, heartOutline, trashBinOutline } from 'ionicons/icons';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { SelectCustomEvent } from '@ionic/angular/standalone'
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
@@ -32,7 +32,7 @@ export class SelectedBookModal {
   protected MemberBookStatus = MemberBookStatus;
 
   constructor(){
-    addIcons({heart, heartOutline, closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle});
+    addIcons({heart, heartOutline, closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, trashBinOutline});
   }
 
   onModalClose() {
@@ -42,8 +42,7 @@ export class SelectedBookModal {
   async onStatusChange(event: SelectCustomEvent<MemberBookStatus>) {
     const book = this.book();
     const newStatus = event.detail.value;
-    console.log(newStatus);
-
+    
     book.bookStatus = newStatus;
     await this.memberBookRepo.save(book);
     this.onDbChange.emit();
@@ -56,6 +55,13 @@ export class SelectedBookModal {
     book.isFavourite = newFavourite;
     await this.memberBookRepo.save(book);
     this.onDbChange.emit();
+  }
+
+  async onDelete(){
+    const book = this.book();
+    await this.memberBookRepo.removeWithShelfBooks(book.id);
+    this.onDbChange.emit();
+    this.onClose.emit();
   }
 
   getMemberBookStatusLabel(status: MemberBookStatus): string{

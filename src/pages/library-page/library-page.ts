@@ -6,6 +6,7 @@ import { MainScene } from "../../features/library-view/main-scene/main-scene";
 import { progress } from 'angular-three-soba/loaders';
 import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
+import { BookshelfService } from '../../core/services/bookshelf-service';
 
 @Component({
   selector: 'app-library-page',
@@ -18,6 +19,7 @@ export class LibraryPage {
   protected frameloop = computed(() => this.onDemandRendering() ? "demand" : "always");
   protected isLoaded = signal(false);
   private loadingState = progress();
+  private bookshelfService = inject(BookshelfService);
 
   constructor() {
     addIcons({library});
@@ -34,6 +36,7 @@ export class LibraryPage {
 
   ionViewWillEnter(){
     this.onDemandRendering.set(false);
+    this.bookshelfService.onIonViewWillEnter();
   }
 
   ionViewDidLeave(){

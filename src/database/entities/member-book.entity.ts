@@ -49,7 +49,7 @@ export class MemberBook extends SyncEntity{
   @JoinColumn({ name: 'isbn' })
   isbnBook?: IsbnBook | null;
 
-  @OneToMany(() => ShelfBook, sb => sb.memberBook)
+  @OneToMany(() => ShelfBook, sb => sb.memberBook, { cascade: ['soft-remove'] })
   shelfBooks?: ShelfBook[];
 
   static create(props: MemberBookProps): MemberBook{

@@ -47,22 +47,31 @@
             </ion-text>
 
 
-            <div class="mt-auto">
-              <ion-badge [color]="book().bookStatusColor" class="flex items-stretch rounded-lg overflow-hidden">
-  
-              <div class="flex items-center gap-1.5 px-3 py-2">
-                <ion-icon [name]="book().bookStatusIcon"></ion-icon>
-                <span class="text-sm">{{ book().bookStatusLabel }}</span>
+            <!-- Status badge and remove button -->
+            <div class="flex flex-row mt-auto justify-between w-full flex-wrap items-center">
+              <div>
+                <ion-badge [color]="book().bookStatusColor" class="flex items-stretch rounded-lg overflow-hidden">
+    
+                  <div class="flex items-center gap-1.5 px-2.5 py-1">
+                    <ion-icon [name]="book().bookStatusIcon"></ion-icon>
+                    <span class="text-sm">{{ book().bookStatusLabel }}</span>
+                  </div>
+
+                  <div class="w-px bg-current opacity-30"></div>
+
+                  <ion-button fill="clear" class="flex items-center justify-center text-current" (click)="statusSelect.open()">
+                    <ion-icon name="chevron-down-outline" class="size-3"></ion-icon>
+                  </ion-button>
+                
+                </ion-badge>
               </div>
-
-              <div class="w-px bg-current opacity-30"></div>
-
-              <ion-button fill="clear" class="flex items-center justify-center text-current" (click)="statusSelect.open()">
-                <ion-icon name="chevron-down-outline"></ion-icon>
-              </ion-button>
-              
-            </ion-badge>
+              <div class="shrink-0">
+                <ion-button shape="round" color="danger" (click)="onDelete()">
+                  <ion-icon slot="icon-only" name="trash-bin-outline"></ion-icon>
+                </ion-button>
+              </div>
             </div>
+            
           </div>
         </div>
 
