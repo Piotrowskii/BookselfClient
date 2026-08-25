@@ -122,14 +122,7 @@
   }
 
   <!-- add book form -->
-  <ion-modal [isOpen]="isFormVisible()" (didDismiss)="isFormVisible.set(false)">
-    <ng-template>
-      <app-add-book-form
-        class="ion-page"
-        (closeForm)="isFormVisible.set(false)"
-        (bookSaved)="addNewBookToDatabase($event)"
-      >
-      </app-add-book-form>
-    </ng-template>
-  </ion-modal>
+  @if(isFormVisible()){
+    <app-add-book-form [isOpen]="isFormVisible()" (closeForm)="isFormVisible.set(false)" (dbChange)="onDbChange()"></app-add-book-form>
+  }
 </div>

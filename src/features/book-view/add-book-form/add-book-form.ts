@@ -1,71 +1,55 @@
-import { Component, output, signal, inject } from '@angular/core';
+import { Component, output, signal, inject, computed, input } from '@angular/core';
+import { form, FormField } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButtons,
-  IonButton,
-  IonContent,
-  IonItem,
-  IonInput,
-  IonSelect,
-  IonSelectOption,
-  IonList,
-  IonIcon,
-  IonTextarea,
-} from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal} from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
+import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { scanOutline, searchOutline, closeOutline } from 'ionicons/icons';
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
-import { IsbnApiService } from '../../../core/services/isbn-api-service';
-import type { PluginListenerHandle } from '@capacitor/core';
-import { CreateMemberBookDto } from '../../../database/repositories/member-book-repository';
+import { IsbnApiService, IsbnBookDetailsDto } from '../../../core/services/isbn-api-service';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
+import { MemberBook } from '../../../database/entities/member-book.entity';
+import { IsbnBook } from '../../../database/entities/isbn-book.entity';
+import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
+import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
+
+interface NewBookFormData {
+  title: string,
+  author: string,
+  status: MemberBookStatus,
+  isbn: string,
+  isbnData: IsbnBookDetailsDto | null
+} 
 
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
-    IonButton,
-    IonContent,
-    IonItem,
-    IonInput,
-    IonSelect,
-    IonSelectOption,
-    IonList,
-    IonIcon,
-    FormsModule,
-    IonTextarea,
-    BookPlaceholder,
-  ],
+  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, FormsModule, IonTextarea, IonModal, BookPlaceholder, FormField],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
   public closeForm = output<void>();
-  public bookSaved = output<any>();
+  public dbChange = output<void>();
+  public isOpen = input.required<boolean>();
 
-  protected title = signal('');
-  protected author = signal('');
-  protected isbn = signal('');
-  protected status = signal<MemberBookStatus>(MemberBookStatus.Unread);
-  protected coverUrl = signal<string | undefined>(undefined);
-  protected description = signal<string | undefined>(undefined);
-  protected publisher = signal<string | undefined>(undefined);
-  protected yearPublished = signal<number | undefined>(undefined);
-  protected language = signal<string | undefined>(undefined);
-
-  protected isScanning = signal(false);
-  protected isIsbnLinked = signal(false);
-  private scanListener?: PluginListenerHandle;
-
-  protected readonly MemberBookStatus = MemberBookStatus;
   private isbnApiService = inject(IsbnApiService);
+  private memberBookRepo = inject(MemberBookRepository);
+  private isbnBookRepo = inject(IsbnBookRepository);
+  private newBookModel = signal<NewBookFormData>({
+    title: '',
+    author: '',
+    status: MemberBookStatus.Unread,
+    isbn: '',
+    isbnData: null
+  });
+
+  protected bookForm = form(this.newBookModel);
+  protected isIsbnLinked = computed(() => {
+    return this.bookForm.isbnData().value() !== null;
+  });
+
+  protected MemberBookStatus = MemberBookStatus;
 
   constructor() {
     addIcons({ scanOutline, searchOutline, closeOutline });
@@ -88,7 +72,7 @@ export class AddBookForm {
       if (barcodes.length > 0) {
         const scannedIsbn = barcodes[0].rawValue;
         if (scannedIsbn) {
-          this.isbn.set(scannedIsbn);
+          this.bookForm.isbn().value.set(scannedIsbn);
           this.fetchBookDetailsByIsbn(scannedIsbn);
         }
       }
@@ -100,16 +84,15 @@ export class AddBookForm {
   protected fetchBookDetailsByIsbn(isbn: string) {
     this.isbnApiService.getBookByIsbn(isbn).subscribe({
       next: (bookData) => {
-        if (bookData.title) this.title.set(bookData.title);
-        if (bookData.authors && bookData.authors.length > 0)
-          this.author.set(bookData.authors.join(', '));
-        if (bookData.coverUrl) this.coverUrl.set(bookData.coverUrl);
-        if (bookData.description) this.description.set(bookData.description);
-        if (bookData.publisher) this.publisher.set(bookData.publisher);
-        if (bookData.yearPublished) this.yearPublished.set(bookData.yearPublished);
-        if (bookData.language) this.language.set(bookData.language);
 
-        this.isIsbnLinked.set(true);
+        this.bookForm.title().value.set(bookData.title);
+        
+
+        if (bookData.authors.length > 0) {
+          this.bookForm.author().value.set(bookData.authors.join(', '));
+        }
+
+        this.bookForm.isbnData().value.set(bookData);
       },
       error: (err) => {
         console.error('Błąd podczas pobierania danych książki:', err);
@@ -119,40 +102,54 @@ export class AddBookForm {
   }
 
   protected checkIsbnManually() {
-    const currentIsbn = this.isbn();
+    const currentIsbn = this.bookForm.isbn().value();
     if (currentIsbn && currentIsbn.trim().length > 0) {
       this.fetchBookDetailsByIsbn(currentIsbn.trim());
     }
   }
 
   protected removeIsbnLink() {
-    this.isIsbnLinked.set(false);
-    this.isbn.set('');
-    this.coverUrl.set(undefined);
-    this.description.set(undefined);
-    this.publisher.set(undefined);
-    this.yearPublished.set(undefined);
-    this.language.set(undefined);
+    this.newBookModel.set({
+      title: '',
+      author: '',
+      status: MemberBookStatus.Unread,
+      isbn: '',
+      isbnData: null
+    });
   }
 
-  protected saveBook() {
-    const newBook = {
-      title: this.title(),
-      authors: this.author()
-        ? this.author()
-            .split(',')
-            .map((a) => a.trim())
-        : [],
-      isbn: this.isbn() || null,
-      bookStatus: this.status(),
-      coverUrl: this.coverUrl() || null,
-      description: this.description() || null,
-      publisher: this.publisher() || null,
-      yearPublished: this.yearPublished() || null,
-      language: this.language() || null,
-    };
+  protected async saveBook() {
+    const isbnData = this.bookForm.isbnData().value();
 
-    this.bookSaved.emit(newBook);
+    if(isbnData !== null){
+      const newIsbnBook = IsbnBook.create({
+        isbn: isbnData.isbn,
+        title: isbnData.title,
+        description: isbnData.description,
+        publisher: isbnData.publisher,
+        yearPublished: isbnData.yearPublished,
+        language: isbnData.language,
+        coverUrl: isbnData.coverUrl,
+        authors: isbnData.authors
+      })
+
+      await this.isbnBookRepo.save(newIsbnBook);
+    }
+
+    const newMemberBook = MemberBook.create({
+      isFavourite: false,
+      title: isbnData?.title ?? this.bookForm.title().value(),
+      authors: isbnData?.authors ?? [this.bookForm.title().value()],
+      bookStatus: this.bookForm.status().value(),
+      isbn: isbnData?.isbn ?? null
+    })
+
+    await this.memberBookRepo.save(newMemberBook);
+    this.dbChange.emit();
     this.closeForm.emit();
+  }
+
+  getMemberBookStatusLabel(status: MemberBookStatus): string{
+    return getMemberBookStatusLabel(status);
   }
 }

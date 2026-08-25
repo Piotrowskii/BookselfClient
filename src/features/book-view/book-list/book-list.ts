@@ -12,7 +12,6 @@ import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
 import { BookFileringPopover } from "../book-filering-popover/book-filering-popover";
 
-
 type GroupedBooks = {
   label: string | undefined;
   books: MemberBook[];
@@ -21,13 +20,12 @@ type GroupedBooks = {
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonModal, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover],
+  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
 export class Booklist {
   private readonly bookRepo = inject(MemberBookRepository);
-  private readonly isbnBookRepo = inject(IsbnBookRepository);
 
   protected searchQuery = signal('');
   protected isFormVisible = signal(false);
@@ -136,35 +134,6 @@ export class Booklist {
         return book.isbnBook?.publisher || 'Nieznany wydawca';
       default:
         return 'Inne';
-    }
-  }
-
-  public async addNewBookToDatabase(bookData: any) {
-    try {
-      if (bookData.isbn) {
-        const existingIsbnBook = await this.isbnBookRepo.findByIsbn(bookData.isbn);
-
-        if (!existingIsbnBook) {
-          await this.isbnBookRepo.create({
-            isbn: bookData.isbn,
-            title: bookData.title,
-            authors: bookData.authors,
-            description: bookData.description,
-            publisher: bookData.publisher,
-            yearPublished: bookData.yearPublished,
-            language: bookData.language,
-            coverUrl: bookData.coverUrl,
-          });
-        }
-      }
-
-      const newEntity = this.bookRepo.create(bookData);
-      await this.bookRepo.save(newEntity);
-
-      this.isFormVisible.set(false);
-      this.booksResource.reload();
-    } catch (error) {
-      console.error(error);
     }
   }
 }
