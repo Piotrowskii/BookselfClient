@@ -4,7 +4,7 @@ import { computed, Injectable, Signal, signal } from "@angular/core";
   providedIn: 'root',
 })
 export class Environment {
-    public host = signal("localhost");
+    public host = signal<string>(localStorage.getItem("hostIp") === null ? 'localhost' : localStorage.getItem("hostIp")!);
     public useHttps = signal(false);
     public apiUrl = computed(() => {
         return `${this.useHttps() ? "https" : "http"}://${this.host()}:5121/api/`;
