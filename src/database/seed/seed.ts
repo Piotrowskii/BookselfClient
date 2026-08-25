@@ -101,7 +101,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     // Create corresponding ShelfBook link
     shelfBooks.push(shelfBookRepo.create({
       id: shelfBookId,
-      order: i,
+      order: i > 15 ? 1 : i,
       memberBookId: bookId, 
       shelfId: targetShelfId,
       updatedAt: now,

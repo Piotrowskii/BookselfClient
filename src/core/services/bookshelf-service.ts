@@ -88,6 +88,35 @@ export class BookshelfService {
     }
   }
 
+  async onIonViewWillEnter(){
+    this.viewMode.set(ViewMode.View);
+    this.unselectObject();
+    await this.fixBookOrdering();
+    this.selectedBookshelf.reload();
+  }
+
+  //For fixing shelfBook order when memberBooks are deleted
+  private async fixBookOrdering(){
+    const badShelves = await this.shelfRepo.getAllWithWrongBookOrder();
+    const booksToUpdate: ShelfBook[] = [];
+
+    for(const shelf of badShelves){
+      if (!shelf.shelfBooks || shelf.shelfBooks.length === 0) {
+        continue; 
+      }
+
+      const orderdBooks = shelf.shelfBooks.sort((a,b) => a.order - b.order);
+      orderdBooks.forEach((book, index) =>{
+        book.order = index + 1;
+        booksToUpdate.push(book);
+      })
+
+      if(booksToUpdate.length > 0){
+        await this.shelfBookRepo.save(orderdBooks);
+      }
+    }
+  }
+
   //EDITING LOGIC
   private activeEditBookshelf = signal<Bookshelf | undefined>(undefined);
   private savedEditBookshelf = signal<Bookshelf | undefined>(undefined);
