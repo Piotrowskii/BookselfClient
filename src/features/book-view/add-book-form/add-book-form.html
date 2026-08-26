@@ -10,7 +10,7 @@
         <ion-title>Dodaj książkę</ion-title>
 
         <ion-buttons slot="end">
-          <ion-button color="primary" (click)="saveBook()">Zapisz</ion-button>
+          <ion-button color="primary" (click)="saveBook()" [disabled]="bookForm().invalid()">Zapisz</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -35,6 +35,7 @@
         <!-- Title -->
         <ion-item>
           <ion-input
+            type="text"
             label="Tytuł"
             labelPlacement="floating"
             placeholder="Wprowadź tytuł"
@@ -43,11 +44,18 @@
           >
           </ion-input>
         </ion-item>
+        @if (bookForm.title().invalid() && bookForm.title().touched()) {
+          <div class="p-1 pl-4">
+            <ion-text color="danger">
+              <p class="text-xs">{{ bookForm.title().errors()[0]?.message }}</p>
+            </ion-text>
+          </div>
+        }
 
         <!-- Author -->
         <ion-item>
           <ion-input
-            label="Autor"
+            label="Autor" 
             labelPlacement="floating"
             placeholder="Wprowadź autora"
             [formField]="bookForm.author"
@@ -55,6 +63,13 @@
           >
           </ion-input>
         </ion-item>
+        @if (bookForm.author().invalid() && bookForm.author().touched()) {
+          <div class="p-1 pl-4">
+            <ion-text color="danger">
+              <p class="text-xs">{{ bookForm.author().errors()[0]?.message }}</p>
+            </ion-text>
+          </div>
+        }
 
         <!-- Isbn -->
         <ion-item>
