@@ -1,0 +1,86 @@
+<!-- Button -->
+<ion-button id="sort-trigger" fill="clear">
+  <ion-icon slot="icon-only" name="options-outline"></ion-icon>
+</ion-button>
+
+<!-- Popover -->
+<ion-popover trigger="sort-trigger" [dismissOnSelect]="false">
+  <ng-template>
+    <ion-content [scrollY]="false">
+
+      <!-- Sorting -->
+      <div class="flex flex-col">
+        <div class="flex flex-row justify-between items-center">
+          <ion-text color="primary">
+            <p class="pl-2">Sortuj według</p>
+          </ion-text>
+
+          @let showResetSortButton = sortBy() !== SortField.UpdatedAt || sortDirection() !== SortDirection.Desc;
+          <ion-button fill="clear" size="medium" shape="round" color="medium" class="pr-3 transition-opacity duration-200 ease-in-out group"
+            [class.opacity-0]="!showResetSortButton"
+            [class.invisible]="!showResetSortButton"
+            (click)="resetSorting()"
+          >
+            <ion-icon slot="icon-only" name="refresh-outline" class="transition-transform duration-300 group-active:rotate-45"></ion-icon>
+          </ion-button>
+          
+        </div>
+        
+        <div class="h-0.5 w-full bg-(--ion-color-primary)"></div>
+
+        <ion-item button (click)="changeSort(SortField.AddedAt)" lines="none">
+          <ion-label>Data dodania</ion-label>
+          @if (sortBy() === SortField.AddedAt) {
+            <ion-icon slot="end" color="primary" [name]="sortDirection() === SortDirection.Asc ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+          }
+        </ion-item>
+        <ion-item button (click)="changeSort(SortField.UpdatedAt)" lines="none">
+          <ion-label>Ostatnia edycja</ion-label>
+          @if (sortBy() === SortField.UpdatedAt) {
+            <ion-icon slot="end" color="primary" [name]=" sortDirection() === SortDirection.Asc ? 'arrow-up-outline' : 'arrow-down-outline' "></ion-icon>
+          }
+        </ion-item>
+        <ion-item button (click)="changeSort(SortField.IsFavourite)" lines="none">
+          <ion-label>Ulubione</ion-label>
+          @if (sortBy() === SortField.IsFavourite) {
+            <ion-icon slot="end" color="primary" [name]="sortDirection() === SortDirection.Asc ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+          }
+        </ion-item>
+      </div>
+
+      <!-- Grouping -->
+      <div class="">
+        <div class="flex flex-row justify-between items-center">
+          <ion-text color="tertiary">
+            <p class="pl-2">Grupuj według</p>
+          </ion-text>
+
+          @let showResetGroupButton = groupBy() !== GroupField.None;
+          <ion-button fill="clear" size="medium" shape="round" color="medium" class="pr-3 transition-opacity duration-200 ease-in-out group"
+            [class.opacity-0]="!showResetGroupButton"
+            [class.invisible]="!showResetGroupButton"
+            (click)="groupBy.set(GroupField.None)"
+          >
+            <ion-icon slot="icon-only" name="refresh-outline" class="transition-transform duration-300 group-active:rotate-45"></ion-icon>
+          </ion-button>
+          
+        </div>
+
+        <div class="h-0.5 w-full bg-(--ion-color-tertiary)"></div>
+
+        <ion-radio-group [value]="groupBy()" (ionChange)="groupBy.set($event.detail.value)">
+          <ion-item lines="none">
+            <ion-radio [value]="GroupField.Authors" color="tertiary">Autorzy</ion-radio>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-radio [value]="GroupField.BookStatus" color="tertiary">Status czytania</ion-radio>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-radio [value]="GroupField.Publisher" color="tertiary">Wydawca</ion-radio>
+          </ion-item>
+        </ion-radio-group>
+      </div>
+      
+    </ion-content>
+  </ng-template>
+</ion-popover>

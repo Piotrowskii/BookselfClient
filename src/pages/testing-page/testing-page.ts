@@ -20,7 +20,9 @@ export class TestingPage {
 
   onHostIpChange(event: Event){
     const inputElement = event.target as HTMLInputElement;
+    const newIp = inputElement.value;
     this.environment.host.set(inputElement.value);
+    localStorage.setItem('hostIp', newIp);
   }
 
   onHttpsChange(event: ToggleCustomEvent) {

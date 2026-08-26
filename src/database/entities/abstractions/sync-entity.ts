@@ -1,4 +1,4 @@
-import { PrimaryColumn, Column, DeleteDateColumn, BeforeUpdate, BeforeInsert } from 'typeorm';
+import { PrimaryColumn, Column, DeleteDateColumn, BeforeUpdate, BeforeInsert, BeforeSoftRemove, AfterSoftRemove } from 'typeorm';
 import { SyncStatus } from '../enums/sync-status';
 
 export abstract class SyncEntity {
@@ -18,6 +18,12 @@ export abstract class SyncEntity {
 
   @BeforeUpdate()
   setInitialState(){
+    this.updatedAt = new Date();
+    this.syncStatus = SyncStatus.NotSynced;
+  }
+
+  @BeforeSoftRemove()
+  setSoftRemoveState(){
     this.updatedAt = new Date();
     this.syncStatus = SyncStatus.NotSynced;
   }

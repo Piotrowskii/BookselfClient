@@ -1,114 +1,136 @@
 import { Component, inject, resource, signal, computed } from '@angular/core';
-import { Router } from '@angular/router';
-import { ScrollingModule } from '@angular/cdk/scrolling';
+import { FormsModule } from '@angular/forms';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
-import { UserService } from '../../../core/services/user-service';
 import { addIcons } from 'ionicons';
-import {
-  book,
-  bookOutline,
-  checkmarkCircle,
-  removeCircle,
-  trash,
-  helpCircle,
-  chevronForwardOutline,
-  alertCircleOutline,
-  logInOutline,
-  logOutOutline,
-} from 'ionicons/icons';
+import { AddBookForm } from '../add-book-form/add-book-form';
+import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
-import {
-  IonSearchbar,
-  IonItem,
-  IonIcon,
-  IonList,
-  IonThumbnail,
-  IonSpinner,
-  IonLabel,
-  IonButton,
-  IonBadge,
-  SearchbarCustomEvent,
-} from '@ionic/angular/standalone';
-import { UserPlaceholder } from '../../../shared/user-placeholder/user-placeholder';
+import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline} from 'ionicons/icons';
+import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular/standalone';
+import { MemberBook } from '../../../database/entities/member-book.entity';
+import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
+import { BookFileringPopover } from "../book-filering-popover/book-filering-popover";
+import { UserBar } from '../user-bar/user-bar';
+
+type GroupedBooks = {
+  label: string | undefined;
+  books: MemberBook[];
+}
 
 @Component({
   selector: 'app-book-list',
-  imports: [
-    ScrollingModule,
-    BookPlaceholder,
-    IonSearchbar,
-    IonItem,
-    IonIcon,
-    IonList,
-    IonThumbnail,
-    IonSpinner,
-    IonLabel,
-    IonButton,
-    IonBadge,
-    UserPlaceholder,
-  ],
+  standalone: true,
+  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover, UserBar],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
-export class BookListComponent {
-  private bookRepo = inject(MemberBookRepository);
-  private router = inject(Router);
-  private userService = inject(UserService);
+export class Booklist {
+  private readonly memberBookRepo = inject(MemberBookRepository);
 
-  private searchQuery = signal('');
+  protected searchQuery = signal('');
+  protected isFormVisible = signal(false);
 
-  protected currentUser = this.userService.currentUser;
+  protected selectedBook = signal<MemberBook | null>(null);
+  protected isSelectedBookModalOpen = computed(() => this.selectedBook() !== null ? true : false);
+
+  protected sortBy = signal<SortField>(SortField.UpdatedAt);
+  protected sortDirection = signal<SortDirection>(SortDirection.Desc);
+  protected groupBy = signal<GroupField>(GroupField.None);
+
+  protected SortField = SortField;
+  protected SortDirection = SortDirection;
+  protected GroupField = GroupField;
 
   protected booksResource = resource({
-    loader: () => this.bookRepo.getAll(),
+    loader: () => this.memberBookRepo.getAll(),
   });
 
   protected filteredBooks = computed(() => {
     const books = this.booksResource.value() || [];
     const query = this.searchQuery().toLowerCase().trim();
-
     if (!query) return books;
 
     return books.filter((b) => {
-      const safeTitle = b.title ? b.title.toLowerCase() : '';
-      const titleMatch = safeTitle.includes(query);
-
-      const safeAuthors = b.authors ? b.authors.join(' ').toLowerCase() : '';
-      const authorMatch = safeAuthors.includes(query);
-
-      return titleMatch || authorMatch;
+      const safeTitle = b.bookTitle ? b.bookTitle.toLowerCase() : '';
+      const safeAuthors = b.bookAuthors ? b.bookAuthors.join(' ').toLowerCase() : '';
+      return safeTitle.includes(query) || safeAuthors.includes(query);
     });
   });
 
-  constructor() {
-    addIcons({
-      book,
-      bookOutline,
-      checkmarkCircle,
-      removeCircle,
-      trash,
-      helpCircle,
-      chevronForwardOutline,
-      alertCircleOutline,
-      logInOutline,
-      logOutOutline,
-    });
-  }
+  private sortedBooks = computed(() => {
+    const books = [...this.filteredBooks()];
+    const field = this.sortBy();
+    const direction = this.sortDirection() === SortDirection.Asc ? 1 : -1;
 
-  protected onSearch(event: SearchbarCustomEvent) {
+    books.sort((a, b) => {
+      let cmp = 0;
+      if (field === SortField.IsFavourite) {
+        cmp = Number(a.isFavourite) - Number(b.isFavourite);
+      } 
+      else if(field === SortField.AddedAt) {
+        cmp = a.addedAt.getTime() - b.addedAt.getTime();
+      }
+      else if(field === SortField.UpdatedAt){
+        cmp = a.updatedAt.getTime() - b.updatedAt.getTime();
+      }
+      return cmp * direction;
+    });
+
+    return books;
+  });
+
+  protected groupedBooks = computed<GroupedBooks[]>(() => {
+    const books = this.sortedBooks();
+    const group = this.groupBy();
+
+    if (books.length === 0) return [];
+    if (group === GroupField.None) return [{label: undefined, books: books}];
+
+    const groupedBooks: Map<string, MemberBook[]> = new Map<string, MemberBook[]>();
+    
+    for(const book of books){
+      const label = this.getGroupLabel(book, group);
+      if(!groupedBooks.has(label)){
+        groupedBooks.set(label, [book]);
+      }
+      else{
+        groupedBooks.get(label)!.push(book);
+      }
+    }
+
+    return Array.from(groupedBooks.entries()).map(([label, books]) => ({label,books}));
+  });
+
+  constructor(){
+    addIcons({bookOutline,alertCircleOutline,heart,add, book, checkmarkCircle, removeCircle, trash, helpCircle});
+  }
+  
+  onSearch(event: SearchbarCustomEvent) {
     this.searchQuery.set(event.detail.value ?? '');
   }
 
-  protected goToBookDetails(bookId: string) {
-    if (!bookId) return;
-    console.log('Kliknięto książkę o ID:', bookId);
+  goToBookDetails(book: MemberBook) {
+    this.selectedBook.set(book);
   }
 
-  protected goToAuth() {
-    this.router.navigate(['/auth']);
+  closeBookDetails() {
+    this.selectedBook.set(null);
   }
 
-  protected logout() {
-    this.userService.logout();
+  onDbChange(){
+    this.booksResource.reload();
+  }
+
+  private getGroupLabel(book: MemberBook, group: GroupField): string {
+    switch (group) {
+      case GroupField.Authors:
+        return book.bookAuthors[0] ?? 'Nieznany autor';
+      case GroupField.BookStatus:
+        return book.bookStatusLabel;
+      case GroupField.Publisher:
+        return book.isbnBook?.publisher || 'Nieznany wydawca';
+      default:
+        return 'Inne';
+    }
   }
 }
