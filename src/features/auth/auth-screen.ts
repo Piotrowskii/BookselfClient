@@ -4,35 +4,24 @@ import { addIcons } from 'ionicons';
 import { closeOutline, ellipseOutline } from 'ionicons/icons';
 import { form, FormField } from '@angular/forms/signals';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import {
-  IonContent,
-  IonItem,
-  IonInput,
-  IonButton,
-  IonText,
-  IonIcon,
-  IonList,
-  IonLabel,
-} from '@ionic/angular/standalone';
+import { IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, IonList, IonLabel} from '@ionic/angular/standalone';
 import { UserService } from '../../core/services/user-service';
 import { Environment } from '../../environments/environment.development';
 import { CountryDto } from '../../core/interfaces/api/country-dto';
-import { AuthData } from '../../core/interfaces/api/auth-dto';
-import { LoginDto, RegisterDto } from '../../core/interfaces/api/user-dto';
+import { LoginDto } from '../../core/interfaces/api/login-dto';
+import { RegisterDto } from '../../core/interfaces/api/register-dto';
+
+export interface AuthData {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  displayName: string;
+  country: string;
+}
 
 @Component({
   selector: 'app-auth-screen',
-  imports: [
-    IonContent,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonText,
-    IonIcon,
-    FormField,
-    IonList,
-    IonLabel,
-  ],
+  imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel ],
   templateUrl: './auth-screen.html',
 })
 export class AuthScreen {

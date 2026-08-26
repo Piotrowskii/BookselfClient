@@ -4,13 +4,15 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { Environment } from '../../environments/environment.development';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
-import { LoginDto, RegisterDto, UserDetails, UserDto } from '../interfaces/api/user-dto';
+import { LoginDto } from '../interfaces/api/login-dto';
+import { RegisterDto } from '../interfaces/api/register-dto';
+import { UserDto } from '../interfaces/api/user-dto';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
-  public currentUser = signal<UserDetails | null>(null);
+  public currentUser = signal<UserDto | null>(null);
 
   private http = inject(HttpClient);
   private environment = inject(Environment);
@@ -61,23 +63,15 @@ export class UserService {
   }
 
   private async handleAuthSuccess(user: UserDto): Promise<void> {
-    if (user.token) {
-      const userData = {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName,
-        imageUrl: user.imageUrl,
-      };
+    this.currentUser.set(user);
 
-      this.currentUser.set(userData);
-
-      try {
-        await SecureStorage.set('jwt_token', user.token);
-        await SecureStorage.set('current_user', JSON.stringify(userData));
-      } catch (e) {
-        console.error('Błąd zapisu do SecureStorage', e);
-      }
+    try {
+      await SecureStorage.set('jwt_token', user.token);
+      await SecureStorage.set('current_user', JSON.stringify(user));
+    } catch (e) {
+      console.error('Błąd zapisu do SecureStorage', e);
     }
+    
   }
 
   private async clearLocalSession(): Promise<void> {
