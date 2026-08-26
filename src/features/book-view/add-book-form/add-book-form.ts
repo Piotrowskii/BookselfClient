@@ -1,7 +1,7 @@
 import { Component, output, signal, inject, computed, input } from '@angular/core';
-import { form, FormField } from '@angular/forms/signals';
+import { email, form, FormField, required } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal} from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { scanOutline, searchOutline, closeOutline } from 'ionicons/icons';
@@ -25,7 +25,7 @@ interface NewBookFormData {
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, FormsModule, IonTextarea, IonModal, BookPlaceholder, FormField],
+  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, BookPlaceholder, FormField],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
@@ -44,7 +44,10 @@ export class AddBookForm {
     isbnData: null
   });
 
-  protected bookForm = form(this.newBookModel);
+  protected bookForm = form(this.newBookModel, (schemaPath) => {
+    required(schemaPath.title, { message: 'Tytuł jest wymagany' });
+    required(schemaPath.author, { message: 'Autor jest wymagany' });
+  });
   protected isIsbnLinked = computed(() => {
     return this.bookForm.isbnData().value() !== null;
   });
@@ -116,9 +119,13 @@ export class AddBookForm {
       isbn: '',
       isbnData: null
     });
+
+    this.bookForm().reset();
   }
 
   protected async saveBook() {
+    if(this.bookForm().invalid()) return;
+
     const isbnData = this.bookForm.isbnData().value();
 
     if(isbnData !== null){
@@ -139,7 +146,7 @@ export class AddBookForm {
     const newMemberBook = MemberBook.create({
       isFavourite: false,
       title: isbnData?.title ?? this.bookForm.title().value(),
-      authors: isbnData?.authors ?? [this.bookForm.title().value()],
+      authors: isbnData?.authors ?? [this.bookForm.author().value()],
       bookStatus: this.bookForm.status().value(),
       isbn: isbnData?.isbn ?? null
     })
