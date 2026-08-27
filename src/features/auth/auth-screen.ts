@@ -1,15 +1,12 @@
-import { Component, computed, inject, signal, effect, untracked } from '@angular/core';
+import { Component, computed, inject, signal, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, closeOutline, ellipseOutline } from 'ionicons/icons';
+import { checkmarkCircle, closeCircle, closeOutline, ellipseOutline } from 'ionicons/icons';
 import { debounce, email, form, FormField, minLength, pattern, required, schema, validate, validateHttp } from '@angular/forms/signals';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, IonList, IonLabel} from '@ionic/angular/standalone';
-import { UserService } from '../../core/services/user-service';
+import { IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, IonList, IonLabel, IonInputPasswordToggle, IonCard} from '@ionic/angular/standalone';
 import { Environment } from '../../environments/environment.development';
 import { CountryDto } from '../../core/interfaces/api/country-dto';
-import { LoginDto } from '../../core/interfaces/api/login-dto';
-import { RegisterDto } from '../../core/interfaces/api/register-dto';
 import { Location } from '@angular/common';
 import { InternetService } from '../../core/services/internet-service';
 
@@ -29,8 +26,9 @@ export interface RegisterModel {
 
 @Component({
   selector: 'app-auth-screen',
-  imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel ],
+  imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel, IonInputPasswordToggle],
   templateUrl: './auth-screen.html',
+  styleUrl: './auth-screen.css'
 })
 export class AuthScreen {
   private location = inject(Location);
@@ -75,11 +73,27 @@ export class AuthScreen {
       return password === confirmPassword ? null : {kind: 'mismatch', message: 'Hasła nie są identyczne'};
     });
 
-    debounce(schemaPath.displayName, 300);
     required(schemaPath.displayName, {message: "Nazwa użytkownika jest wymagana"});
-    // validateHttp(schemaPath.displayName, {
-    //   request: ()
-    // })
+    debounce(schemaPath.displayName, 1000);
+    validateHttp(schemaPath.displayName, {
+      request: ({value}) => {
+        const displayName = value().trim();
+        return `${this.env.apiUrl()}Account/check-username?displayName=${displayName}`;
+      },
+      onSuccess: (response: boolean) => {
+        return response ? null : {kind: 'displayNameTaken', message: 'Nazwa użytkownika jest zajęta'};
+      },
+      onError: (_) => {
+        return {kind: 'displayNameTakenError', message: 'Błąd serwera podczas sprawdzania dostępności nazwy'};
+      }
+    });
+
+    // Checking for errors in getting countires
+    validate(schemaPath.selectedCountry, ({value}) => {
+      if (value() !== null) return null;
+      if (this.countries.error()) return {kind: 'countriesApiError', message: 'Błąd serwera podczas pobierania listy krajów'};
+      return null;
+    });
   });
 
   protected canSubmitForm = computed<boolean>(() => {
@@ -92,9 +106,17 @@ export class AuthScreen {
   })
 
 
-  protected countries = httpResource<CountryDto[]>(() => `${this.env.apiUrl()}Countries`);
-  protected detectedCountry = httpResource<CountryDto>(() => `${this.env.apiUrl()}Countries/detect`);
+  protected countries = httpResource<CountryDto[]>(() => {
+    if (!this.internet.hasInternetConnection()) return undefined;
+    return { url: `${this.env.apiUrl()}Countries`}
+  });
+  protected detectedCountry = httpResource<CountryDto>(() => {
+    if (!this.internet.hasInternetConnection()) return undefined;
+    return { url: `${this.env.apiUrl()}Countries/detect`}
+  });
   protected filteredCountries = computed(() => {
+    if(this.countries.error()) return [];
+
     const query = this.registerForm.country().value()?.toLowerCase() || '';
     const countries = this.countries.value() || [];
 
@@ -106,13 +128,17 @@ export class AuthScreen {
   });
 
   constructor() {
-    addIcons({ closeOutline, ellipseOutline, checkmarkCircle });
+    addIcons({ closeOutline, ellipseOutline, checkmarkCircle, closeCircle });
+
+    this.internet.manuallyRetryConnection();
 
     effect(() => {
+      if(this.detectedCountry.error() || this.countries.error()) return;
+
       const detected = this.detectedCountry.value();
       const allCountries = this.countries.value();
 
-      if (detected && detected.code && allCountries && !this.isLoginMode()) {
+      if (detected && allCountries && !this.isLoginMode()) {
         const matchedCountry = allCountries.find((c) => c.code === detected.code);
 
         if (matchedCountry) {
@@ -126,6 +152,11 @@ export class AuthScreen {
   protected selectAutocompleteCountry(country: CountryDto): void {
     this.registerForm.country().value.set(country.name);
     this.registerForm.selectedCountry().value.set(country);
+  }
+  
+  protected clearCountrySelection(){
+    this.registerForm.country().value.set('');
+    this.registerForm.selectedCountry().value.set(null);
   }
 
   protected toggleMode(): void {

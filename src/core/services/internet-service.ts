@@ -16,16 +16,30 @@ export class InternetService implements OnDestroy{
   private apiConnection = httpResource(() => this.environment.apiUrl()+"test/ping");
   public hasInternetConnection = computed<boolean>(() => {
     const capStatus = this.capacitorStatus();
+
     if(!capStatus || !capStatus.connected) return false;
 
     if(this.apiConnection.error()) return false;
 
     return this.apiConnection.hasValue();
   })
+  public internetConnectionError = computed<string | undefined>(() => {
+    const capacitorStatus = this.capacitorStatus();
+    if (!capacitorStatus || !capacitorStatus.connected) return "Brak dostępu do internetu";
+
+    if(this.apiConnection.error() || !this.apiConnection.hasValue()) return "Błąd połączenia z serwerem";
+
+    return undefined;
+  })
 
 
   constructor(){
     this.initializeNetworkMonitoring();
+  }
+
+  public async manuallyRetryConnection(){
+    const status = await Network.getStatus();
+    this.handleStatusChange(status);
   }
 
   private async initializeNetworkMonitoring(){

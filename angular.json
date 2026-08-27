@@ -36,6 +36,11 @@
                 "glob": "**/*",
                 "input": "node_modules/jeep-sqlite/dist/jeep-sqlite",
                 "output": "jeep-sqlite"
+              },
+              {
+                "glob": "**/*.svg",
+                "input": "node_modules/country-flag-icons/3x2",
+                "output": "/assets/flags"
               }
             ],
             "styles": [

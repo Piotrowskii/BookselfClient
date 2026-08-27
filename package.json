@@ -33,6 +33,7 @@
     "angular-three-postprocessing": "^4.2.4",
     "angular-three-soba": "^4.2.3",
     "camera-controls": "^2.10.0",
+    "country-flag-icons": "^1.6.20",
     "expo-sqlite": "npm:empty-npm-package@1.0.0",
     "hls.js": "^1.6.0",
     "immer": "^11.1.18",

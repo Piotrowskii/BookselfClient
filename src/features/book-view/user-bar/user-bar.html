@@ -3,21 +3,17 @@
     @if (userService.currentUser(); as user) {
       <div class="w-10 h-10 shrink-0">
         @if (user.imageUrl) {
-          <img
-            [src]="user.imageUrl"
-            alt="Avatar"
-            class="w-full h-full rounded-full object-cover border border-gray-700 shadow-sm"
-          />
+          <img [src]="user.imageUrl" alt="Avatar" class="w-full h-full rounded-full object-cover border border-gray-700 shadow-sm"/>
         } @else {
           <app-user-placeholder></app-user-placeholder>
         }
       </div>
 
-      <span class="text-sm font-medium text-gray-300">
-        Witaj, <span class="text-white font-semibold">{{ user.displayName }}</span>!
+      <span class="text-sm font-medium">
+        Witaj, <span class="font-semibold">{{ user.displayName }}</span>!
       </span>
     } @else {
-      <span class="text-sm font-medium text-gray-300"> Nie jesteś zalogowany. </span>
+      <span class="text-sm font-medium"> Nie jesteś zalogowany. </span>
     }
   </div>
 

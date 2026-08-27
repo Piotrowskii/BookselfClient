@@ -1,15 +1,19 @@
 <ion-content>
-  <div class="flex flex-col justify-center h-full px-4 pt-0">
+  <div 
+    class="flex flex-col h-full px-4"
+    [class.justify-center]="isLoginMode()"
+    [class.pt-6]="!isLoginMode()"
+  >
 
     <!-- Close button -->
-    <div class="flex justify-end mb-4">
+    <div class="flex justify-end mb-1">
       <ion-button fill="clear" color="medium" (click)="closeAuth()">
-        <ion-icon name="close-outline" slot="icon-only" class="text-2xl"></ion-icon>
+        <ion-icon name="close-outline" slot="icon-only" class="text-3xl"></ion-icon>
       </ion-button>
     </div>
 
     <!-- Top text -->
-    <div class="text-center mb-6">
+    <div class="text-center mb-4">
       <h2 class="text-2xl font-bold mb-2">
         {{ isLoginMode() ? 'Witaj z powrotem!' : 'Dołącz do nas!' }}
       </h2>
@@ -18,13 +22,11 @@
       </p>
     </div>
 
+    
     <div class="flex flex-col gap-3">
 
       <!-- Login form -->
-      @if(!internet.hasInternetConnection()){
-        <h1>Nie masz internetu</h1>
-      }
-      @else if(isLoginMode()){
+      @if(isLoginMode()){
         
         <!-- Email -->
         <div class="flex flex-col">
@@ -48,14 +50,16 @@
         </div>
 
         <!-- Password -->
-        <ion-item class="rounded-lg">
-          <ion-input
-            labelPlacement="floating"
-            type="password"
-            [formField]="loginForm.password"
-          >
-            <div slot="label">Hasło <ion-text color="danger">*</ion-text></div>
-          </ion-input>
+        <div class="flex flex-col">
+          <ion-item class="rounded-lg">
+            <ion-input
+              labelPlacement="floating"
+              type="password"
+              [formField]="loginForm.password"
+            >
+              <div slot="label">Hasło <ion-text color="danger">*</ion-text></div>
+            </ion-input>
+          </ion-item>
 
           @if (loginForm.password().invalid() && loginForm.password().touched()) {
             <div class="pt-1 pl-1">
@@ -64,7 +68,7 @@
               </ion-text>
             </div>
           }
-        </ion-item>
+        </div>
       }
       <!-- Register form -->
       @else {
@@ -85,6 +89,14 @@
             <div class="pt-1 pl-1">
               <ion-text color="danger">
                 <p class="text-xs">{{ registerForm.displayName().errors()[0]?.message }}</p>
+              </ion-text>
+            </div>
+          }
+
+          @if (registerForm.displayName().valid() && registerForm.displayName().dirty() && !registerForm.displayName().pending()) {
+            <div class="pt-1 pl-1">
+              <ion-text color="success">
+                <p class="text-xs">Nazwa użytkownika jest dostępna</p>
               </ion-text>
             </div>
           }
@@ -119,6 +131,9 @@
             [formField]="registerForm.password"
           >
             <div slot="label">Hasło <ion-text color="danger">*</ion-text></div>
+            @if(registerForm.password().value().length > 0){
+              <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+            }
           </ion-input>
         </ion-item>
 
@@ -149,6 +164,9 @@
               [formField]="registerForm.confirmPassword"
             >
               <div slot="label">Powtórz hasło <ion-text color="danger">*</ion-text></div>
+              @if(registerForm.confirmPassword().value().length > 0){
+                <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+              }
             </ion-input>
           </ion-item>
 
@@ -167,26 +185,40 @@
             label="Kraj"
             labelPlacement="floating"
             type="text"
-            list="country-datalist"
             [formField]="registerForm.country"
-            [disabled]="countries.isLoading()"
-          ></ion-input>
+            [disabled]="countries.isLoading() || registerForm.selectedCountry().value() !== null"
+          > 
+          @if (registerForm.selectedCountry().value(); as country) {
+            <div slot="start" class="flex items-center mr-2 pt-1">
+              <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'"  class="w-6 h-4 object-cover rounded-sm shadow-sm" [alt]="country.name"/>
+            </div>
+          }
+          </ion-input>
+
+          @if (registerForm.selectedCountry().value(); as country) {
+            <ion-button fill="clear" slot="end" (click)="clearCountrySelection()">
+              <ion-icon name="close-circle" slot="icon-only" color="medium" class="size-5"></ion-icon>
+            </ion-button>
+          }
         </ion-item>
+
+        @if (registerForm.selectedCountry().invalid() && registerForm.selectedCountry().touched()) {
+          <div class="pt-1 pl-1">
+            <ion-text color="danger">
+              <p class="text-xs">{{ registerForm.selectedCountry().errors()[0]?.message }}</p>
+            </ion-text>
+          </div>
+        }
         
         @if (filteredCountries().length > 0) {
           <ion-list class="rounded-lg shadow-sm border border-gray-700 mt-1 mb-2 bg-(--ion-item-background)">
             @for (country of filteredCountries(); track country.code) {
               <ion-item button lines="none" (click)="selectAutocompleteCountry(country)">
+                <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'"  class="w-6 h-4 object-cover rounded-sm" slot="start"/>
                 <ion-label class="pl-2">{{ country.name }}</ion-label>
               </ion-item>
             }
           </ion-list>
-        }
-
-        @if (errorMessage()) {
-          <ion-text color="danger" class="text-center">
-            <p class="mt-2">{{ errorMessage() }}</p>
-          </ion-text>
         }
       }
     
@@ -194,6 +226,13 @@
       <ion-button expand="block" (click)="submitForm()" class="mt-4" [disabled]="!canSubmitForm()">
         {{ isLoading() ? 'Przetwarzanie...' : isLoginMode() ? 'Zaloguj się' : 'Zarejestruj się' }}
       </ion-button>
+
+
+      @if(!internet.hasInternetConnection() && internet.internetConnectionError()){
+        <ion-text color="danger" class="underline">
+          <p class="text-xl text-center">{{internet.internetConnectionError()}}</p>
+        </ion-text>
+      }
     </div>
 
     <!-- Bottom text -->
