@@ -1,147 +1,202 @@
-<ion-content class="ion-padding">
-  <div class="max-w-md mx-auto flex flex-col justify-center min-h-full py-8">
+<ion-content>
+  <div class="flex flex-col justify-center h-full px-4 pt-0">
+
+    <!-- Close button -->
     <div class="flex justify-end mb-4">
       <ion-button fill="clear" color="medium" (click)="closeAuth()">
         <ion-icon name="close-outline" slot="icon-only" class="text-2xl"></ion-icon>
       </ion-button>
     </div>
 
+    <!-- Top text -->
     <div class="text-center mb-6">
       <h2 class="text-2xl font-bold mb-2">
         {{ isLoginMode() ? 'Witaj z powrotem!' : 'Dołącz do nas!' }}
       </h2>
       <p class="text-sm" style="color: var(--ion-color-medium)">
-        {{
-          isLoginMode()
-            ? 'Zaloguj się, aby uzyskać dostęp do swoich książek.'
-            : 'Utwórz konto w kilka sekund.'
-        }}
+        {{ isLoginMode() ? 'Zaloguj się' : 'Utwórz konto w kilka sekund.'}}
       </p>
     </div>
 
-    <form novalidate class="flex flex-col gap-3">
-      @if (!isLoginMode()) {
+    <div class="flex flex-col gap-3">
+
+      <!-- Login form -->
+      @if(!internet.hasInternetConnection()){
+        <h1>Nie masz internetu</h1>
+      }
+      @else if(isLoginMode()){
+        
+        <!-- Email -->
+        <div class="flex flex-col">
+          <ion-item class="rounded-lg">
+            <ion-input
+              labelPlacement="floating"
+              type="email"
+              [formField]="loginForm.email"
+            >
+              <div slot="label">Email <ion-text color="danger">*</ion-text></div>
+            </ion-input>
+          </ion-item>
+
+          @if (loginForm.email().invalid() && loginForm.email().touched()) {
+            <div class="pt-1 pl-1">
+              <ion-text color="danger">
+                <p class="text-xs">{{ loginForm.email().errors()[0]?.message }}</p>
+              </ion-text>
+            </div>
+          }
+        </div>
+
+        <!-- Password -->
         <ion-item class="rounded-lg">
           <ion-input
-            label="Nazwa użytkownika"
             labelPlacement="floating"
-            type="text"
-            [formField]="authForm.displayName"
+            type="password"
+            [formField]="loginForm.password"
           >
+            <div slot="label">Hasło <ion-text color="danger">*</ion-text></div>
           </ion-input>
+
+          @if (loginForm.password().invalid() && loginForm.password().touched()) {
+            <div class="pt-1 pl-1">
+              <ion-text color="danger">
+                <p class="text-xs">{{ loginForm.password().errors()[0]?.message }}</p>
+              </ion-text>
+            </div>
+          }
         </ion-item>
       }
+      <!-- Register form -->
+      @else {
 
-      <ion-item class="rounded-lg">
-        <ion-input
-          label="Email"
-          labelPlacement="floating"
-          type="email"
-          [formField]="authForm.email"
-          [color]="isEmailInvalid() ? 'danger' : 'default'"
-        >
-        </ion-input>
-      </ion-item>
+        <!-- Username -->
+        <div class="flex flex-col">
+          <ion-item class="rounded-lg">
+            <ion-input
+              labelPlacement="floating"
+              type="text"
+              [formField]="registerForm.displayName"
+            >
+              <div slot="label">Nazwa użytkownika <ion-text color="danger">*</ion-text></div>
+            </ion-input>
+          </ion-item>
 
-      @if (isEmailInvalid()) {
-        <ion-text color="danger" class="text-xs px-4 -mt-2 block">
-          Podaj poprawny adres e-mail (np. nazwa@domena.pl)
-        </ion-text>
-      }
+          @if (registerForm.displayName().invalid() && registerForm.displayName().touched()) {
+            <div class="pt-1 pl-1">
+              <ion-text color="danger">
+                <p class="text-xs">{{ registerForm.displayName().errors()[0]?.message }}</p>
+              </ion-text>
+            </div>
+          }
+        </div>
 
-      <ion-item class="rounded-lg">
-        <ion-input
-          label="Hasło"
-          labelPlacement="floating"
-          type="password"
-          [formField]="authForm.password"
-        >
-        </ion-input>
-      </ion-item>
+        <!-- Email -->
+        <div class="flex flex-col">
+          <ion-item class="rounded-lg">
+            <ion-input
+              labelPlacement="floating"
+              type="email"
+              [formField]="registerForm.email"
+            >
+              <div slot="label">Email <ion-text color="danger">*</ion-text></div>
+            </ion-input>
+          </ion-item>
 
-      @if (!isLoginMode()) {
-        <div class="px-4 mt-1 text-xs flex flex-col gap-1">
+          @if (registerForm.email().invalid() && registerForm.email().touched()) {
+            <div class="pt-1 pl-1">
+              <ion-text color="danger">
+                <p class="text-xs">{{ registerForm.email().errors()[0]?.message }}</p>
+              </ion-text>
+            </div>
+          }
+        </div>
+
+        <!-- Password -->
+        <ion-item class="rounded-lg">
+          <ion-input
+            labelPlacement="floating"
+            type="password"
+            [formField]="registerForm.password"
+          >
+            <div slot="label">Hasło <ion-text color="danger">*</ion-text></div>
+          </ion-input>
+        </ion-item>
+
+        <div class="px-1 text-xs flex flex-col gap-1">
           <p class="font-medium mb-1 text-gray-500">Hasło musi zawierać:</p>
           <div class="grid grid-cols-2 gap-1">
-            <span
-              [class.text-green-500]="passwordRules().minLength"
-              [class.text-gray-400]="!passwordRules().minLength"
-            >
-              <ion-icon
-                [name]="passwordRules().minLength ? 'checkmark-circle' : 'ellipse-outline'"
-                class="align-middle mr-1"
-              ></ion-icon>
+            @let passwordHasNumberError = (registerForm.password().errors()?.find(err => err.kind === 'pattern' || err.kind === 'required' ) ?? false) || !registerForm.password().dirty();
+            @let passwordHasMinLengthError = (registerForm.password().errors()?.find(err => err.kind === 'minLength' || err.kind === 'required') ?? false) || !registerForm.password().dirty();
+
+            <span [class.text-green-500]="!passwordHasMinLengthError" [class.text-gray-400]="passwordHasMinLengthError">
+              <ion-icon [name]="!passwordHasMinLengthError ? 'checkmark-circle' : 'ellipse-outline'" class="align-middle mr-1"></ion-icon>
               Min. 8 znaków
             </span>
 
-            <span
-              [class.text-green-500]="passwordRules().hasNumber"
-              [class.text-gray-400]="!passwordRules().hasNumber"
-            >
-              <ion-icon
-                [name]="passwordRules().hasNumber ? 'checkmark-circle' : 'ellipse-outline'"
-                class="align-middle mr-1"
-              ></ion-icon>
+            <span [class.text-green-500]="!passwordHasNumberError" [class.text-gray-400]="passwordHasNumberError" >
+              <ion-icon  [name]="!passwordHasNumberError ? 'checkmark-circle' : 'ellipse-outline'" class="align-middle mr-1"></ion-icon>
               Cyfrę
             </span>
           </div>
         </div>
 
-        <ion-item class="rounded-lg">
-          <ion-input
-            label="Powtórz hasło"
-            labelPlacement="floating"
-            type="password"
-            [formField]="authForm.confirmPassword"
-          >
-          </ion-input>
-        </ion-item>
+        <!-- Repeat password -->
+        <div class="flex flex-col">
+          <ion-item class="rounded-lg">
+            <ion-input
+              labelPlacement="floating"
+              type="password"
+              [formField]="registerForm.confirmPassword"
+            >
+              <div slot="label">Powtórz hasło <ion-text color="danger">*</ion-text></div>
+            </ion-input>
+          </ion-item>
 
-        @if (passwordMismatch()) {
-          <ion-text color="danger" class="text-xs px-4 mt-[-8] block">
-            Hasła nie są identyczne!
-          </ion-text>
-        }
+          @if (registerForm.confirmPassword().invalid() && registerForm.confirmPassword().touched() && registerForm.password().valid() && registerForm.confirmPassword().value().length > 0) {
+            <div class="pt-1 pl-1">
+              <ion-text color="danger">
+                <p class="text-xs">{{ registerForm.confirmPassword().errors()[0]?.message }}</p>
+              </ion-text>
+            </div>
+          }
+        </div>
 
+        <!-- Country -->
         <ion-item class="rounded-lg mt-1">
           <ion-input
-            label="Kraj (opcjonalne)"
+            label="Kraj"
             labelPlacement="floating"
             type="text"
             list="country-datalist"
-            [formField]="authForm.country"
+            [formField]="registerForm.country"
             [disabled]="countries.isLoading()"
           ></ion-input>
         </ion-item>
-      }
-      @if (filteredCountries().length > 0) {
-        <ion-list
-          class="rounded-lg shadow-sm border border-gray-700 mt-1 mb-2 bg-(--ion-item-background)"
-        >
-          @for (country of filteredCountries(); track country.code) {
-            <ion-item button lines="none" (click)="selectAutocompleteCountry(country.name)">
-              <ion-label class="pl-2">{{ country.name }}</ion-label>
-            </ion-item>
-          }
-        </ion-list>
-      }
+        
+        @if (filteredCountries().length > 0) {
+          <ion-list class="rounded-lg shadow-sm border border-gray-700 mt-1 mb-2 bg-(--ion-item-background)">
+            @for (country of filteredCountries(); track country.code) {
+              <ion-item button lines="none" (click)="selectAutocompleteCountry(country)">
+                <ion-label class="pl-2">{{ country.name }}</ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        }
 
-      @if (errorMessage()) {
-        <ion-text color="danger" class="text-center">
-          <p class="mt-2">{{ errorMessage() }}</p>
-        </ion-text>
+        @if (errorMessage()) {
+          <ion-text color="danger" class="text-center">
+            <p class="mt-2">{{ errorMessage() }}</p>
+          </ion-text>
+        }
       }
-
-      <ion-button
-        expand="block"
-        (click)="submitForm()"
-        class="mt-4"
-        [disabled]="isLoading() || (!isLoginMode() && passwordMismatch())"
-      >
+    
+      <!-- Submit button -->
+      <ion-button expand="block" (click)="submitForm()" class="mt-4" [disabled]="!canSubmitForm()">
         {{ isLoading() ? 'Przetwarzanie...' : isLoginMode() ? 'Zaloguj się' : 'Zarejestruj się' }}
       </ion-button>
-    </form>
+    </div>
 
+    <!-- Bottom text -->
     <div class="text-center mt-4">
       <ion-button fill="clear" size="small" (click)="toggleMode()">
         {{ isLoginMode() ? 'Nie masz konta? Zarejestruj się' : 'Masz już konto? Zaloguj się' }}

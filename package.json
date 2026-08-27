@@ -24,6 +24,7 @@
     "@capacitor/android": "^8.4.1",
     "@capacitor/app": "^8.1.1",
     "@capacitor/core": "^8.4.1",
+    "@capacitor/network": "^8.0.1",
     "@ionic/angular": "^8.8.13",
     "@monogrid/gainmap-js": "^3.4.0",
     "@pmndrs/vanilla": "^1.25.0",
