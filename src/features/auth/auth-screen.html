@@ -222,9 +222,16 @@
         }
       }
     
+      <!-- error messages from api -->
+      @if(errorMessage(); as msg){
+        <ion-text color="danger">
+          <p class="text-md text-center">{{msg}}</p>
+        </ion-text>
+      }
+      
       <!-- Submit button -->
-      <ion-button expand="block" (click)="submitForm()" class="mt-4" [disabled]="!canSubmitForm()">
-        {{ isLoading() ? 'Przetwarzanie...' : isLoginMode() ? 'Zaloguj się' : 'Zarejestruj się' }}
+      <ion-button expand="block" (click)="submitForm()" class="mt-1" [disabled]="!canSubmitForm()">
+        {{ isSubmitingForm() ? 'Przetwarzanie...' : isLoginMode() ? 'Zaloguj się' : 'Zarejestruj się' }}
       </ion-button>
 
 

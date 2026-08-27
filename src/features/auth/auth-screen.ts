@@ -9,6 +9,9 @@ import { Environment } from '../../environments/environment.development';
 import { CountryDto } from '../../core/interfaces/api/country-dto';
 import { Location } from '@angular/common';
 import { InternetService } from '../../core/services/internet-service';
+import { LoginDto } from '../../core/interfaces/api/login-dto';
+import { RegisterDto } from '../../core/interfaces/api/register-dto';
+import { UserService } from '../../core/services/user-service';
 
 export interface LoginModel {
   email: string;
@@ -28,17 +31,17 @@ export interface RegisterModel {
   selector: 'app-auth-screen',
   imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel, IonInputPasswordToggle],
   templateUrl: './auth-screen.html',
-  styleUrl: './auth-screen.css'
 })
 export class AuthScreen {
   private location = inject(Location);
   private router = inject(Router);
   private env = inject(Environment);
+  private userService = inject(UserService);
   
   protected internet = inject(InternetService);
   protected isLoginMode = signal(true);
-  protected isLoading = signal(false);
-  protected errorMessage = signal('');
+  protected isSubmitingForm = signal(false);
+  protected errorMessage = signal<string | undefined>(undefined);
 
   private loginModel = signal<LoginModel>({
     email: '',
@@ -161,6 +164,7 @@ export class AuthScreen {
 
   protected toggleMode(): void {
     const isLogin = this.isLoginMode();
+    this.errorMessage.set(undefined);
 
     if(isLogin){
       this.registerForm().reset();
@@ -184,91 +188,88 @@ export class AuthScreen {
     this.isLoginMode.set(!isLogin);
   }
 
-  protected submitForm(): void {
-    // if (this.passwordMismatch()) return;
+  protected async submitForm(): Promise<void> {
+    if(!this.canSubmitForm()) return;
+    if(this.isSubmitingForm()) return;
 
-    // const formData = this.authModel();
+    this.errorMessage.set(undefined);
+    this.isSubmitingForm.set(true);
 
-    // if (this.isLoginMode()) {
-    //   if (!formData.email || !formData.password) {
-    //     this.errorMessage.set('Wypełnij e-mail i hasło, aby się zalogować.');
-    //     return;
-    //   }
-    // } else {
-    //   if (!formData.displayName || !formData.email || !formData.password) {
-    //     this.errorMessage.set('Wypełnij wszystkie wymagane pola (nazwa, email, hasło).');
-    //     return;
-    //   }
+    if(this.isLoginMode()) this.logIn();
+    else this.register();
+  }
 
-    //   if (!this.isPasswordValid()) {
-    //     this.errorMessage.set('Twoje hasło nie spełnia wymagań bezpieczeństwa.');
-    //     return;
-    //   }
-    // }
+  private async logIn(): Promise<void>{
+    const loginData: LoginDto = {
+      email: this.loginForm.email().value(),
+      password: this.loginForm.password().value()
+    } 
 
-    // if (this.isEmailInvalid()) {
-    //   this.errorMessage.set('Popraw błędy w adresie e-mail przed wysłaniem.');
-    //   return;
-    // }
+    this.userService.login(loginData).subscribe({
+      next: () => this.handleSuccess(),
+      error: (err: HttpErrorResponse) => this.handleError(err)
+    })
+  }
 
-    // this.isLoading.set(true);
-    // this.errorMessage.set('');
+  private async register(): Promise<void>{
+    const registerData: RegisterDto = {
+      displayName: this.registerForm.displayName().value(),
+      email: this.registerForm.email().value(),
+      password: this.registerForm.password().value(),
+      country: this.registerForm.selectedCountry().value()?.code ?? null
+    }
 
-    // if (this.isLoginMode()) {
-    //   const loginData: LoginDto = {
-    //     email: formData.email,
-    //     password: formData.password,
-    //   };
-
-    //   this.userService.login(loginData).subscribe({
-    //     next: () => this.handleSuccess(),
-    //     error: (err: HttpErrorResponse) => this.handleError(err),
-    //   });
-    // } else {
-    //   let finalCountryCode = formData.country || null;
-    //   if (finalCountryCode) {
-    //     const matchedCountry = this.countries
-    //       .value()
-    //       ?.find((c) => c.name.toLowerCase() === finalCountryCode!.toLowerCase());
-    //     if (matchedCountry) {
-    //       finalCountryCode = matchedCountry.code;
-    //     }
-    //   }
-
-    //   const registerData: RegisterDto = {
-    //     displayName: formData.displayName,
-    //     email: formData.email,
-    //     password: formData.password,
-    //     country: formData.country || null,
-    //   };
-
-    //   this.userService.register(registerData).subscribe({
-    //     next: () => this.handleSuccess(),
-    //     error: (err: HttpErrorResponse) => this.handleError(err),
-    //   });
-    // }
+    this.userService.register(registerData).subscribe({
+      next: () => this.handleSuccess(),
+      error: (err: HttpErrorResponse) => this.handleError(err)
+    });
   }
 
   private handleSuccess(): void {
-    this.isLoading.set(false);
-    this.router.navigate(['/']);
+    this.isSubmitingForm.set(false);
+    this.closeAuth();
   }
 
   private handleError(error: HttpErrorResponse): void {
-    this.isLoading.set(false);
+    this.isSubmitingForm.set(false);
 
-    let apiError = 'Wystąpił błąd. Sprawdź dane i spróbuj ponownie.';
-
-    if (error.error) {
-      if (typeof error.error === 'string') apiError = error.error;
-      else if (error.error.errors)
-        apiError = error.error.errors[Object.keys(error.error.errors)[0]][0];
-      else if (error.error.title) apiError = error.error.title;
-      else if (error.error.message) apiError = error.error.message;
+    //Login error
+    if(this.isLoginMode() && error.status === 401 ){
+      this.errorMessage.set("Niepoprawne hasło albo email DEBILU PIERDOLONY ZAPIERDOL SIE");
+      return;
+    }
+    else if(this.isLoginMode()){
+      this.errorMessage.set("Błąd komunikacji z serwerem");
+      return;
     }
 
-    this.errorMessage.set(apiError);
-    console.error('Błąd HTTP:', error);
+    //Register error
+    if(error.status === 400 && error.error?.errors){
+      const backendErrors = error.error?.errors;
+
+      if(backendErrors.Country){
+        this.errorMessage.set("Podano zły kraj");
+        return;
+      }
+      else if(backendErrors.identity && Array.isArray(backendErrors.identity)){
+        backendErrors.identity.forEach((errString: string) => {
+          const msg = errString.toLowerCase();
+
+          if(msg.includes('email') && msg.includes('taken')){
+            this.errorMessage.set("Istnieje już konto z takim adresem email");
+            return;
+          }
+          else if(msg.includes('display name') && msg.includes('taken')){
+            this.errorMessage.set("Nazwa użytkownika jest zajęta");
+            return;
+          }
+
+        });
+      }
+    }
+    else{
+      this.errorMessage.set("Błąd komunikacji z serwerem");
+    }
   }
 
   protected closeAuth(): void {
