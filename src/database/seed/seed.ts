@@ -8,6 +8,7 @@ import { SyncInfo } from '../entities/sync-info.entity';
 import { SyncStatus } from '../entities/enums/sync-status';
 import { MemberBookStatus } from '../entities/enums/member-book-status';
 import { v7 as uuidv7} from 'uuid';
+import { FavouriteStatus } from '../entities/enums/favourite-status';
 
 const generateGuidV7 = () => uuidv7();
 
@@ -91,7 +92,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
       title: `Seeded Book ${i}`,
       authors: [randomAuthor],
       bookStatus: randomStatus,
-      isFavourite: false,
+      favouriteStatus: FavouriteStatus.None,
       addedAt: now,
       updatedAt: now,
       syncStatus: SyncStatus.NotSynced,

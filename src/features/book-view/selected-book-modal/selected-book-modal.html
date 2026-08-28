@@ -13,29 +13,7 @@
         <div class="flex flex-row items-stretch gap-4 mb-4">
 
           <!-- Cover With favourite Button -->
-          <div class="relative shrink-0">
-            <div>
-              @if (book().isbnBook?.coverUrl) {
-                <img [src]="book().isbnBook?.coverUrl" alt="Okładka" class="w-32 rounded block"/>
-              } @else {
-                <div class="w-28 aspect-2/3">
-                  <app-book-placeholder class="block h-full w-full"></app-book-placeholder>
-                </div>
-              }
-            </div>
-
-            <div class="absolute top-1 right-1 ">
-              <ion-button fill="clear" class="bg-white/10 backdrop-blur-sm rounded-4xl" shape="round" (click)="onFavouriteToggle()">
-                <ion-icon
-                  slot="icon-only"
-                  [name]="book().isFavourite ? 'heart' : 'heart-outline'"
-                  [color]="book().isFavourite ? 'danger' : 'light'"
-                  class="drop-shadow-xl"
-                ></ion-icon>
-              </ion-button>
-            </div>
-          </div>
-
+          <shared-book-cover [url]="book().isbnBook?.coverUrl" [favouriteStatus]="book().favouriteStatus" [showChangeFavouriteButton]="true" (onFavouritePress)="onFavouriteToggle()" class="w-32"></shared-book-cover>
 
           <!-- Title, authors, status button -->
           <div class="flex flex-col items-start justify-start flex-1 min-w-0">
