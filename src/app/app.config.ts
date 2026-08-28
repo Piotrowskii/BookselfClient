@@ -14,6 +14,7 @@ import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
 import { InternetService } from '../core/services/internet-service';
+import { UserService } from '../core/services/user-service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,12 +25,15 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const db = inject(DatabaseService);
       const internet = inject(InternetService); //for initialization
+      const userService = inject(UserService);
+
+      await userService.init();
         
       if(Capacitor.getPlatform() === 'android'){
         const available  = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();  
 
         if (!available.available) {
-        await BarcodeScanner.installGoogleBarcodeScannerModule();
+          await BarcodeScanner.installGoogleBarcodeScannerModule();
         }
       }
       
