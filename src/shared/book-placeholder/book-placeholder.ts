@@ -10,7 +10,7 @@ import { helpCircle } from 'ionicons/icons';
   templateUrl: './book-placeholder.html',
 })
 export class BookPlaceholder {
-  constructor(){
-    addIcons({helpCircle});
+  constructor() {
+    addIcons({ helpCircle });
   }
 }

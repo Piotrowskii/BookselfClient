@@ -1,0 +1,51 @@
+import { MemberBookStatus } from "../../../database/entities/enums/member-book-status";
+
+export interface SyncRequestDto {
+  lastRowVersion: number;
+  changes: SyncPayloadDto;
+}
+
+export interface SyncResponseDto {
+  newRowVersion: number;
+  updates: SyncPayloadDto;
+}
+
+export interface SyncPayloadDto {
+  memberBooks: MemberBookSyncDto[];
+  bookshelves: BookshelfSyncDto[];
+  shelves: ShelfSyncDto[];
+  shelfBooks: ShelfBookSyncDto[];
+}
+
+export interface SyncEntityDto {
+  id: string; 
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface MemberBookSyncDto extends SyncEntityDto {
+  favourite: boolean; //TODO change to new favouriteStatus
+  title: string;
+  authors: string[];
+  bookStatus: MemberBookStatus;
+  addedAt: string;
+  isbn: string | null;
+  memberId: string;
+  isbnBook: IsbnBookDetailsDto | null;
+}
+
+export interface BookshelfSyncDto extends SyncEntityDto {
+  name: string;
+  memberId: string;
+}
+
+export interface ShelfSyncDto extends SyncEntityDto {
+  order: number;
+  bookshelfId: string;
+}
+
+export interface ShelfBookSyncDto extends SyncEntityDto {
+  order: number;
+  memberBookId: string;
+  shelfId: string;
+}

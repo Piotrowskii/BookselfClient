@@ -5,3 +5,56 @@ export enum MemberBookStatus {
   Reading = 3,
   Removed = 4
 }
+
+export function getMemberBookStatusColor(status: MemberBookStatus): string {
+  switch (status) {
+    case MemberBookStatus.Unread:
+      return 'medium';
+    case MemberBookStatus.Reading:
+      return 'primary';
+    case MemberBookStatus.Read:
+      return 'success';
+    case MemberBookStatus.Abandoned:
+      return 'warning';
+    case MemberBookStatus.Removed:
+      return 'danger';
+    default:
+      return 'medium';
+  }
+}
+
+//import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
+//addIcons({ book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle});
+export function getMemberBookStatusIcon(status: MemberBookStatus): string {
+  switch (status) {
+    case MemberBookStatus.Unread:
+      return 'book-outline';
+    case MemberBookStatus.Reading:
+      return 'book';
+    case MemberBookStatus.Read:
+      return 'checkmark-circle';
+    case MemberBookStatus.Abandoned:
+      return 'remove-circle';
+    case MemberBookStatus.Removed:
+      return 'trash';
+    default:
+      return 'help-circle';
+  }
+}
+
+export function getMemberBookStatusLabel(status: MemberBookStatus): string {
+  switch (status) {
+    case MemberBookStatus.Unread:
+      return 'Nieprzeczytana';
+    case MemberBookStatus.Read:
+      return 'Przeczytana';
+    case MemberBookStatus.Reading:
+      return 'Czytana';
+    case MemberBookStatus.Abandoned:
+      return 'Porzucona';
+    case MemberBookStatus.Removed:
+      return 'Usunięta';
+    default:
+      return 'Nieznany';
+  }
+}

@@ -9,19 +9,34 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { DatabaseService } from '../core/services/database-service';
-import { provideNgtRenderer } from 'angular-three/dom';
-import { provideHttpClient } from '@angular/common/http';
-import { MemberBookRepository } from '../database/repositories/member-book-repository';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';
+import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
+import { Capacitor } from '@capacitor/core';
+import { InternetService } from '../core/services/internet-service';
+import { UserService } from '../core/services/user-service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([jwtInterceptor])),
     provideRouter(routes),
     provideIonicAngular({}),
     provideAppInitializer(async () => {
       const db = inject(DatabaseService);
+      const internet = inject(InternetService); //for initialization
+      const userService = inject(UserService);
 
+      await userService.init();
+        
+      if(Capacitor.getPlatform() === 'android'){
+        const available  = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();  
+
+        if (!available.available) {
+          await BarcodeScanner.installGoogleBarcodeScannerModule();
+        }
+      }
+      
       await db.initializeDatabase();
       await db.seedDatabase();
     }),
