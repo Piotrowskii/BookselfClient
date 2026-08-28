@@ -14,9 +14,10 @@ import { SyncEntity } from './abstractions/sync-entity';
 import { immerable } from 'immer';
 import { v7 as uuidv7} from 'uuid';
 import { SyncStatus } from './enums/sync-status';
+import { FavouriteStatus } from './enums/favourite-status';
 
 type MemberBookProps = {
-  isFavourite: boolean;
+  favouriteStatus: FavouriteStatus;
   title: string;
   authors: string[];
   bookStatus: MemberBookStatus;
@@ -27,8 +28,8 @@ type MemberBookProps = {
 export class MemberBook extends SyncEntity{
   [immerable] = true;
 
-  @Column({type: 'boolean', nullable: false})
-  isFavourite!: boolean;
+  @Column({ type: 'integer', nullable: false})
+  favouriteStatus!: FavouriteStatus
 
   @Column({type: 'text', nullable: false})
   title!: string;
@@ -60,7 +61,7 @@ export class MemberBook extends SyncEntity{
     entity.deletedAt = null;
     entity.syncStatus = SyncStatus.NotSynced;
 
-    entity.isFavourite = props.isFavourite;
+    entity.favouriteStatus = props.favouriteStatus;
     entity.title = props.title;
     entity.authors = props.authors;
     entity.bookStatus = props.bookStatus;

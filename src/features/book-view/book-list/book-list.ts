@@ -4,13 +4,13 @@ import { MemberBookRepository } from '../../../database/repositories/member-book
 import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
-import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline} from 'ionicons/icons';
 import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular/standalone';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
 import { BookFileringPopover } from "../book-filering-popover/book-filering-popover";
 import { UserBar } from '../user-bar/user-bar';
+import { BookCover } from "../../../shared/book-cover/book-cover";
 
 type GroupedBooks = {
   label: string | undefined;
@@ -20,7 +20,7 @@ type GroupedBooks = {
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover, UserBar],
+  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonBadge, BookFileringPopover, UserBar, BookCover],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
@@ -30,7 +30,15 @@ export class Booklist {
   protected searchQuery = signal('');
   protected isFormVisible = signal(false);
 
-  protected selectedBook = signal<MemberBook | null>(null);
+  protected selectedBookId = signal<string | null>(null);
+  protected selectedBook = computed<MemberBook | null>(() => {
+    const bookId = this.selectedBookId();
+    if(!bookId || !this.booksResource.hasValue()) return null;
+
+    const books = this.booksResource.value() || [];
+    return books.find(b => b.id === bookId) || null;
+  })
+
   protected isSelectedBookModalOpen = computed(() => this.selectedBook() !== null ? true : false);
 
   protected sortBy = signal<SortField>(SortField.UpdatedAt);
@@ -65,7 +73,7 @@ export class Booklist {
     books.sort((a, b) => {
       let cmp = 0;
       if (field === SortField.IsFavourite) {
-        cmp = Number(a.isFavourite) - Number(b.isFavourite);
+        cmp = Number(a.favouriteStatus) - Number(b.favouriteStatus);
       } 
       else if(field === SortField.AddedAt) {
         cmp = a.addedAt.getTime() - b.addedAt.getTime();
@@ -110,11 +118,11 @@ export class Booklist {
   }
 
   goToBookDetails(book: MemberBook) {
-    this.selectedBook.set(book);
+    this.selectedBookId.set(book.id);
   }
 
   closeBookDetails() {
-    this.selectedBook.set(null);
+    this.selectedBookId.set(null);
   }
 
   onDbChange(){

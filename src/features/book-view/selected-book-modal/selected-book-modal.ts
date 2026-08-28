@@ -1,19 +1,19 @@
 import { Component, input, output, inject, computed } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge} from '@ionic/angular/standalone';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { MemberBookStatus, getMemberBookStatusColor, getMemberBookStatusIcon, getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
-import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import { addIcons } from 'ionicons';
-import { chevronDownOutline, closeOutline, heart, heartOutline, trashBinOutline } from 'ionicons/icons';
+import { chevronDownOutline, closeOutline, trashBinOutline } from 'ionicons/icons';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { SelectCustomEvent } from '@ionic/angular/standalone'
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
+import { BookCover } from "../../../shared/book-cover/book-cover";
+import { FavouriteStatus } from '../../../database/entities/enums/favourite-status';
 
 @Component({
   selector: 'app-selected-book-modal',
   standalone: true,
-  imports: [IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, BookPlaceholder, IonModal, IonBadge],
+  imports: [IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge, BookCover],
   templateUrl: './selected-book-modal.html',
   styleUrls: ['./selected-book-modal.css'],
 })
@@ -32,7 +32,7 @@ export class SelectedBookModal {
   protected MemberBookStatus = MemberBookStatus;
 
   constructor(){
-    addIcons({heart, heartOutline, closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, trashBinOutline});
+    addIcons({closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, trashBinOutline});
   }
 
   onModalClose() {
@@ -50,9 +50,15 @@ export class SelectedBookModal {
 
   async onFavouriteToggle() {
     const book = this.book();
-    const newFavourite = !book.isFavourite;
+    const newFavourite = (() => {
+      switch(book.favouriteStatus){
+        case FavouriteStatus.None: return FavouriteStatus.Favourite;
+        case FavouriteStatus.Favourite: return FavouriteStatus.SuperFavourite;
+        case FavouriteStatus.SuperFavourite: return FavouriteStatus.None;
+      }
+    })();
 
-    book.isFavourite = newFavourite;
+    book.favouriteStatus = newFavourite;
     await this.memberBookRepo.save(book);
     this.onDbChange.emit();
   }

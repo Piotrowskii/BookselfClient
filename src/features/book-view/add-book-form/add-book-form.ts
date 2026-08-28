@@ -13,6 +13,8 @@ import { MemberBook } from '../../../database/entities/member-book.entity';
 import { IsbnBook } from '../../../database/entities/isbn-book.entity';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
+import { FavouriteStatus } from '../../../database/entities/enums/favourite-status';
+import { BookCover } from '../../../shared/book-cover/book-cover';
 
 interface NewBookFormData {
   title: string,
@@ -25,7 +27,7 @@ interface NewBookFormData {
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, BookPlaceholder, FormField],
+  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, BookPlaceholder, FormField],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
@@ -144,7 +146,7 @@ export class AddBookForm {
     }
 
     const newMemberBook = MemberBook.create({
-      isFavourite: false,
+      favouriteStatus: FavouriteStatus.None,
       title: isbnData?.title ?? this.bookForm.title().value().trim(),
       authors: isbnData?.authors ?? [this.bookForm.author().value().trim()],
       bookStatus: this.bookForm.status().value(),
