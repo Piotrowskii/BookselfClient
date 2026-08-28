@@ -145,8 +145,8 @@ export class AddBookForm {
 
     const newMemberBook = MemberBook.create({
       isFavourite: false,
-      title: isbnData?.title ?? this.bookForm.title().value(),
-      authors: isbnData?.authors ?? [this.bookForm.author().value()],
+      title: isbnData?.title ?? this.bookForm.title().value().trim(),
+      authors: isbnData?.authors ?? [this.bookForm.author().value().trim()],
       bookStatus: this.bookForm.status().value(),
       isbn: isbnData?.isbn ?? null
     })

@@ -1,0 +1,23 @@
+import { FriendConnectionStatus } from "../../enums/api/friend-connection-status";
+
+export interface MemberProfileDto {
+  memberId: string;
+  friendshipStatus: FriendConnectionStatus;
+  totalBooksCount: number;
+  readBooksCount: number;
+  topAuthors: string[];
+  recentlyAddedBooks: BookProfileSummaryDto[];
+  recentlyRead: BookProfileSummaryDto[];
+  recentlyFavourited: BookProfileSummaryDto[];
+  currentlyReading: BookProfileSummaryDto[];
+  superFavourites: BookProfileSummaryDto[];
+}
+
+export interface BookProfileSummaryDto {
+  id: string; 
+  title: string;
+  authors: string[];
+  coverUrl: string | null;
+  addedAt: string;
+  updatedAt: string;
+}

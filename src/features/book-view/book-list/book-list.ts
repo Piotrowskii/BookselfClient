@@ -6,11 +6,11 @@ import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline} from 'ionicons/icons';
-import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonModal, IonItemDivider, IonSpinner} from '@ionic/angular/standalone';
-import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
+import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular/standalone';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
 import { BookFileringPopover } from "../book-filering-popover/book-filering-popover";
+import { UserBar } from '../user-bar/user-bar';
 
 type GroupedBooks = {
   label: string | undefined;
@@ -20,12 +20,12 @@ type GroupedBooks = {
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover],
+  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonThumbnail, BookPlaceholder, IonBadge, BookFileringPopover, UserBar],
   templateUrl: './book-list.html',
   styleUrls: ['./book-list.css'],
 })
 export class Booklist {
-  private readonly bookRepo = inject(MemberBookRepository);
+  private readonly memberBookRepo = inject(MemberBookRepository);
 
   protected searchQuery = signal('');
   protected isFormVisible = signal(false);
@@ -41,9 +41,8 @@ export class Booklist {
   protected SortDirection = SortDirection;
   protected GroupField = GroupField;
 
-   
   protected booksResource = resource({
-    loader: () => this.bookRepo.getAll(),
+    loader: () => this.memberBookRepo.getAll(),
   });
 
   protected filteredBooks = computed(() => {
@@ -102,11 +101,9 @@ export class Booklist {
     return Array.from(groupedBooks.entries()).map(([label, books]) => ({label,books}));
   });
 
-
-  constructor() {
-    addIcons({book,bookOutline,alertCircleOutline,checkmarkCircle,removeCircle,trash,helpCircle,heart,heartOutline,add});
+  constructor(){
+    addIcons({bookOutline,alertCircleOutline,heart,add, book, checkmarkCircle, removeCircle, trash, helpCircle});
   }
-
   
   onSearch(event: SearchbarCustomEvent) {
     this.searchQuery.set(event.detail.value ?? '');
