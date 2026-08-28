@@ -125,7 +125,8 @@ export class AuthScreen {
 
     if (!query) return [];
 
-    if (countries.some((c) => c.name.toLowerCase() === query)) return [];
+    // don't show when selected
+    if (this.registerForm.selectedCountry().value() !== null) return [];
 
     return countries.filter((c) => c.name.toLowerCase().includes(query)).slice(0, 4);
   });
@@ -201,8 +202,8 @@ export class AuthScreen {
 
   private async logIn(): Promise<void>{
     const loginData: LoginDto = {
-      email: this.loginForm.email().value(),
-      password: this.loginForm.password().value()
+      email: this.loginForm.email().value().trim(),
+      password: this.loginForm.password().value().trim()
     } 
 
     this.userService.login(loginData).subscribe({
@@ -213,9 +214,9 @@ export class AuthScreen {
 
   private async register(): Promise<void>{
     const registerData: RegisterDto = {
-      displayName: this.registerForm.displayName().value(),
-      email: this.registerForm.email().value(),
-      password: this.registerForm.password().value(),
+      displayName: this.registerForm.displayName().value().trim(),
+      email: this.registerForm.email().value().trim(),
+      password: this.registerForm.password().value().trim(),
       country: this.registerForm.selectedCountry().value()?.code ?? null
     }
 
@@ -235,7 +236,7 @@ export class AuthScreen {
 
     //Login error
     if(this.isLoginMode() && error.status === 401 ){
-      this.errorMessage.set("Niepoprawne hasło albo email DEBILU PIERDOLONY ZAPIERDOL SIE");
+      this.errorMessage.set("Niepoprawne hasło albo email");
       return;
     }
     else if(this.isLoginMode()){
