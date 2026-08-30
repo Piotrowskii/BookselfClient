@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, Signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, Signal, viewChild } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import { Shelf } from "../../../database/entities/shelf.entity";
@@ -11,6 +11,10 @@ import { BookTextInfo } from "../helpers/book-text-info";
 import { BookshelfService } from "../../../core/services/bookshelf-service";
 import { ViewMode } from "../../../enums/library/view-mode";
 import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
+import { ShelfBook } from "../../../database/entities/shelf-book.entity";
+import { LibraryService } from "../../../core/services/library-service";
+import { SelectionType } from "../../../enums/library/selection-type";
+import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
 
 @Component({
   selector: 'library-shelf-object',
@@ -21,12 +25,13 @@ import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
       [position.z]="position().z"
       (click)="onClick($event)",
     >
-      <assets-simple-bookshelf-shelf
-        [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
-        [visible]="showShelfModel()"    
-      >
-      </assets-simple-bookshelf-shelf>
-
+      <ngt-group #shelfAssetGroup>
+        <assets-simple-bookshelf-shelf
+          [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
+          [visible]="showShelfModel()"    
+        >
+        </assets-simple-bookshelf-shelf>
+      </ngt-group>
       <!-- Highlight when hovering to add book -->
       @if(bookshelfService.viewMode() === ViewMode.EditBookAdd){
         <library-box-highlighter 
@@ -59,6 +64,7 @@ import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
         <library-book-object 
           [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"
           [shelfBook]="shelfBook"
+          
           >
         </library-book-object>
         
@@ -81,6 +87,7 @@ export class ShelfObject {
 
   protected ViewMode = ViewMode;
   protected environment = inject(Environment);
+  protected shelfAssetGroup = viewChild.required<ElementRef<THREE.Group>>('shelfAssetGroup');
   protected bookshelfService = inject(BookshelfService);
   protected PARAMS = LIBRARY_CONSTANTS;
   protected sortedBooks = computed(() => {
@@ -89,7 +96,9 @@ export class ShelfObject {
   protected selectedBookIndex: Signal<number | undefined> = computed(() => {
     const selected = this.bookshelfService.selectedBook();
     if (selected === undefined) return undefined;
-    return this.sortedBooks().findIndex(x => x.id === selected.id);
+    const index = this.sortedBooks().findIndex(x => x.id === selected.id)
+
+    return index !== -1 ? index : undefined;
   });
   protected isHoveringOverHighlight = computed(() => {
     if (this.bookshelfService.viewMode() !== ViewMode.EditBookAdd) return false;
@@ -97,6 +106,7 @@ export class ShelfObject {
   });
 
   private isAddingShelfBook = false;
+  private libraryService = inject(LibraryService);
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
@@ -109,6 +119,18 @@ export class ShelfObject {
 
   get scrollBoxPositionY(){
     return this.PARAMS.BOOK_HEIGHT/2 + this.PARAMS.SHELF_TOP_GAP/2 + this.PARAMS.SHELF_HEIGHT/2;
+  }
+
+  constructor(){
+
+    // selecting shelf when book is selected
+    effect(() => {
+      const hasSelectedBook = this.selectedBookIndex() !== undefined;
+      if(hasSelectedBook){
+        const shelfMesh = this.shelfAssetGroup().nativeElement;
+        this.libraryService.selectedObject.set({object: shelfMesh, type: SelectionType.Book});
+      }
+    })
   }
 
   protected getBookPositionZ(index: number): number{

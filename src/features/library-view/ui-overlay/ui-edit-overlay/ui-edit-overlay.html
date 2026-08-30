@@ -26,7 +26,7 @@
     </div>
   }
   <!-- Book editing options -->
-  @else if(bookshelfService.viewMode() === ViewMode.Edit && libraryService.selectedObject()?.type === SelectionType.Book){
+  @else if(bookshelfService.viewMode() === ViewMode.Edit && bookshelfService.selectedBook() !== undefined){
     <div class="flex flex-row gap-2 p-2 w-full">
       <library-ui-book-card [book]="bookshelfService.selectedBook()?.memberBook!" [smallVersion]="true" class="grow self-end"></library-ui-book-card>
       <div class="flex flex-col justify-center gap-3">

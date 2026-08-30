@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, untracked, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, Output, output, untracked, viewChild } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
@@ -35,6 +35,8 @@ export class BookObject {
   public shelfBook = input.required<ShelfBook>();
   public position = input.required<Position3D>();
 
+  //public onBookSelection = output<ShelfBook>();
+
   private mesh = viewChild.required<ElementRef<THREE.Mesh>>("bookMesh");
   private animationFrameId: number | undefined;
   //to instantly set initial position
@@ -50,9 +52,7 @@ export class BookObject {
 
   constructor(){
     effect(() => {
-      if (this.isSelected()){
-        this.libraryService.selectedObject.set({object: this.mesh().nativeElement, type: SelectionType.Book});
-      }
+      const post = this.position();
       this.animatePositionChange();
     })
   }
