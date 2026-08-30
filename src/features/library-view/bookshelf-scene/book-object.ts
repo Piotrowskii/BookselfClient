@@ -17,12 +17,14 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
       (pointerleave)="onPointerLeave($event)"
       (pointercancel)="onPointerLeave($event)"
     >
-      <assets-simple-bookshelf-book 
-        [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
-        [isSelected]="isSelected()"
-        [title]="shelfBook().memberBook.bookTitle"
-      >
-      </assets-simple-bookshelf-book>
+      @if(!hideMesh()){
+        <assets-simple-bookshelf-book 
+          [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
+          [isSelected]="isSelected()"
+          [title]="shelfBook().memberBook.bookTitle"
+        >
+        </assets-simple-bookshelf-book>
+      }
     </ngt-mesh>
   `,
   styles: `
@@ -34,6 +36,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
 export class BookObject {
   public shelfBook = input.required<ShelfBook>();
   public position = input.required<Position3D>();
+  public hideMesh = input(false);
 
   //public onBookSelection = output<ShelfBook>();
 

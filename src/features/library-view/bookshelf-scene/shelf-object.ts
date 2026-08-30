@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, Signal, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, signal, Signal, viewChild } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import { Shelf } from "../../../database/entities/shelf.entity";
@@ -61,15 +61,17 @@ import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
 
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPoistionZ = getBookPositionZ(i);
+        @let shouldBookBeHidden = (i + booksXOffset()) < 0 || ((i +1) + booksXOffset()) > PARAMS.SHELF_BOOK_WIDTH;
+
         <library-book-object 
-          [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ}"
+          [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset(), y: bookPositionY, z: bookPoistionZ}"
           [shelfBook]="shelfBook"
-          
+          [hideMesh]="shouldBookBeHidden"
           >
         </library-book-object>
         
         @if(environment.libraryDebugView()){
-          <library-book-text-info-helper [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)), y: bookPositionY, z: bookPoistionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
+          <library-book-text-info-helper [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset(), y: bookPositionY, z: bookPoistionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
         }
       }
     </ngt-group>
@@ -104,6 +106,10 @@ export class ShelfObject {
     if (this.bookshelfService.viewMode() !== ViewMode.EditBookAdd) return false;
     return this.bookshelfService.highlightedShelfId() === this.shelf().id;
   });
+  protected booksXOffset = signal(0); //number of books
+  protected booksPositionXOffset = computed(() => {
+    return this.booksXOffset() * (this.PARAMS.BOOK_WIDTH + this.PARAMS.SHELF_BOOK_GAP);
+  })
 
   private isAddingShelfBook = false;
   private libraryService = inject(LibraryService);
@@ -151,13 +157,17 @@ export class ShelfObject {
 
   protected onShelfScroll(direction: THREE.Vector2){
     const offset = direction.x > 0 ? -1 : 1;
+    var currentIndex = this.selectedBookIndex();
 
     if(this.bookshelfService.viewMode() !== ViewMode.EditBookOrder){
-      this.selectNextBook(offset);
+      this.selectNextBook(offset, currentIndex);
     }
     else{
       this.bookshelfService.changeBookOrder(offset);
     }
+
+    currentIndex = this.selectedBookIndex();
+    this.offsetBooks(offset, currentIndex, 3);
 
     // //RIGHT
     // if (direction.x > 0)  this.selectNextBook(-1);
@@ -165,14 +175,30 @@ export class ShelfObject {
     // if (direction.x < 0) this.selectNextBook(1);
   }
 
-  selectNextBook(indexOffset: number){
-    const currentIndex = this.selectedBookIndex();
+  selectNextBook(indexOffset: number, currentIndex: number | undefined){
     if (currentIndex === undefined || currentIndex + indexOffset === -1) return;
 
     const nextBook = this.sortedBooks().at(currentIndex + indexOffset);
     if (nextBook === undefined) return;
 
     this.bookshelfService.selectedBookId.set(nextBook.id);
+  }
+
+  offsetBooks(offset: number, currentIndex: number | undefined, startOffsetPoint: number){
+    if(currentIndex === undefined) return;
+
+    if(offset === 1){
+      const isAtOffsetPoint = this.PARAMS.SHELF_BOOK_WIDTH - currentIndex < startOffsetPoint + 1;
+      const isNotAtTheEnd = this.PARAMS.SHELF_BOOK_WIDTH + Math.abs(this.booksXOffset()) < this.shelf().shelfBooks.length;
+
+      if(isAtOffsetPoint && isNotAtTheEnd) this.booksXOffset.update((x) => x - 1);
+    }
+    else if(offset === -1 && this.booksXOffset() < 0){
+      const isAtOffsetPoint = currentIndex + this.booksXOffset() < startOffsetPoint;
+      const isNotAtTheEnd = this.booksXOffset() < 0;
+
+      if(isAtOffsetPoint && isNotAtTheEnd) this.booksXOffset.update((x) => x + 1);
+    }
   }
 
   //Adding Book Edit logic
