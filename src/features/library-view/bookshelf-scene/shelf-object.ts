@@ -15,6 +15,7 @@ import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LibraryService } from "../../../core/services/library-service";
 import { SelectionType } from "../../../enums/library/selection-type";
 import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
+import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
 
 @Component({
   selector: 'library-shelf-object',
@@ -60,26 +61,30 @@ import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
       }
 
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
-        @let bookPoistionZ = getBookPositionZ(i);
+        @let bookPostionZ = getBookPositionZ(i);
+        @let bookPositionX = this.enableBooksXMovement() ? bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset() : bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP));
         @let shouldBookBeHidden = (i + booksXOffset()) < 0 || ((i +1) + booksXOffset()) > PARAMS.SHELF_BOOK_WIDTH;
-        
 
         <library-book-object 
-          [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset(), y: bookPositionY, z: bookPoistionZ}"
+          [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ}"
           [shelfBook]="shelfBook"
           [hideMesh]="shouldBookBeHidden"
           >
         </library-book-object>
         
         @if(environment.libraryDebugView()){
-          <library-book-text-info-helper [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset(), y: bookPositionY, z: bookPoistionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
+          <library-book-text-info-helper [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
         }
+      }
+
+      @if(enableBooksXMovement()){
+        <library-range-slider-helper [width]="PARAMS.SHELF_WIDTH" [position]="{x: 0, y: 0, z: PARAMS.SHELF_TOTAL_DEPTH/2 + 0.1}"></library-range-slider-helper>
       }
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter, LibraryRangeSliderHelper],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
