@@ -42,20 +42,43 @@ import * as THREE from 'three';
         </ngt-box-geometry>
       </ngt-mesh>
 
+
       <!-- Left Side -->
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
         [position.x]="-dimensions().width/2 + coverThickness()/2"
+        [position.z]="-coverThickness()/2"
       >
-        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth]" >
+        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth - coverThickness()]" >
         </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Right Side -->
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
-        [position.x]="+dimensions().width/2 - coverThickness()/2"
+        [position.x]="dimensions().width/2 - coverThickness()/2"
+        [position.z]="-coverThickness()/2"
       >
-        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth]" >
+        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth - coverThickness()]" >
         </ngt-box-geometry>
+      </ngt-mesh>
+
+      <!-- Left Side Corner -->
+      @let leftCornerGeo = getCornerGeometry(dimensions().height, [[coverThickness(),0], [0,coverThickness()]], PI /2 );
+      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
+        [position.x]="dimensions().width/2 - coverThickness()"
+        [position.z]="dimensions().depth/2 - coverThickness()"
+        [position.y]="dimensions().height/2"
+        [geometry]="leftCornerGeo"
+      >
+      </ngt-mesh>
+
+      <!-- Right Side Corner -->
+      @let rightCornerGeo = getCornerGeometry(dimensions().height, [[coverThickness(),0], [0,coverThickness()]], PI /2, 0, PI * 3/2);
+      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
+        [position.x]="-dimensions().width/2 + coverThickness()"
+        [position.z]="dimensions().depth/2 - coverThickness()"
+        [position.y]="dimensions().height/2"
+        [geometry]="rightCornerGeo"
+      >
       </ngt-mesh>
 
       <!-- Title -->
@@ -126,5 +149,26 @@ export class SimpleBookshelfBook extends BookshelfPart {
     });
 
     this.coverColor = randomMeterial;
+  }
+
+  getCornerGeometry(depth: number, points: [number,number][], rotationX: number = 0, rotationZ: number = 0, rotationY: number = 0){
+    const shape = new THREE.Shape();
+
+    shape.moveTo(0,0);
+    for(const line of points){
+      shape.lineTo(line[0], line[1]);
+    }
+    shape.closePath();
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: depth,
+      bevelEnabled: false
+    })
+
+    geometry.rotateX(rotationX);
+    geometry.rotateY(rotationY);
+    geometry.rotateZ(rotationZ);
+
+    return geometry;
   }
 }
