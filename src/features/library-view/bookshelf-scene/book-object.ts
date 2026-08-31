@@ -16,6 +16,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
       (pointerdown)="onPointerDown($event)"
       (pointerleave)="onPointerLeave($event)"
       (pointercancel)="onPointerLeave($event)"
+      [scale]="[scale(),scale(),scale()]";
     >
       @if(!hideMesh()){
         <assets-simple-bookshelf-book 
@@ -37,6 +38,7 @@ export class BookObject {
   public shelfBook = input.required<ShelfBook>();
   public position = input.required<Position3D>();
   public hideMesh = input(false);
+  public scale = input(1);
 
   //public onBookSelection = output<ShelfBook>();
 

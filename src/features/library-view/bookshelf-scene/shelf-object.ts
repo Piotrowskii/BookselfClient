@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, signal, Signal, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, inject, input, signal, Signal, untracked, viewChild } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import { Shelf } from "../../../database/entities/shelf.entity";
@@ -62,6 +62,7 @@ import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPoistionZ = getBookPositionZ(i);
         @let shouldBookBeHidden = (i + booksXOffset()) < 0 || ((i +1) + booksXOffset()) > PARAMS.SHELF_BOOK_WIDTH;
+        
 
         <library-book-object 
           [position]="{x: bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset(), y: bookPositionY, z: bookPoistionZ}"
@@ -106,6 +107,9 @@ export class ShelfObject {
     if (this.bookshelfService.viewMode() !== ViewMode.EditBookAdd) return false;
     return this.bookshelfService.highlightedShelfId() === this.shelf().id;
   });
+  protected enableBooksXMovement = computed(() => {
+    return this.shelf().shelfBooks.length > this.PARAMS.SHELF_BOOK_WIDTH;
+  })
   protected booksXOffset = signal(0); //number of books
   protected booksPositionXOffset = computed(() => {
     return this.booksXOffset() * (this.PARAMS.BOOK_WIDTH + this.PARAMS.SHELF_BOOK_GAP);
@@ -137,6 +141,21 @@ export class ShelfObject {
         this.libraryService.selectedObject.set({object: shelfMesh, type: SelectionType.Book});
       }
     })
+
+    //moving books when there are more books than shelf supports
+    effect(() => {
+      const currentIndex = this.selectedBookIndex();
+      const enable = this.enableBooksXMovement();
+
+      untracked(() => {
+        if(enable){
+          this.offsetBooks(currentIndex, 3);
+        }
+        else{
+          this.booksXOffset.set(0);
+        }
+      })
+    })
   }
 
   protected getBookPositionZ(index: number): number{
@@ -155,6 +174,7 @@ export class ShelfObject {
     event.stopPropagation();
   }
 
+  // scrolling
   protected onShelfScroll(direction: THREE.Vector2){
     const offset = direction.x > 0 ? -1 : 1;
     var currentIndex = this.selectedBookIndex();
@@ -165,9 +185,6 @@ export class ShelfObject {
     else{
       this.bookshelfService.changeBookOrder(offset);
     }
-
-    currentIndex = this.selectedBookIndex();
-    this.offsetBooks(offset, currentIndex, 3);
 
     // //RIGHT
     // if (direction.x > 0)  this.selectNextBook(-1);
@@ -184,22 +201,48 @@ export class ShelfObject {
     this.bookshelfService.selectedBookId.set(nextBook.id);
   }
 
-  offsetBooks(offset: number, currentIndex: number | undefined, startOffsetPoint: number){
+  offsetBooks(currentIndex: number | undefined, startOffsetPoint: number){
+    this.clampBookXOffset();
+
     if(currentIndex === undefined) return;
 
-    if(offset === 1){
-      const isAtOffsetPoint = this.PARAMS.SHELF_BOOK_WIDTH - currentIndex < startOffsetPoint + 1;
-      const isNotAtTheEnd = this.PARAMS.SHELF_BOOK_WIDTH + Math.abs(this.booksXOffset()) < this.shelf().shelfBooks.length;
+    const visualIndex = currentIndex + this.booksXOffset();
 
-      if(isAtOffsetPoint && isNotAtTheEnd) this.booksXOffset.update((x) => x - 1);
+    // left scroll
+    const rightThreshold = this.PARAMS.SHELF_BOOK_WIDTH - startOffsetPoint;
+    let overflow = visualIndex - rightThreshold;
+
+    if (overflow > 0) {
+      const isOverflowGoingOver = this.PARAMS.SHELF_BOOK_WIDTH + Math.abs(this.booksXOffset()) + overflow > this.shelf().shelfBooks.length;
+      if(isOverflowGoingOver){
+        overflow = this.shelf().shelfBooks.length - this.PARAMS.SHELF_BOOK_WIDTH - Math.abs(this.booksXOffset());
+      }
+      this.booksXOffset.update((x) => x - overflow);
     }
-    else if(offset === -1 && this.booksXOffset() < 0){
-      const isAtOffsetPoint = currentIndex + this.booksXOffset() < startOffsetPoint;
-      const isNotAtTheEnd = this.booksXOffset() < 0;
+  
+    // right scroll
+    const leftThreshold = startOffsetPoint - 1;
+    let overflow2 = leftThreshold - visualIndex;
 
-      if(isAtOffsetPoint && isNotAtTheEnd) this.booksXOffset.update((x) => x + 1);
+    if (overflow2 > 0){
+      if(this.booksXOffset() + overflow2 > 0){
+        overflow2 = 0;
+      }
+      this.booksXOffset.update((x) => x + overflow2);
     }
   }
+
+  clampBookXOffset(){
+    const value = this.booksXOffset();
+    if(Math.abs(value) + this.PARAMS.SHELF_BOOK_WIDTH > this.shelf().shelfBooks.length){
+      this.booksXOffset.set((this.shelf().shelfBooks.length - this.PARAMS.SHELF_BOOK_WIDTH) * -1);
+    }
+    else if(this.booksXOffset() > 0){
+      this.booksXOffset.set(0);
+    }
+  }
+
+
 
   //Adding Book Edit logic
   onHighlightLeave(){
