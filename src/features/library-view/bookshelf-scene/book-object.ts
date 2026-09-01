@@ -104,6 +104,7 @@ export class BookObject {
   protected onPointerUp(event: NgtThreeEvent<MouseEvent>){
     if(this.wantsToSelect){
       this.onSelect();
+      event.stopPropagation();
     }
   }
 

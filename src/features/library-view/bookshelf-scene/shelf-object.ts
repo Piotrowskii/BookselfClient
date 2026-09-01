@@ -29,7 +29,8 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
       <ngt-group #shelfAssetGroup>
         <assets-simple-bookshelf-shelf
           [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
-          [visible]="showShelfModel()"    
+          [visible]="showShelfModel()"
+          [depthGap]="PARAMS.SHELF_DEPTH_GAP"    
         >
         </assets-simple-bookshelf-shelf>
       </ngt-group>

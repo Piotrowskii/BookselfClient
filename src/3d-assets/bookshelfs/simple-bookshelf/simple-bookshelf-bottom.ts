@@ -1,7 +1,11 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
 import { NgtArgs } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
-import { woodMaterial } from "./simple-bookshelf-materials";
+import { selectedBookCoverMaterial, woodMaterial } from "./simple-bookshelf-materials";
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+import * as THREE from 'three';
+
 @Component({
   selector: 'assets-simple-bookshelf-bottom',
   template: `

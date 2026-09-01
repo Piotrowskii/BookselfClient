@@ -1,18 +1,62 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
 import { NgtArgs } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { woodMaterial } from "./simple-bookshelf-materials";
+import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
+import * as THREE from 'three';
+
 @Component({
   selector: 'assets-simple-bookshelf-shelf',
   template: `
-    <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material">
-      <ngt-box-geometry *args="[
-        dimensions().width,
-        dimensions().height,
-        dimensions().depth,
-        ]">
-      </ngt-box-geometry>
-    </ngt-mesh>
+    <ngt-group [visible]="visible()">
+
+      <!-- Shelf -->
+      <ngt-mesh castShadow receiveShadow [material]="material"
+        [position.z]="-frontGapDepth()/2"
+      >
+        <ngt-box-geometry *args="[
+          dimensions().width,
+          dimensions().height,
+          dimensions().depth - frontGapDepth(),
+          ]">
+        </ngt-box-geometry>
+      </ngt-mesh>
+
+      <!-- Front gap top -->
+      @let frontGapTopGeometry = getCornerGeometry(dimensions().width, [[0, frontGapDepth()], [dimensions().height/4, 0]], PI/2, PI/2);
+      <ngt-mesh castShadow receiveShadow  [material]="material"
+        [position.z]="dimensions().depth/2 - frontGapDepth()"
+        [position.x]="-dimensions().width/2"
+        [position.y]="dimensions().height/4"
+        
+        [geometry]="frontGapTopGeometry"
+      >
+      </ngt-mesh>
+
+      <!-- Front gap middle -->
+      <ngt-mesh castShadow receiveShadow [material]="material"
+        [position.z]="dimensions().depth/2 - frontGapDepth()/2"
+      >
+        <ngt-box-geometry *args="[
+          dimensions().width,
+          dimensions().height / 2,
+          frontGapDepth(),
+          ]">
+        </ngt-box-geometry>
+      </ngt-mesh>
+
+      <!-- Front gap bottom -->
+      @let frontGapBottomGeometry = getCornerGeometry(dimensions().width, [[0, frontGapDepth()], [dimensions().height/4, 0]], PI/2, -PI/2, 0);
+      <ngt-mesh castShadow receiveShadow [material]="material"
+        [position.z]="dimensions().depth/2 - frontGapDepth()"
+        [position.x]="dimensions().width/2"
+        [position.y]="-dimensions().height/4"
+        
+        [geometry]="frontGapBottomGeometry"
+      >
+      </ngt-mesh>
+
+    </ngt-group>
   `,
   styles: `
   `,
@@ -21,5 +65,37 @@ import { woodMaterial } from "./simple-bookshelf-materials";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SimpleBookshelfShelf extends BookshelfPart {
+  public depthGap = input.required<number>();
+
+  // only take 50% of the front gap for the bevel so books don't look like they are gonna fall
+  protected shelfDepth = computed(() => {
+    return this.dimensions().depth + this.depthGap()/2;
+  })
+  protected frontGapDepth = computed(() => {
+    return this.depthGap() /2;
+  })
+
   protected material = woodMaterial;
+  protected PI = Math.PI;
+
+  getCornerGeometry(depth: number, points: [number,number][], rotationX: number = 0, rotationZ: number = 0, rotationY: number = 0){
+    const shape = new THREE.Shape();
+
+    shape.moveTo(0,0);
+    for(const line of points){
+      shape.lineTo(line[0], line[1]);
+    }
+    shape.closePath();
+
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: depth,
+      bevelEnabled: false
+    })
+
+    geometry.rotateX(rotationX);
+    geometry.rotateY(rotationY);
+    geometry.rotateZ(rotationZ);
+
+    return geometry;
+  }
 }
