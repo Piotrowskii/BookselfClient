@@ -29,25 +29,25 @@ import { SimpleBookshelfTop } from "../../../3d-assets/bookshelfs/simple-bookshe
 
       <!-- Left -->
       <ngt-group [position.x]="leftPosition.x" [position.y]="leftPosition.y" [position.z]="leftPosition.z">
-        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}">
+        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP/2">
         </assets-simple-bookshelf-side>
       </ngt-group>
 
       <!-- Right -->
       <ngt-group [position.x]="rightPosition.x" [position.y]="rightPosition.y" [position.z]="rightPosition.z">
-        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}">
+        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP/2">
         </assets-simple-bookshelf-side>
       </ngt-group>
 
       <!-- Top -->
       <ngt-group [position.x]="topPosition.x" [position.y]="topPosition.y" [position.z]="topPosition.z">
-        <assets-simple-bookshelf-top [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}">
+        <assets-simple-bookshelf-top [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP" [sidesThickness]="PARAMS.BOOKSHELF_THICKNESS">
         </assets-simple-bookshelf-top>
       </ngt-group>
 
       <!-- Bottom -->
       <ngt-group [position.x]="bottomPosition.x" [position.y]="bottomPosition.y" [position.z]="bottomPosition.z">
-        <assets-simple-bookshelf-bottom [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}">
+        <assets-simple-bookshelf-bottom [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP" [sidesThickness]="PARAMS.BOOKSHELF_THICKNESS">
         </assets-simple-bookshelf-bottom>
       </ngt-group>
 

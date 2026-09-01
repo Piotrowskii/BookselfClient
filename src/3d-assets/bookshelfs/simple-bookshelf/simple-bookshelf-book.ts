@@ -112,7 +112,6 @@ export class SimpleBookshelfBook extends BookshelfPart {
   public title = input<string>("Tytuł");
   public isProp = input<boolean>(false);
 
-  protected PI = Math.PI;
   protected coverThickness = computed(() => {
     const d = this.dimensions();
     return d.width * 0.18; //18%

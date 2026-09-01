@@ -30,7 +30,7 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
         <assets-simple-bookshelf-shelf
           [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
           [visible]="showShelfModel()"
-          [depthGap]="PARAMS.SHELF_DEPTH_GAP"    
+          [depthGap]="PARAMS.BOOK_DEPTH_GAP"    
         >
         </assets-simple-bookshelf-shelf>
       </ngt-group>
@@ -78,7 +78,7 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
         }
       }
 
-      @if(enableBooksXMovement()){
+      @if(!enableBooksXMovement()){
         <library-range-slider-helper [width]="PARAMS.SHELF_WIDTH" [position]="{x: 0, y: 0, z: PARAMS.SHELF_TOTAL_DEPTH/2 + 0.1}"></library-range-slider-helper>
       }
     </ngt-group>
