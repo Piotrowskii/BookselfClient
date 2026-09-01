@@ -13,46 +13,48 @@ import * as THREE from 'three';
       <!-- Shelf -->
       <ngt-mesh castShadow receiveShadow [material]="material"
         [position.z]="-frontGapDepth()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="dimensions().width"
+        [scale.y]="dimensions().height"
+        [scale.z]="dimensions().depth - frontGapDepth()"
       >
-        <ngt-box-geometry *args="[
-          dimensions().width,
-          dimensions().height,
-          dimensions().depth - frontGapDepth(),
-          ]">
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Front gap top -->
-      @let frontGapTopGeometry = getCornerGeometry(dimensions().width, [[0, frontGapDepth()], [dimensions().height/4, 0]], PI/2, PI/2);
       <ngt-mesh castShadow receiveShadow  [material]="material"
-        [position.z]="dimensions().depth/2 - frontGapDepth()"
-        [position.x]="-dimensions().width/2"
-        [position.y]="dimensions().height/4"
-        
-        [geometry]="frontGapTopGeometry"
+        [position.z]="dimensions().depth/2 - frontGapDepth()/2"
+        [position.x]="0"
+        [position.y]="dimensions().height/4 + bevelHeight()/2"
+        [rotation.y]="PI/2"
+        [rotation.z]="PI/2"
+        [geometry]="sharedBevelGeometry"
+        [scale.x]="bevelHeight()"
+        [scale.y]="frontGapDepth()"
+        [scale.z]="dimensions().width"
       >
       </ngt-mesh>
 
       <!-- Front gap middle -->
       <ngt-mesh castShadow receiveShadow [material]="material"
         [position.z]="dimensions().depth/2 - frontGapDepth()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="dimensions().width"
+        [scale.y]="dimensions().height - bevelHeight()*2"
+        [scale.z]="frontGapDepth()"
       >
-        <ngt-box-geometry *args="[
-          dimensions().width,
-          dimensions().height / 2,
-          frontGapDepth(),
-          ]">
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Front gap bottom -->
-      @let frontGapBottomGeometry = getCornerGeometry(dimensions().width, [[0, frontGapDepth()], [dimensions().height/4, 0]], PI/2, -PI/2, 0);
       <ngt-mesh castShadow receiveShadow [material]="material"
-        [position.z]="dimensions().depth/2 - frontGapDepth()"
-        [position.x]="dimensions().width/2"
-        [position.y]="-dimensions().height/4"
-        
-        [geometry]="frontGapBottomGeometry"
+        [position.z]="dimensions().depth/2 - frontGapDepth()/2"
+        [position.x]="0"
+        [position.y]="-bevelHeight() - bevelHeight()/2"
+        [rotation.y]="PI/2"
+        [rotation.z]="PI"
+        [geometry]="sharedBevelGeometry"
+        [scale.x]="frontGapDepth()"
+        [scale.y]="bevelHeight()"
+        [scale.z]="dimensions().width"
       >
       </ngt-mesh>
 
@@ -60,7 +62,7 @@ import * as THREE from 'three';
   `,
   styles: `
   `,
-  imports: [NgtArgs],
+  imports: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -73,6 +75,9 @@ export class SimpleBookshelfShelf extends BookshelfPart {
   })
   protected frontGapDepth = computed(() => {
     return this.depthGap() /2;
+  })
+  protected bevelHeight = computed(() => {
+    return this.dimensions().height/4;
   })
 
   protected material = woodMaterial;

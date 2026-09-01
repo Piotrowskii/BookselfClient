@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, i
 import {  NgtArgs } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { bookPagesMaterial } from "./simple-bookshelf-materials";
-import { NgtsText, NgtsTextOptions } from 'angular-three-soba/abstractions';
-import { NgtsHTML, NgtsHTMLOptions, NgtsHTMLContentOptions } from 'angular-three-soba/misc';
+import { NgtsText } from 'angular-three-soba/abstractions';
 import * as THREE from 'three';
 
 @Component({
@@ -25,21 +24,21 @@ import * as THREE from 'three';
       <!-- pages -->
       <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="bookPagesMaterial"
         [position.z]="-this.coverThickness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="dimensions().width - this.coverThickness()*2"
+        [scale.y]="dimensions().height - (dimensions().height * (1 - pagesSize))"
+        [scale.z]="dimensions().depth - this.coverThickness() - (dimensions().depth * (1 - pagesSize))"
       >
-        <ngt-box-geometry *args="[
-          dimensions().width - this.coverThickness()*2,
-          dimensions().height - (dimensions().height * (1 - pagesSize)),
-          dimensions().depth - this.coverThickness() - (dimensions().depth * (1 - pagesSize))
-          ]" >
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Back cover -->
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
         [position.z]="dimensions().depth/2 - this.coverThickness()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="dimensions().width - this.coverThickness()*2"
+        [scale.y]="dimensions().height"
+        [scale.z]="coverThickness()"
       >
-        <ngt-box-geometry *args="[dimensions().width - this.coverThickness()*2, dimensions().height, coverThickness()]" >
-        </ngt-box-geometry>
       </ngt-mesh>
 
 
@@ -47,18 +46,22 @@ import * as THREE from 'three';
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
         [position.x]="-dimensions().width/2 + coverThickness()/2"
         [position.z]="-coverThickness()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="coverThickness()"
+        [scale.y]="dimensions().height"
+        [scale.z]="dimensions().depth - coverThickness()"
       >
-        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth - coverThickness()]" >
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Right Side -->
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
         [position.x]="dimensions().width/2 - coverThickness()/2"
         [position.z]="-coverThickness()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="coverThickness()"
+        [scale.y]="dimensions().height"
+        [scale.z]="dimensions().depth - coverThickness()"
       >
-        <ngt-box-geometry *args="[coverThickness(), dimensions().height, dimensions().depth - coverThickness()]" >
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Left Side Corner -->

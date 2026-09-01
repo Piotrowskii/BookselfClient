@@ -1,22 +1,21 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { woodMaterial } from "./simple-bookshelf-materials";
-import { NgtArgs } from "angular-three";
+
 @Component({
   selector: 'assets-simple-bookshelf-back',
   template: `
-    <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material">
-      <ngt-box-geometry *args="[
-        dimensions().width,
-        dimensions().height,
-        dimensions().depth,
-        ]">
-      </ngt-box-geometry>
+    <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material"
+      [geometry]="sharedBoxGeometry"
+      [scale.x]="dimensions().width"
+      [scale.y]="dimensions().height"
+      [scale.z]="dimensions().depth"
+    >
     </ngt-mesh>
   `,
   styles: `
   `,
-  imports: [NgtArgs],
+  imports: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

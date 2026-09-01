@@ -12,13 +12,11 @@ import * as THREE from 'three';
     <!-- Main body -->
     <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material"
       [position.z]="-bevelDepth()/2"
+      [geometry]="sharedBoxGeometry"
+      [scale.x]="dimensions().width"
+      [scale.y]="dimensions().height"
+      [scale.z]="dimensions().depth - bevelDepth()"
     >
-      <ngt-box-geometry *args="[
-        dimensions().width,
-        dimensions().height,
-        dimensions().depth - bevelDepth(),
-        ]">
-      </ngt-box-geometry>
     </ngt-mesh>
 
     <!-- Top bevels -->
@@ -44,7 +42,7 @@ import * as THREE from 'three';
   `,
   styles: `
   `,
-  imports: [NgtArgs],
+  imports: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -60,6 +60,18 @@ export class BookshelfScene {
       this.addFog();
       this.addTone();
       this.addHemisphereLight();
+
+      if(this.environment.libraryDebugView()){
+        const gl = this.store.gl(); 
+    
+        setTimeout(() => {
+          console.log('--- PERFORMANCE STATS ---');
+          console.log('Geometries in Memory:', gl.info.memory.geometries);
+          console.log('Textures in Memory:', gl.info.memory.textures);
+          console.log('Draw Calls per Frame:', gl.info.render.calls);
+          console.log('Triangles Rendered:', gl.info.render.triangles);
+        }, 2000);
+      }
     });
 
     this.setStartCameraPosition();

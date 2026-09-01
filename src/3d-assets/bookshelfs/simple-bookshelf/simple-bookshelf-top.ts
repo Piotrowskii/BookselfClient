@@ -11,38 +11,32 @@ import { woodMaterial } from "./simple-bookshelf-materials";
       <!-- Left block -->
       <ngt-mesh castShadow receiveShadow [material]="material"
         [position.x]="-middleWidth()/2 - sidesThickness()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="sidesThickness()"
+        [scale.y]="dimensions().height"
+        [scale.z]="dimensions().depth" 
       >
-        <ngt-box-geometry *args="[
-          sidesThickness(),
-          dimensions().height,
-          dimensions().depth,
-          ]">
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Middle block -->
       <ngt-mesh castShadow receiveShadow [material]="material"
         [position.z]="-bevelDepth()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="middleWidth()"
+        [scale.y]="dimensions().height"
+        [scale.z]="dimensions().depth - bevelDepth()" 
       >
-        <ngt-box-geometry *args="[
-          middleWidth(),
-          dimensions().height,
-          dimensions().depth - bevelDepth(),
-          ]">
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Middle block front bottom -->
       <ngt-mesh castShadow receiveShadow [material]="material"
         [position.z]="dimensions().depth/2 - bevelDepth()/2"
         [position.y]="bevelDepth()/2"      
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="middleWidth()"
+        [scale.y]="dimensions().height - bevelDepth()"
+        [scale.z]="bevelDepth()" 
       >
-        <ngt-box-geometry *args="[
-          middleWidth(),
-          dimensions().height - bevelDepth(),
-          bevelDepth(),
-          ]">
-        </ngt-box-geometry>
       </ngt-mesh>
 
       <!-- Middle block front bevel -->
@@ -58,19 +52,17 @@ import { woodMaterial } from "./simple-bookshelf-materials";
       <!-- Right block -->
       <ngt-mesh castShadow receiveShadow [material]="material"
         [position.x]="middleWidth()/2 + sidesThickness()/2"
+        [geometry]="sharedBoxGeometry"
+        [scale.x]="sidesThickness()"
+        [scale.y]="dimensions().height"
+        [scale.z]="dimensions().depth"
       >
-        <ngt-box-geometry *args="[
-          sidesThickness(),
-          dimensions().height,
-          dimensions().depth,
-          ]">
-        </ngt-box-geometry>
       </ngt-mesh>
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [NgtArgs],
+  imports: [],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
