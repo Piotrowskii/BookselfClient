@@ -40,12 +40,16 @@ import { woodMaterial } from "./simple-bookshelf-materials";
       </ngt-mesh>
 
       <!-- Middle block front bevel -->
-      @let bevelGeometry = getCornerGeometry(middleWidth(), [[0, bevelDepth()], [bevelDepth(),0]], PI * 3/2, PI/2, PI);
       <ngt-mesh castShadow receiveShadow [material]="material"
-        [position.z]="dimensions().depth/2 - bevelDepth()"
-        [position.x]="middleWidth()/2"
-        [position.y]="-dimensions().height/2 + bevelDepth()"
-        [geometry]="bevelGeometry"
+        [position.z]="dimensions().depth/2 - bevelDepth()/2"
+        [position.x]="0"
+        [position.y]="-dimensions().height/2 + bevelDepth()/2"
+        [rotation.y]="PI/2"
+        [rotation.z]="PI"
+        [geometry]="sharedBevelGeometry"
+        [scale.x]="bevelDepth()"
+        [scale.y]="bevelDepth()"
+        [scale.z]="middleWidth()"
       >
       </ngt-mesh>
 
@@ -74,25 +78,4 @@ export class SimpleBookshelfTop extends BookshelfPart {
     return this.dimensions().width - (this.sidesThickness() * 2);
   });
   protected material = woodMaterial;
-
-  getCornerGeometry(depth: number, points: [number,number][], rotationX: number = 0, rotationZ: number = 0, rotationY: number = 0){
-    const shape = new THREE.Shape();
-
-    shape.moveTo(0,0);
-    for(const line of points){
-      shape.lineTo(line[0], line[1]);
-    }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: depth,
-      bevelEnabled: false
-    })
-
-    geometry.rotateX(rotationX);
-    geometry.rotateY(rotationY);
-    geometry.rotateZ(rotationZ);
-
-    return geometry;
-  }
 }

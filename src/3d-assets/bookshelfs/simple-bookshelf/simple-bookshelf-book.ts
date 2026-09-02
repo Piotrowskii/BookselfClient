@@ -64,23 +64,32 @@ import * as THREE from 'three';
       >
       </ngt-mesh>
 
-      <!-- Left Side Corner -->
-      @let leftCornerGeo = getCornerGeometry(dimensions().height, [[coverThickness(),0], [0,coverThickness()]], PI /2 );
+      <!-- Right Side Corner -->
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
-        [position.x]="dimensions().width/2 - coverThickness()"
-        [position.z]="dimensions().depth/2 - coverThickness()"
-        [position.y]="dimensions().height/2"
-        [geometry]="leftCornerGeo"
+        [position.x]="dimensions().width/2 - coverThickness()/2"
+        [position.z]="dimensions().depth/2 - coverThickness()/2"
+        [position.y]="0"
+        [rotation.y]="PI"
+        [rotation.z]="PI/2"
+        [rotation.x]="PI/2"
+        [geometry]="sharedBevelGeometry"
+        [scale.x]="coverThickness()"
+        [scale.y]="coverThickness()"
+        [scale.z]="dimensions().height"
       >
       </ngt-mesh>
 
-      <!-- Right Side Corner -->
-      @let rightCornerGeo = getCornerGeometry(dimensions().height, [[coverThickness(),0], [0,coverThickness()]], PI /2, 0, PI * 3/2);
+      <!-- Left Side Corner -->
       <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverColor" 
-        [position.x]="-dimensions().width/2 + coverThickness()"
-        [position.z]="dimensions().depth/2 - coverThickness()"
-        [position.y]="dimensions().height/2"
-        [geometry]="rightCornerGeo"
+        [position.x]="-dimensions().width/2 + coverThickness()/2"
+        [position.z]="dimensions().depth/2 - coverThickness()/2"
+        [position.y]="0"
+        [rotation.y]="PI"
+        [rotation.x]="PI/2"
+        [geometry]="sharedBevelGeometry"
+        [scale.x]="coverThickness()"
+        [scale.y]="coverThickness()"
+        [scale.z]="dimensions().height"
       >
       </ngt-mesh>
 
@@ -151,26 +160,5 @@ export class SimpleBookshelfBook extends BookshelfPart {
     });
 
     this.coverColor = randomMeterial;
-  }
-
-  getCornerGeometry(depth: number, points: [number,number][], rotationX: number = 0, rotationZ: number = 0, rotationY: number = 0){
-    const shape = new THREE.Shape();
-
-    shape.moveTo(0,0);
-    for(const line of points){
-      shape.lineTo(line[0], line[1]);
-    }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: depth,
-      bevelEnabled: false
-    })
-
-    geometry.rotateX(rotationX);
-    geometry.rotateY(rotationY);
-    geometry.rotateZ(rotationZ);
-
-    return geometry;
   }
 }

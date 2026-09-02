@@ -81,25 +81,4 @@ export class SimpleBookshelfShelf extends BookshelfPart {
   })
 
   protected material = woodMaterial;
-
-  getCornerGeometry(depth: number, points: [number,number][], rotationX: number = 0, rotationZ: number = 0, rotationY: number = 0){
-    const shape = new THREE.Shape();
-
-    shape.moveTo(0,0);
-    for(const line of points){
-      shape.lineTo(line[0], line[1]);
-    }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: depth,
-      bevelEnabled: false
-    })
-
-    geometry.rotateX(rotationX);
-    geometry.rotateY(rotationY);
-    geometry.rotateZ(rotationZ);
-
-    return geometry;
-  }
 }

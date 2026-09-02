@@ -20,22 +20,30 @@ import * as THREE from 'three';
     </ngt-mesh>
 
     <!-- Top bevels -->
-    @let bevelGeometryTop = getCornerGeometry(dimensions().width, [[bevelDepth(), 0], [0, bevelDepth()]], 0, PI, PI * 3/2);
     <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material"
-      [position.z]="dimensions().depth/2 - bevelDepth()"
-      [position.y]="dimensions().height/2"
-      [position.x]="-dimensions().width/2"
-      [geometry]="bevelGeometryTop"
+      [position.z]="dimensions().depth/2 - bevelDepth()/2"
+      [position.y]="dimensions().height/2 - bevelDepth()/2"
+      [position.x]="0"
+      [rotation.y]="PI/2"
+      [rotation.z]="PI"
+      [geometry]="sharedBevelGeometry"
+      [scale.x]="bevelDepth()"
+      [scale.y]="bevelDepth()"
+      [scale.z]="dimensions().width"
     >
     </ngt-mesh>
 
     <!-- Bottom bevels -->
-    @let bevelGeometryBottom = getCornerGeometry(dimensions().width, [[bevelDepth(), 0], [0, bevelDepth()]], PI, PI, PI * 3/2);
     <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="material"
-      [position.z]="dimensions().depth/2 - bevelDepth()"
-      [position.y]="-dimensions().height/2"
-      [position.x]="dimensions().width/2"
-      [geometry]="bevelGeometryBottom"
+      [position.z]="dimensions().depth/2 - bevelDepth()/2"
+      [position.y]="-dimensions().height/2 + bevelDepth()/2"
+      [position.x]="0"
+      [rotation.y]="PI/2"
+      [rotation.z]="PI/2"
+      [geometry]="sharedBevelGeometry"
+      [scale.x]="bevelDepth()"
+      [scale.y]="bevelDepth()"
+      [scale.z]="dimensions().width"
     >
     </ngt-mesh>
   </ngt-group>
@@ -50,25 +58,4 @@ export class SimpleBookshelfSide extends BookshelfPart {
   public bevelDepth = input.required<number>();
 
   protected material = woodMaterial;
-
-  getCornerGeometry(depth: number, points: [number,number][], rotationX: number = 0, rotationZ: number = 0, rotationY: number = 0){
-    const shape = new THREE.Shape();
-
-    shape.moveTo(0,0);
-    for(const line of points){
-      shape.lineTo(line[0], line[1]);
-    }
-    shape.closePath();
-
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: depth,
-      bevelEnabled: false
-    })
-
-    geometry.rotateX(rotationX);
-    geometry.rotateY(rotationY);
-    geometry.rotateZ(rotationZ);
-
-    return geometry;
-  }
 }
