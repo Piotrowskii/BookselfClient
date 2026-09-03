@@ -23,6 +23,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
           [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
           [isSelected]="isSelected()"
           [title]="shelfBook().memberBook.bookTitle"
+          [clippingPlanes]="clippingPlanes()"
         >
         </assets-simple-bookshelf-book>
       }
@@ -37,6 +38,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
 export class BookObject {
   public shelfBook = input.required<ShelfBook>();
   public position = input.required<Position3D>();
+  public clippingPlanes = input.required<THREE.Plane[]>();
   public hideMesh = input(false);
   public scale = input(1);
 

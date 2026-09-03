@@ -23,7 +23,8 @@ import { BookshelfService } from '../../../core/services/bookshelf-service';
         dimensions().width,
         dimensions().height,
         dimensions().depth,
-        ]">
+        ]"
+        >
       </ngt-box-geometry>
     </ngt-mesh>
   `,
@@ -45,7 +46,7 @@ export class LibraryBoxHighLighter implements OnDestroy {
   protected material = new THREE.MeshStandardMaterial({
     color: this.color(), 
     transparent: true,
-    opacity: 0
+    opacity: 0,
   });
 
   constructor(){

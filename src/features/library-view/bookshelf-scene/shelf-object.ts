@@ -64,12 +64,11 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPostionZ = getBookPositionZ(i);
         @let bookPositionX = this.enableBooksXMovement() ? bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset() : bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP));
-        @let shouldBookBeHidden = (i + booksXOffset()) < 0 || ((i +1) + booksXOffset()) > PARAMS.SHELF_BOOK_WIDTH;
 
         <library-book-object 
           [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ}"
           [shelfBook]="shelfBook"
-          [hideMesh]="shouldBookBeHidden"
+          [clippingPlanes]="bookClippingPlanes()"
           >
         </library-book-object>
         
@@ -94,6 +93,7 @@ export class ShelfObject {
   public position = input.required<Position3D>();
   public showShelfModel = input(true);
 
+  protected Math = Math;
   protected ViewMode = ViewMode;
   protected environment = inject(Environment);
   protected shelfAssetGroup = viewChild.required<ElementRef<THREE.Group>>('shelfAssetGroup');
@@ -120,6 +120,15 @@ export class ShelfObject {
   protected booksPositionXOffset = computed(() => {
     return this.booksXOffset() * (this.PARAMS.BOOK_WIDTH + this.PARAMS.SHELF_BOOK_GAP);
   })
+  protected bookClippingPlanes = computed<THREE.Plane[]>(() => {
+    const posX = this.shelfAssetGroup().nativeElement.getWorldPosition(new THREE.Vector3()).x;
+    const offset = this.PARAMS.SHELF_WIDTH / 2;
+
+    return [
+      new THREE.Plane(new THREE.Vector3(-1, 0, 0), posX + offset),
+      new THREE.Plane(new THREE.Vector3(1, 0, 0), -(posX - offset))
+    ];
+  }) 
 
   private isAddingShelfBook = false;
   private libraryService = inject(LibraryService);
@@ -165,11 +174,20 @@ export class ShelfObject {
   }
 
   protected getBookPositionZ(index: number): number{
+    const isAtTheEnd = (index === Math.abs(this.booksXOffset())) || ((index + 1) + this.booksXOffset() === this.PARAMS.SHELF_BOOK_WIDTH);
+    const isLastOrFirstBook = index === 0 || index === this.shelf().shelfBooks.length - 1;
+
+    //Editing book order
     if(index === this.selectedBookIndex() && this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
       return this.PARAMS.BOOK_DEPTH;
     }
+    //Book is selected
     else if(index === this.selectedBookIndex()){
       return this.PARAMS.SHELF_SELECTEDBOOK_FRONT_GAP;
+    }
+    //Book is a the end of overflowing shelf
+    else if(this.enableBooksXMovement() && isAtTheEnd && !isLastOrFirstBook){
+      return -this.PARAMS.BOOK_DEPTH_GAP/2 - this.PARAMS.SHELF_EDGEBOOK_FONT_GAP;
     }
     else{
       return -this.PARAMS.BOOK_DEPTH_GAP/2;
@@ -225,16 +243,18 @@ export class ShelfObject {
       }
       this.booksXOffset.update((x) => x - overflow);
     }
-  
+
     // right scroll
     const leftThreshold = startOffsetPoint - 1;
     let overflow2 = leftThreshold - visualIndex;
 
     if (overflow2 > 0){
       if(this.booksXOffset() + overflow2 > 0){
-        overflow2 = 0;
+        this.booksXOffset.set(0)
       }
-      this.booksXOffset.update((x) => x + overflow2);
+      else{
+        this.booksXOffset.update((x) => x + overflow2);
+      }
     }
   }
 
