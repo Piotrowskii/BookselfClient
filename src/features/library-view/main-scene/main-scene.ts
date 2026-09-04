@@ -69,7 +69,7 @@ export class MainScene {
 
   setInitialCameraSettings(){
     const controls = this.cameraControls().controls();
-    controls.enabled = true;
+    controls.enabled = false;
   }
 
   changeCameraSpeed(speed: number){

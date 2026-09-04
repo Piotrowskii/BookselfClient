@@ -13,7 +13,9 @@ import { ViewMode } from "../../../enums/library/view-mode";
 import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
 import { LibraryService } from "../../../core/services/library-service";
 import { SelectionType } from "../../../enums/library/selection-type";
-import { NgtsText } from "angular-three-soba/abstractions";
+import { NgtsText, NgtsTextOptions } from "angular-three-soba/abstractions";
+import { SimpleBookshelfSign } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-sign";
+import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-text";
 
 @Component({
   selector: 'library-shelf-object',
@@ -78,10 +80,16 @@ import { NgtsText } from "angular-three-soba/abstractions";
         }
       }
 
-      <!-- Overflow texts -->
+      <!-- Overflow texts and index sign-->
       @if(enableBooksXMovement() && selectedBookIndex() !== undefined){
         @let leftOverflowText = getOverflowText(Math.abs(booksXOffset()));
         @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - PARAMS.SHELF_BOOK_WIDTH - Math.abs(booksXOffset()));
+        @let signText = getSignText(selectedBookIndex()!);
+
+        <!-- index sign -->
+        <ngt-group [position.y]="0" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+          <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (signText.length * 0.35), height: 0.05, depth: 0.5}" [text]="signText"></assets-simple-bookshelf-sign>
+        </ngt-group>
 
         <!-- Left overflow number -->
         @if(leftOverflowText !== undefined){
@@ -90,14 +98,12 @@ import { NgtsText } from "angular-three-soba/abstractions";
             [position.y]="PARAMS.SHELF_SPACING/2 + 0.15"
             [position.z]="PARAMS.SHELF_DEPTH/2 + 0.15"
           >
-            <ngt-group [position.y]="-0.35">
-              <ngts-text #textRef [text]="'←'"
-                [options]="{fontSize: 0.5, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
-              </ngts-text>
+            <ngt-group [position.y]="-0.4">
+              <assets-simple-bookshelf-text [fontSize]="0.5" [text]="'←'"></assets-simple-bookshelf-text>
             </ngt-group>
-            <ngts-text #textRef [text]="leftOverflowText"
-              [options]="{fontSize: 0.3, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
-            </ngts-text>
+            <ngt-group [position.y]="0" [position.x]="0.02">
+              <assets-simple-bookshelf-text [fontSize]="0.4" [text]="leftOverflowText"></assets-simple-bookshelf-text>
+            </ngt-group>
           </ngt-group>
         }
 
@@ -108,14 +114,12 @@ import { NgtsText } from "angular-three-soba/abstractions";
             [position.y]="PARAMS.SHELF_SPACING/2 + 0.15"
             [position.z]="PARAMS.SHELF_DEPTH/2 + 0.15"
           >
-            <ngt-group [position.y]="-0.35">
-              <ngts-text #textRef [text]="'→'"
-                [options]="{fontSize: 0.5, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
-              </ngts-text>
+            <ngt-group [position.y]="-0.4">
+              <assets-simple-bookshelf-text [fontSize]="0.5" [text]="'→'"></assets-simple-bookshelf-text>
             </ngt-group>
-            <ngts-text #textRef [text]="rightOverflowText"
-              [options]="{fontSize: 0.3, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
-            </ngts-text>
+            <ngt-group [position.y]="0" [position.x]="-0.02">
+              <assets-simple-bookshelf-text [fontSize]="0.4" [text]="rightOverflowText"></assets-simple-bookshelf-text>
+            </ngt-group>
           </ngt-group>
         }
 
@@ -124,7 +128,7 @@ import { NgtsText } from "angular-three-soba/abstractions";
   `,
   styles: `
   `,
-  imports: [BookObject, NgtsText, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter, SimpleBookshelfSign, SimpleBookshelfText],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -134,6 +138,7 @@ export class ShelfObject {
   public showShelfModel = input(true);
 
   protected Math = Math;
+  protected PI = Math.PI;
   protected ViewMode = ViewMode;
   protected environment = inject(Environment);
   protected shelfAssetGroup = viewChild.required<ElementRef<THREE.Group>>('shelfAssetGroup');
@@ -318,6 +323,10 @@ export class ShelfObject {
     else{
       return undefined;
     }
+  }
+
+  getSignText(currentIndex: number): string{
+    return `${currentIndex+1}/${this.shelf().shelfBooks.length}`;
   }
 
   //Adding Book Edit logic
