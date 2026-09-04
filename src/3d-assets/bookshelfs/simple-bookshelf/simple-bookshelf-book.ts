@@ -106,14 +106,14 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
       <!-- Title -->
       @if(!isProp()){
         <ngt-group [rotation]="[0,0,PI/2]" [position]="[0, 0, (dimensions().depth / 2) + 0.01]" [scale]="1">
-          <ngts-text #textRef [text]="displayedTitle()"
+          <ngts-text [text]="displayedTitle()"
             [options]="{fontSize: 0.18, outlineWidth: 0.03, maxWidth: dimensions().height, 
               material: pagesMaterial(),
               overflowWrap: 'normal',
               clipRect: [-dimensions().height/2, -dimensions().width/2, dimensions().height/2, dimensions().width/2], 
               whiteSpace: 'nowrap',
               outlineColor: '#000000',
-              outlineOpacity: 0.5,
+              outlineOpacity: 1,
               outlineBlur: 0.01,
               outlineOffsetX: 0.01,
               outlineOffsetY: -0.00,

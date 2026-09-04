@@ -11,11 +11,9 @@ import { BookTextInfo } from "../helpers/book-text-info";
 import { BookshelfService } from "../../../core/services/bookshelf-service";
 import { ViewMode } from "../../../enums/library/view-mode";
 import { LibraryBoxHighLighter } from "../helpers/box-highlighter";
-import { ShelfBook } from "../../../database/entities/shelf-book.entity";
 import { LibraryService } from "../../../core/services/library-service";
 import { SelectionType } from "../../../enums/library/selection-type";
-import { NgtsCanvasScrollContent } from "angular-three-soba/controls";
-import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
+import { NgtsText } from "angular-three-soba/abstractions";
 
 @Component({
   selector: 'library-shelf-object',
@@ -26,6 +24,7 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
       [position.z]="position().z"
       (click)="onClick($event)",
     >
+      <!-- Shelf mesh -->
       <ngt-group #shelfAssetGroup>
         <assets-simple-bookshelf-shelf
           [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
@@ -34,6 +33,7 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
         >
         </assets-simple-bookshelf-shelf>
       </ngt-group>
+
       <!-- Highlight when hovering to add book -->
       @if(bookshelfService.viewMode() === ViewMode.EditBookAdd){
         <library-box-highlighter 
@@ -61,6 +61,7 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
         </library-scroll-box-helper>
       }
 
+      <!-- ShelfBooks -->
       @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
         @let bookPostionZ = getBookPositionZ(i);
         @let bookPositionX = this.enableBooksXMovement() ? bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset() : bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP));
@@ -77,14 +78,53 @@ import { LibraryRangeSliderHelper } from "../helpers/range-slider-helper";
         }
       }
 
-      @if(!enableBooksXMovement()){
-        <library-range-slider-helper [width]="PARAMS.SHELF_WIDTH" [position]="{x: 0, y: 0, z: PARAMS.SHELF_TOTAL_DEPTH/2 + 0.1}"></library-range-slider-helper>
+      <!-- Overflow texts -->
+      @if(enableBooksXMovement() && selectedBookIndex() !== undefined){
+        @let leftOverflowText = getOverflowText(Math.abs(booksXOffset()));
+        @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - PARAMS.SHELF_BOOK_WIDTH - Math.abs(booksXOffset()));
+
+        <!-- Left overflow number -->
+        @if(leftOverflowText !== undefined){
+          <ngt-group 
+            [position.x]="-PARAMS.SHELF_WIDTH/2 - PARAMS.BOOKSHELF_THICKNESS/2"
+            [position.y]="PARAMS.SHELF_SPACING/2 + 0.15"
+            [position.z]="PARAMS.SHELF_DEPTH/2 + 0.15"
+          >
+            <ngt-group [position.y]="-0.35">
+              <ngts-text #textRef [text]="'←'"
+                [options]="{fontSize: 0.5, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
+              </ngts-text>
+            </ngt-group>
+            <ngts-text #textRef [text]="leftOverflowText"
+              [options]="{fontSize: 0.3, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
+            </ngts-text>
+          </ngt-group>
+        }
+
+        <!-- Right overflow number -->
+        @if(rightOverflowText !== undefined){
+          <ngt-group 
+            [position.x]="PARAMS.SHELF_WIDTH/2 + PARAMS.BOOKSHELF_THICKNESS/2"
+            [position.y]="PARAMS.SHELF_SPACING/2 + 0.15"
+            [position.z]="PARAMS.SHELF_DEPTH/2 + 0.15"
+          >
+            <ngt-group [position.y]="-0.35">
+              <ngts-text #textRef [text]="'→'"
+                [options]="{fontSize: 0.5, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
+              </ngts-text>
+            </ngt-group>
+            <ngts-text #textRef [text]="rightOverflowText"
+              [options]="{fontSize: 0.3, outlineWidth: 0.03, overflowWrap: 'normal', whiteSpace: 'nowrap', outlineColor: '#000000', outlineOpacity: 0.8, outlineBlur: 0.01, outlineOffsetX: 0, outlineOffsetY: -0.00}">
+            </ngts-text>
+          </ngt-group>
+        }
+
       }
     </ngt-group>
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter, LibraryRangeSliderHelper],
+  imports: [BookObject, NgtsText, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -268,7 +308,17 @@ export class ShelfObject {
     }
   }
 
-
+  getOverflowText(numberOfBooks: number): string | undefined{
+    if(numberOfBooks > 99){
+      return `99..`;
+    }
+    if(numberOfBooks > 0){
+      return `${numberOfBooks}`;
+    }
+    else{
+      return undefined;
+    }
+  }
 
   //Adding Book Edit logic
   onHighlightLeave(){
