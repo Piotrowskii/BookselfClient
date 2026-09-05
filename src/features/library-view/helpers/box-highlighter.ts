@@ -24,7 +24,7 @@ import { BookshelfService } from '../../../core/services/bookshelf-service';
         dimensions().height,
         dimensions().depth,
         ]"
-        >
+      >
       </ngt-box-geometry>
     </ngt-mesh>
   `,

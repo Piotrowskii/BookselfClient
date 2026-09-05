@@ -178,10 +178,15 @@ export class ShelfObject {
     // selecting shelf when book is selected
     effect(() => {
       const hasSelectedBook = this.selectedBookIndex() !== undefined;
-      if(hasSelectedBook){
-        const shelfMesh = this.shelfAssetGroup().nativeElement;
-        this.libraryService.selectedObject.set({object: shelfMesh, type: SelectionType.Book});
-      }
+
+      untracked(() => {
+        if(hasSelectedBook){
+          const shelfMesh = this.shelfAssetGroup().nativeElement;
+          if(shelfMesh !== this.libraryService.selectedObject()?.object){
+            this.libraryService.selectedObject.set({object: shelfMesh, type: SelectionType.Book});
+          }
+        }
+      })
     })
 
     //moving books when there are more books than shelf supports
