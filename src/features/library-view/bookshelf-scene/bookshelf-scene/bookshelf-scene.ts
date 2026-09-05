@@ -87,10 +87,10 @@ export class BookshelfScene {
 
       switch(selected.type){
         case SelectionType.Book:
-          const coords = this.getCameraCoordinatesForObject(selected.object, 2, 0.35);
+          const coords = this.getCameraCoordinatesForObject(selected.object, 1, 0.35);
           if(coords){
-            this.libraryService.cameraPosition.set(coords.position.add(new THREE.Vector3(0,2,0))); //small offsets for more 'cinematic' look ig
-            this.libraryService.cameraLookAt.set(coords.lookAt.add(new THREE.Vector3(0,-2,0)));
+            this.libraryService.cameraPosition.set(coords.position.add(new THREE.Vector3(0,1.5,0))); //small offsets for more 'cinematic' look ig
+            this.libraryService.cameraLookAt.set(coords.lookAt.add(new THREE.Vector3(0,-1.5,0)));
           }
           break;
         default:

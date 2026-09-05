@@ -47,6 +47,7 @@ export class LibraryBoxHighLighter implements OnDestroy {
     color: this.color(), 
     transparent: true,
     opacity: 0,
+    depthWrite: false
   });
 
   constructor(){

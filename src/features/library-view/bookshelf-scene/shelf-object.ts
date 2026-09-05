@@ -82,8 +82,8 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
 
       <!-- Overflow texts and index sign-->
       @if(enableBooksXMovement() && selectedBookIndex() !== undefined){
-        @let leftOverflowText = getOverflowText(Math.abs(booksXOffset()));
-        @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - PARAMS.SHELF_BOOK_WIDTH - Math.abs(booksXOffset()));
+        @let leftOverflowText = getOverflowText(Math.abs(booksXOffset()), '←', true);
+        @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - PARAMS.SHELF_BOOK_WIDTH - Math.abs(booksXOffset()), '→', false);
         @let signText = getSignText(selectedBookIndex()!);
 
         <!-- index sign -->
@@ -91,35 +91,17 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
           <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (signText.length * 0.35), height: 0.05, depth: 0.5}" [text]="signText"></assets-simple-bookshelf-sign>
         </ngt-group>
 
-        <!-- Left overflow number -->
+        <!-- Left overflow number sign -->
         @if(leftOverflowText !== undefined){
-          <ngt-group 
-            [position.x]="-PARAMS.SHELF_WIDTH/2 - PARAMS.BOOKSHELF_THICKNESS/2"
-            [position.y]="PARAMS.SHELF_SPACING/2 + 0.15"
-            [position.z]="PARAMS.SHELF_DEPTH/2 + 0.15"
-          >
-            <ngt-group [position.y]="-0.4">
-              <assets-simple-bookshelf-text [fontSize]="0.5" [text]="'←'"></assets-simple-bookshelf-text>
-            </ngt-group>
-            <ngt-group [position.y]="0" [position.x]="0.02">
-              <assets-simple-bookshelf-text [fontSize]="0.4" [text]="leftOverflowText"></assets-simple-bookshelf-text>
-            </ngt-group>
+          <ngt-group [position.y]="0" [position.x]="-PARAMS.SHELF_WIDTH/2 + ((leftOverflowText.length * 0.25)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (leftOverflowText.length * 0.25), height: 0.05, depth: 0.5}" [text]="leftOverflowText"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 
-        <!-- Right overflow number -->
+        <!-- Right overflow number sign -->
         @if(rightOverflowText !== undefined){
-          <ngt-group 
-            [position.x]="PARAMS.SHELF_WIDTH/2 + PARAMS.BOOKSHELF_THICKNESS/2"
-            [position.y]="PARAMS.SHELF_SPACING/2 + 0.15"
-            [position.z]="PARAMS.SHELF_DEPTH/2 + 0.15"
-          >
-            <ngt-group [position.y]="-0.4">
-              <assets-simple-bookshelf-text [fontSize]="0.5" [text]="'→'"></assets-simple-bookshelf-text>
-            </ngt-group>
-            <ngt-group [position.y]="0" [position.x]="-0.02">
-              <assets-simple-bookshelf-text [fontSize]="0.4" [text]="rightOverflowText"></assets-simple-bookshelf-text>
-            </ngt-group>
+          <ngt-group [position.y]="0" [position.x]="PARAMS.SHELF_WIDTH/2 - ((rightOverflowText.length * 0.26)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (rightOverflowText.length * 0.26), height: 0.05, depth: 0.5}" [text]="rightOverflowText"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 
@@ -128,7 +110,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
   `,
   styles: `
   `,
-  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter, SimpleBookshelfSign, SimpleBookshelfText],
+  imports: [BookObject, SimpleBookshelfShelf, LibraryScrollBox, BookTextInfo, LibraryBoxHighLighter, SimpleBookshelfSign],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -313,12 +295,12 @@ export class ShelfObject {
     }
   }
 
-  getOverflowText(numberOfBooks: number): string | undefined{
+  getOverflowText(numberOfBooks: number, sign: string, signOnLeft: boolean): string | undefined{
     if(numberOfBooks > 99){
-      return `99..`;
+      return signOnLeft ? `${sign} 99..` : `99.. ${sign}`;
     }
     if(numberOfBooks > 0){
-      return `${numberOfBooks}`;
+      return signOnLeft ? `${sign} ${numberOfBooks}` : `${numberOfBooks} ${sign}`;
     }
     else{
       return undefined;
