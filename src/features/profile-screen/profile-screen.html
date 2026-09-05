@@ -1,343 +1,145 @@
 <ion-content class="ion-padding">
-  @if (isLoggedIn()) {
-    @if (memberProfile.isLoading()) {
-      <div class="ion-text-center ion-padding ion-margin-top">
-        <ion-text color="medium">Ładowanie profilu...</ion-text>
-      </div>
-    } @else if (memberProfile.value(); as profile) {
-      <ion-grid>
-        <ion-row>
-          <ion-col size="12" size-md="4" size-lg="3" style="padding-right: 24px">
-            <div class="ion-text-center">
-              <ion-avatar
-                style="
-                  margin: 0 auto;
-                  width: 140px;
-                  height: 140px;
-                  border: 4px solid var(--ion-color-light);
-                "
-              >
-                <img [src]="profile.imageUrl" alt="Avatar" />
-              </ion-avatar>
-            </div>
-
-            <div
-              class="ion-margin-top"
-              style="
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                flex-wrap: wrap;
-              "
-            >
-              <h2 style="margin: 0">{{ profile.displayName }}</h2>
-              @if (profile.isOnline) {
-                <ion-badge
-                  color="success"
-                  style="display: flex; align-items: center; gap: 4px; padding: 6px 10px"
-                >
-                  <ion-icon name="ellipse" style="font-size: 8px"></ion-icon> Online
-                </ion-badge>
-              } @else {
-                <ion-badge color="medium">Offline</ion-badge>
-              }
-            </div>
-
-            <div class="ion-text-center" style="margin-top: 4px">
-              <ion-text color="medium">
-                <small>{{ profile.country || 'Brak lokalizacji' }}</small>
-              </ion-text>
-            </div>
-
-            <div class="ion-margin-top ion-text-center">
-              @if (isCurrentUser()) {
-                <ion-button color="medium" fill="outline" expand="block" (click)="logout()">
-                  <ion-icon slot="start" name="log-out-outline"></ion-icon>
-                  Wyloguj się
-                </ion-button>
-              } @else {
-                <ion-button color="success" expand="block" (click)="addFriend()">
-                  <ion-icon slot="start" name="person-add-outline"></ion-icon>
-                  Dodaj do znajomych
-                </ion-button>
-              }
-            </div>
-
-            <div class="ion-margin-top" style="margin-top: 32px">
-              <ion-text color="primary">
-                <h3 style="margin-bottom: 8px">O mnie</h3>
-              </ion-text>
-              <ion-text color="medium">
-                <p style="margin-top: 0; font-size: 14px; line-height: 1.5">
-                  {{ profile.description }}
-                </p>
-              </ion-text>
-            </div>
-            <div class="ion-margin-top" style="margin-top: 32px">
-              <ion-text color="primary">
-                <h3 style="margin-bottom: 8px">Znajomi ({{ mockFriends().length }})</h3>
-              </ion-text>
-
-              <div
-                style="background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 8px 0"
-              >
-                <ion-list lines="none" style="background: transparent">
-                  @for (friend of mockFriends(); track friend.id) {
-                    <ion-item
-                      style="
-                        --padding-start: 16px;
-                        --inner-padding-end: 16px;
-                        --background: transparent;
-                      "
-                    >
-                      <ion-avatar
-                        slot="start"
-                        style="width: 36px; height: 36px; margin-right: 16px"
-                      >
-                        <img [src]="friend.avatarUrl" />
-                      </ion-avatar>
-
-                      <ion-label style="font-size: 15px; font-weight: 500">{{
-                        friend.name
-                      }}</ion-label>
-                    </ion-item>
-                  }
-                </ion-list>
-              </div>
-            </div>
-          </ion-col>
-
-          <ion-col size="12" size-md="8" size-lg="9" style="padding-left: 24px">
-            <div
-              style="
-                display: flex;
-                gap: 24px;
-                flex-wrap: wrap;
-                margin-bottom: 32px;
-                border-bottom: 1px solid var(--ion-color-step-150, #333);
-                padding-bottom: 16px;
-              "
-            >
-              <div>
-                <ion-text color="medium"><small>Wszystkie książki</small></ion-text>
-                <div
-                  style="
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-size: 20px;
-                    font-weight: bold;
-                  "
-                >
-                  <ion-icon name="library-outline" color="primary"></ion-icon>
-                  {{ profile.totalBooksCount }}
-                </div>
-              </div>
-              <div>
-                <ion-text color="medium"><small>Przeczytane</small></ion-text>
-                <div
-                  style="
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-size: 20px;
-                    font-weight: bold;
-                  "
-                >
-                  <ion-icon name="checkmark-done-outline" color="success"></ion-icon>
-                  {{ profile.readBooksCount }}
-                </div>
-              </div>
-              <div>
-                <ion-text color="medium"><small>Top Autorzy</small></ion-text>
-                <div style="font-size: 14px; font-weight: 500; margin-top: 4px">
-                  {{ profile.topAuthors.join(', ') }}
-                </div>
-              </div>
-            </div>
-
-            @if (profile.currentlyReading.length > 0) {
-              <div class="ion-margin-top">
-                <ion-text color="success"
-                  ><h2 style="margin-bottom: 16px">
-                    <ion-icon name="book-outline"></ion-icon> Obecnie czytam
-                  </h2></ion-text
-                >
-                <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px">
-                  @for (book of profile.currentlyReading; track book.isbn) {
-                    <div
-                      style="display: flex; flex-direction: column; width: 110px; flex-shrink: 0"
-                    >
-                      <img
-                        [src]="book.coverUrl"
-                        [alt]="book.title"
-                        style="
-                          width: 100%;
-                          height: 160px;
-                          object-fit: cover;
-                          border-radius: 6px;
-                          margin-bottom: 8px;
-                          border: 1px solid var(--ion-color-step-100, #333);
-                        "
-                      />
-                      <ion-text color="medium"
-                        ><small style="font-size: 13px">{{ book.title }}</small></ion-text
-                      >
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (profile.superFavourites.length > 0) {
-              <div class="ion-margin-top" style="margin-top: 32px">
-                <ion-text color="warning"
-                  ><h2 style="margin-bottom: 16px">
-                    <ion-icon name="star-outline"></ion-icon> Super Ulubione
-                  </h2></ion-text
-                >
-                <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px">
-                  @for (book of profile.superFavourites; track book.isbn) {
-                    <div
-                      style="display: flex; flex-direction: column; width: 110px; flex-shrink: 0"
-                    >
-                      <img
-                        [src]="book.coverUrl"
-                        [alt]="book.title"
-                        style="
-                          width: 100%;
-                          height: 160px;
-                          object-fit: cover;
-                          border-radius: 6px;
-                          margin-bottom: 8px;
-                          border: 1px solid var(--ion-color-step-100, #333);
-                        "
-                      />
-                      <ion-text color="medium"
-                        ><small style="font-size: 13px">{{ book.title }}</small></ion-text
-                      >
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (profile.recentlyFavourited.length > 0) {
-              <div class="ion-margin-top" style="margin-top: 32px">
-                <ion-text color="danger"
-                  ><h2 style="margin-bottom: 16px">
-                    <ion-icon name="heart-outline"></ion-icon> Ulubione
-                  </h2></ion-text
-                >
-                <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px">
-                  @for (book of profile.recentlyFavourited; track book.isbn) {
-                    <div
-                      style="display: flex; flex-direction: column; width: 110px; flex-shrink: 0"
-                    >
-                      <img
-                        [src]="book.coverUrl"
-                        [alt]="book.title"
-                        style="
-                          width: 100%;
-                          height: 160px;
-                          object-fit: cover;
-                          border-radius: 6px;
-                          margin-bottom: 8px;
-                          border: 1px solid var(--ion-color-step-100, #333);
-                        "
-                      />
-                      <ion-text color="medium"
-                        ><small style="font-size: 13px">{{ book.title }}</small></ion-text
-                      >
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (profile.recentlyRead.length > 0) {
-              <div class="ion-margin-top" style="margin-top: 32px">
-                <ion-text color="primary"
-                  ><h2 style="margin-bottom: 16px">Ostatnio przeczytane</h2></ion-text
-                >
-                <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px">
-                  @for (book of profile.recentlyRead; track book.isbn) {
-                    <div
-                      style="display: flex; flex-direction: column; width: 110px; flex-shrink: 0"
-                    >
-                      <img
-                        [src]="book.coverUrl"
-                        [alt]="book.title"
-                        style="
-                          width: 100%;
-                          height: 160px;
-                          object-fit: cover;
-                          border-radius: 6px;
-                          margin-bottom: 8px;
-                          border: 1px solid var(--ion-color-step-100, #333);
-                        "
-                      />
-                      <ion-text color="medium"
-                        ><small style="font-size: 13px">{{ book.title }}</small></ion-text
-                      >
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (profile.recentlyAddedBooks.length > 0) {
-              <div class="ion-margin-top" style="margin-top: 32px">
-                <ion-text color="primary"
-                  ><h2 style="margin-bottom: 16px">Ostatnio dodane</h2></ion-text
-                >
-                <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 12px">
-                  @for (book of profile.recentlyAddedBooks; track book.isbn) {
-                    <div
-                      style="display: flex; flex-direction: column; width: 110px; flex-shrink: 0"
-                    >
-                      <img
-                        [src]="book.coverUrl"
-                        [alt]="book.title"
-                        style="
-                          width: 100%;
-                          height: 160px;
-                          object-fit: cover;
-                          border-radius: 6px;
-                          margin-bottom: 8px;
-                          border: 1px solid var(--ion-color-step-100, #333);
-                        "
-                      />
-                      <ion-text color="medium"
-                        ><small style="font-size: 13px">{{ book.title }}</small></ion-text
-                      >
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-    }
-  } @else {
-    <div
-      class="guest-container ion-text-center ion-padding-top"
-      style="max-width: 400px; margin: 0 auto; margin-top: 10vh"
-    >
-      <ion-icon
-        name="person-circle-outline"
-        style="font-size: 80px; color: var(--ion-color-medium)"
-      ></ion-icon>
-      <h2>Dołącz do Bookself!</h2>
-      <ion-text color="medium">
-        <p>Załóż darmowe konto, aby uzyskać dostęp do pełnych możliwości aplikacji.</p>
-      </ion-text>
-      <ion-button expand="block" (click)="navigateToAuth()" class="ion-margin-top">
+  
+  @if (!isLoggedIn()) {
+    <div class="flex flex-col items-center justify-center h-full max-w-sm mx-auto text-center mt-20">
+      <ion-icon name="person-circle-outline" class="text-[80px]" style="color: var(--ion-color-medium)"></ion-icon>
+      <h2 class="text-2xl font-bold mt-4">Dołącz do Bookself!</h2>
+      <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">Załóż darmowe konto, aby uzyskać dostęp do pełnych możliwości aplikacji.</p>
+      <ion-button expand="block" (click)="navigateToAuth()" class="w-full mt-6">
         <ion-icon slot="start" name="log-in-outline"></ion-icon>
         Załóż konto / Zaloguj się
       </ion-button>
     </div>
+  } 
+  @else if (isOffline()) {
+    <div class="flex flex-col items-center justify-center h-full max-w-sm mx-auto text-center mt-20">
+      <ion-icon name="wifi-outline" class="text-[80px]" style="color: var(--ion-color-medium)"></ion-icon>
+      <h2 class="text-2xl font-bold mt-4">Brak połączenia</h2>
+      <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">Sprawdź swoje połączenie z internetem, aby załadować profil.</p>
+    </div>
+  } 
+  @else {
+    @if (memberInfo.isLoading() || memberDetails.isLoading()) {
+      <div class="flex justify-center items-center mt-10">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    } 
+    @else if (memberInfo.error() || memberDetails.error()) {
+      <div class="flex flex-col items-center justify-center text-center mt-20">
+        <h2 class="text-xl font-bold" style="color: var(--ion-color-danger)">Błąd serwera</h2>
+        <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">
+          Nie udało się pobrać danych profilu. Spróbuj ponownie później.
+        </p>
+      </div>
+    }
+    @else if (memberInfo.value(); as info) {
+      <div class="flex flex-col items-center w-full mt-6 gap-6">
+        
+        <app-profile-header [member]="info" (profileUpdated)="memberInfo.reload()" class="w-full"></app-profile-header>
+
+        @if (memberDetails.value(); as details) {
+
+          <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+            <div class="flex justify-between items-end mb-2">
+              <span class="text-sm font-semibold">Statystyki czytania</span>
+              <span class="text-xs" style="color: var(--ion-color-medium)">Razem: {{ details.totalBooksCount }}</span>
+            </div>
+            
+            <div class="w-full h-3 rounded-full overflow-hidden flex" style="background: var(--ion-color-light);">
+              <div class="h-full transition-all duration-300" 
+                   style="background: var(--ion-color-success);"
+                   [style.width.%]="details.totalBooksCount ? (details.readBooksCount / details.totalBooksCount * 100) : 0">
+              </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 mt-3 text-[10px]" style="color: var(--ion-color-medium)">
+              <div class="flex items-center gap-1">
+                <div class="w-2 h-2 rounded-full" style="background: var(--ion-color-success);"></div>
+                <span>Przeczytane ({{ details.readBooksCount }})</span>
+              </div>
+              
+              <div class="flex items-center gap-1">
+                <div class="w-2 h-2 rounded-full" style="background: var(--ion-color-medium);"></div>
+                <span>Nieprzeczytane ({{ details.totalBooksCount - details.readBooksCount }})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full flex flex-col gap-4">
+            
+            @if (details.superFavourites.length > 0) {
+              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Super Ulubione</h3>
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.superFavourites; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (details.currentlyReading.length > 0) {
+              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Czytane teraz</h3>
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.currentlyReading; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (details.recentlyRead.length > 0) {
+              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio przeczytane</h3>
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.recentlyRead; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (details.recentlyFavourited.length > 0) {
+              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio ulubione</h3>
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.recentlyFavourited; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (details.recentlyAddedBooks.length > 0) {
+              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio dodane</h3>
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.recentlyAddedBooks; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+          </div>
+        }
+      </div>
+    }
   }
 </ion-content>
