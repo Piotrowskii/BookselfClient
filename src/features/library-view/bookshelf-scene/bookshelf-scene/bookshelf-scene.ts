@@ -22,6 +22,7 @@ import { SimpleBookshelfDecoration1 } from "../../../../3d-assets/bookshelfs/sim
 import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs/simple-bookshelf/simple-bookshelf-background-scene';
 import { Environment } from '../../../../environments/environment.development';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
+import { SelectionType } from '../../../../enums/library/selection-type';
 
 
 
@@ -59,19 +60,44 @@ export class BookshelfScene {
       this.addFog();
       this.addTone();
       this.addHemisphereLight();
+
+      if(this.environment.libraryDebugView()){
+        const gl = this.store.gl(); 
+    
+        setTimeout(() => {
+          console.log('--- PERFORMANCE STATS ---');
+          console.log('Geometries in Memory:', gl.info.memory.geometries);
+          console.log('Textures in Memory:', gl.info.memory.textures);
+          console.log('Draw Calls per Frame:', gl.info.render.calls);
+          console.log('Triangles Rendered:', gl.info.render.triangles);
+        }, 2000);
+      }
     });
 
     this.setStartCameraPosition();
 
     effect(() => {
       const pos = this.libraryService.selectedObjectPosition();
-      if(pos === undefined){
+      const selected = this.libraryService.selectedObject();
+
+      if(pos === undefined || selected === undefined){
         this.setStartCameraPosition();
         return;
       }
 
-      this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
-      this.libraryService.cameraLookAt.set(pos);
+      switch(selected.type){
+        case SelectionType.Book:
+          const coords = this.getCameraCoordinatesForObject(selected.object, 1, 0.35);
+          if(coords){
+            this.libraryService.cameraPosition.set(coords.position.add(new THREE.Vector3(0,1.5,0))); //small offsets for more 'cinematic' look ig
+            this.libraryService.cameraLookAt.set(coords.lookAt.add(new THREE.Vector3(0,-1.5,0)));
+          }
+          break;
+        default:
+          this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
+          this.libraryService.cameraLookAt.set(pos);
+          break;
+      }
     });
   }
 
@@ -100,6 +126,38 @@ export class BookshelfScene {
     );
     scene.add(hemisphere);
   }
+
+  getCameraCoordinatesForObject(targetObject: THREE.Object3D, padding: number, screenFocusY: number = 0.5): {position: THREE.Vector3, lookAt: THREE.Vector3} | undefined{
+    const camera = this.store.camera();
+
+    if(!(camera instanceof THREE.PerspectiveCamera)){
+      this.libraryService.cameraPosition.set(new THREE.Vector3(0,8,12));
+      this.libraryService.cameraLookAt.set(new THREE.Vector3(0,8,0));
+      return undefined;
+    }
+
+    const box = new THREE.Box3().setFromObject(targetObject);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const objectWidth = size.x;
+
+    const vFov = THREE.MathUtils.degToRad(camera.fov);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
+
+    const distanceWidth = (objectWidth / 2) / Math.tan(hFov / 2);
+
+    const finalDistance = distanceWidth + padding;
+
+    const visibleHeight = 2 * finalDistance * Math.tan(vFov / 2);
+    const verticalShift = (0.5 - screenFocusY) * visibleHeight;
+
+    return {
+      position: new THREE.Vector3(center.x,  center.y + verticalShift, center.z + finalDistance), 
+      lookAt: new THREE.Vector3( center.x, center.y + verticalShift,  center.z)
+    };
+  }
+
 
   // If this ever get's changed to calculations based on real 3d object width and height
   // remember to exclude ScrollBoxHelper from calculations

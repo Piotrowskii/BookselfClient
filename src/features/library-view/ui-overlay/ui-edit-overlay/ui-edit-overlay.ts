@@ -66,6 +66,7 @@ export class UiEditOverlay {
 
   cancelBookSelection(){
     this.bookshelfService.unselectObject();
+    this.bookshelfService.selectedBookId.set(undefined);
   }
 
   enableBookOrderMovement(){
