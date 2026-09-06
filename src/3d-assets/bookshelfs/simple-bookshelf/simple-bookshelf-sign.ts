@@ -5,6 +5,7 @@ import { bookPagesMaterial, darkWoodMaterial, woodMaterial } from "./simple-book
 import { NgtsText } from 'angular-three-soba/abstractions';
 import * as THREE from 'three';
 import { SimpleBookshelfText } from "./simple-bookshelf-text";
+import { simpleBookshelfFont } from "../../shared-fonts";
 
 
 // TODO: in future consider moving this to book-object.ts
@@ -141,6 +142,7 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
         [position.z]="0.01"
       >
         <assets-simple-bookshelf-text
+          [font]="simpleFont"
           [text]="text()"
           [fontSize]="fontSize()"
           [clipRect]="[-dimensions().width/2 + radius()/2, -dimensions().depth/2 + radius()/2, dimensions().width/2 - radius()/2, dimensions().depth/2 - radius()/2]"
@@ -161,6 +163,7 @@ export class SimpleBookshelfSign extends BookshelfPart {
   public cornerSize = input<number>(0.2);
   public fontSize = input<number>(0.18);
 
+  protected simpleFont = simpleBookshelfFont;
   protected radius = computed(() => {
     return this.dimensions().depth * this.cornerSize();
   })

@@ -7,6 +7,7 @@ import { ProfilePage } from '../pages/profile-page/profile-page';
 import { TestingPage } from '../pages/testing-page/testing-page';
 import { AuthScreen } from '../features/auth/auth-screen';
 
+
 export const routes: Routes = [
   
   { path: 'auth', component: AuthScreen },
@@ -14,7 +15,10 @@ export const routes: Routes = [
   { path: 'home', component: NavigationTabs, children: [
     { path: '', redirectTo: 'book-list', pathMatch: 'full' },
     { path: 'book-list', component: BooksPage },
-    { path: 'library', component: LibraryPage, providers: [provideNgtRenderer()] },
+    { path: 'library',  
+      loadComponent: () => import('../pages/library-page/library-page').then(m => m.LibraryPage).catch(err => { alert('Routing Error: ' + err.message);  throw err;}) ,
+       providers: [provideNgtRenderer()] 
+    },
     { path: 'profile', component: ProfilePage },
     { path: 'testing', component: TestingPage }
   ]}

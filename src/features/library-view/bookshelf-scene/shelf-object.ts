@@ -88,20 +88,20 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
 
         <!-- index sign -->
         <ngt-group [position.y]="0" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
-          <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (signText.length * 0.35), height: 0.05, depth: 0.5}" [text]="signText"></assets-simple-bookshelf-sign>
+          <assets-simple-bookshelf-sign [fontSize]="0.3" [cornerSize]="0.15" [dimensions]="{width: (signText.length * 0.35), height: 0.05, depth: 0.5}" [text]="signText"></assets-simple-bookshelf-sign>
         </ngt-group>
 
         <!-- Left overflow number sign -->
         @if(leftOverflowText !== undefined){
           <ngt-group [position.y]="0" [position.x]="-PARAMS.SHELF_WIDTH/2 + ((leftOverflowText.length * 0.25)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
-            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (leftOverflowText.length * 0.25), height: 0.05, depth: 0.5}" [text]="leftOverflowText"></assets-simple-bookshelf-sign>
+            <assets-simple-bookshelf-sign [fontSize]="0.3" [cornerSize]="0.15" [dimensions]="{width: (leftOverflowText.length * 0.25), height: 0.05, depth: 0.5}" [text]="leftOverflowText"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 
         <!-- Right overflow number sign -->
         @if(rightOverflowText !== undefined){
           <ngt-group [position.y]="0" [position.x]="PARAMS.SHELF_WIDTH/2 - ((rightOverflowText.length * 0.26)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
-            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (rightOverflowText.length * 0.26), height: 0.05, depth: 0.5}" [text]="rightOverflowText"></assets-simple-bookshelf-sign>
+            <assets-simple-bookshelf-sign [fontSize]="0.3" [cornerSize]="0.15" [dimensions]="{width: (rightOverflowText.length * 0.26), height: 0.05, depth: 0.5}" [text]="rightOverflowText"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 

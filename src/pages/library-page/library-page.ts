@@ -8,8 +8,8 @@ import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
 import { BookshelfService } from '../../core/services/bookshelf-service';
 import { NgtFrameloop, NgtGLOptions } from 'angular-three';
-import * as THREE from 'three';
-import * as THREE_WG from 'three/webgpu';
+import { WebGLRenderer } from 'three';
+import { WebGPURenderer } from 'three/webgpu';
 import WebGPU from 'three/addons/capabilities/WebGPU.js';
 
 @Component({
@@ -25,32 +25,28 @@ export class LibraryPage {
 
   protected frameloop = signal<NgtFrameloop>('never');
 	protected glFactory: NgtGLOptions = (defaultOptions) => {
-
-    // WebGL if WebGpu is not available
-    if (!WebGPU.isAvailable()) {
-      const fallbackRenderer = new THREE.WebGLRenderer({
-        canvas: defaultOptions.canvas as HTMLCanvasElement,
-        antialias: true,
-      });
-      this.frameloop.set('always'); 
-      this.isLoaded.set(true);
-      return fallbackRenderer;
-    }
-
-    const renderer = new THREE_WG.WebGPURenderer({
+    const renderer = new WebGPURenderer({
       canvas: defaultOptions.canvas as HTMLCanvasElement,
       antialias: true,
-      forceWebGL: false,
+      forceWebGL: true
     });
 
+    renderer.localClippingEnabled = true;
+
     renderer.init().then(() => {
+      if ('isWebGLBackend' in renderer.backend && renderer.backend.isWebGLBackend) {
+        console.log('Renderer successfully initialized in WebGL fallback mode');
+      } else if ('isWebGPUBackend' in renderer.backend && renderer.backend.isWebGPUBackend) {
+        console.log('Renderer successfully initialized in WebGPU mode');
+      }
+      
       this.frameloop.set('always');
       this.isLoaded.set(true);
     }).catch(err => {
       console.error('Failed to initialize WebGPU renderer:', err);
     });
 
-    return renderer as any;
+    return renderer;
   };
 
   constructor() {

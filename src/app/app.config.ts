@@ -15,6 +15,7 @@ import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
 import { InternetService } from '../core/services/internet-service';
 import { UserService } from '../core/services/user-service';
+import { initializeThreeFonts } from '../3d-assets/shared-fonts';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -37,6 +38,7 @@ export const appConfig: ApplicationConfig = {
         }
       }
       
+      await initializeThreeFonts();
       await db.initializeDatabase();
       await db.seedDatabase();
     }),

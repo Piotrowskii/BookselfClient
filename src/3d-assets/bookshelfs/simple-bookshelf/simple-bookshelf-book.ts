@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, input, viewChild } from "@angular/core";
-import {  NgtArgs } from "angular-three";
+import { NgtArgs } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
-import { bookPagesMaterial } from "./simple-bookshelf-materials";
-import { NgtsText } from 'angular-three-soba/abstractions';
 import * as THREE from 'three';
+import { SimpleBookshelfText } from "./simple-bookshelf-text";
+import { normalFont } from "../../shared-fonts";
 
 // TODO: in future consider moving this to book-object.ts
 const coverMaterialCache = new Map<number, THREE.MeshStandardMaterial>();
@@ -103,7 +103,20 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
       >
       </ngt-mesh>
 
-      <!-- Title -->
+      <!-- Title -->      
+      <ngt-group
+        [rotation]="[0,0,PI/2]" 
+        [position]="[0, 0, (dimensions().depth / 2) + 0.01]"
+      >
+        <assets-simple-bookshelf-text
+          [font]="normalFont"
+          [text]="title()"
+          [fontSize]="0.1"
+        >
+        </assets-simple-bookshelf-text>
+      </ngt-group>
+
+
       <!-- @if(!isProp()){
         <ngt-group [rotation]="[0,0,PI/2]" [position]="[0, 0, (dimensions().depth / 2) + 0.01]" [scale]="1">
           <ngts-text [text]="displayedTitle()"
@@ -126,7 +139,7 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
   `,
   styles: `
   `,
-  imports: [NgtArgs, NgtsText],
+  imports: [NgtArgs, SimpleBookshelfText],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -141,6 +154,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
     return colors[Math.floor(Math.random() * colors.length)];
   })();
 
+  protected normalFont = normalFont;
   protected coverThickness = computed(() => {
     const d = this.dimensions();
     return d.width * 0.18; //18%
