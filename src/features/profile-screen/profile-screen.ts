@@ -6,7 +6,7 @@ import { addIcons } from 'ionicons';
 import { personCircleOutline, logInOutline, wifiOutline } from 'ionicons/icons'; 
 import { UserService } from '../../core/services/user-service'; 
 import { InternetService } from '../../core/services/internet-service'; 
-import { Environment } from '../../environments/environment.development'; 
+import { MemberService } from '../../core/services/member-service';
 import { MemberDto } from '../../core/interfaces/api/member-dto'; 
 import { MemberProfileDto } from '../../core/interfaces/api/member-profile-dto'; 
 import { ProfileHeader } from './components/profile-header/profile-header';
@@ -22,7 +22,7 @@ export class ProfileScreen {
   private router = inject(Router);
   private userService = inject(UserService);
   private internetService = inject(InternetService);
-  private environment = inject(Environment);
+  private memberService = inject(MemberService);
 
   constructor() {
     addIcons({ personCircleOutline, logInOutline, wifiOutline });
@@ -35,13 +35,13 @@ export class ProfileScreen {
   protected memberInfo = httpResource<MemberDto>(() => {
     const id = this.currentUserId();
     if (!id || this.isOffline() || !this.isLoggedIn()) return undefined;
-    return `${this.environment.apiUrl()}Members/${id}`;
+    return this.memberService.getMemberUrl(id);
   });
 
   protected memberDetails = httpResource<MemberProfileDto>(() => {
     const id = this.currentUserId();
     if (!id || this.isOffline() || !this.isLoggedIn()) return undefined;
-    return `${this.environment.apiUrl()}Members/${id}/profile`;
+    return this.memberService.getMemberProfileUrl(id);
   });
 
   protected getReadPercentage(): number {

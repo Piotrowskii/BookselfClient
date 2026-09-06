@@ -1,8 +1,8 @@
 <ion-content class="ion-padding">
   
   @if (!isLoggedIn()) {
-    <div class="flex flex-col items-center justify-center h-full max-w-sm mx-auto text-center mt-20">
-      <ion-icon name="person-circle-outline" class="text-[80px]" style="color: var(--ion-color-medium)"></ion-icon>
+    <div class="flex flex-col items-center justify-center h-full max-w-sm mx-auto text-center my-auto">
+      <ion-icon name="person-circle-outline" class="text-8xl" style="color: var(--ion-color-medium)"></ion-icon>
       <h2 class="text-2xl font-bold mt-4">Dołącz do Bookself!</h2>
       <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">Załóż darmowe konto, aby uzyskać dostęp do pełnych możliwości aplikacji.</p>
       <ion-button expand="block" (click)="navigateToAuth()" class="w-full mt-6">
@@ -12,8 +12,8 @@
     </div>
   } 
   @else if (isOffline()) {
-    <div class="flex flex-col items-center justify-center h-full max-w-sm mx-auto text-center mt-20">
-      <ion-icon name="wifi-outline" class="text-[80px]" style="color: var(--ion-color-medium)"></ion-icon>
+    <div class="flex flex-col items-center justify-center h-full max-w-sm mx-auto text-center my-auto">
+      <ion-icon name="wifi-outline" class="text-8xl" style="color: var(--ion-color-medium)"></ion-icon>
       <h2 class="text-2xl font-bold mt-4">Brak połączenia</h2>
       <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">Sprawdź swoje połączenie z internetem, aby załadować profil.</p>
     </div>
@@ -25,7 +25,7 @@
       </div>
     } 
     @else if (memberInfo.error() || memberDetails.error()) {
-      <div class="flex flex-col items-center justify-center text-center mt-20">
+      <div class="flex flex-col items-center justify-center text-center my-auto h-full">
         <h2 class="text-xl font-bold" style="color: var(--ion-color-danger)">Błąd serwera</h2>
         <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">
           Nie udało się pobrać danych profilu. Spróbuj ponownie później.
@@ -52,7 +52,7 @@
               </div>
             </div>
             
-            <div class="flex flex-wrap items-center gap-3 mt-3 text-[10px]" style="color: var(--ion-color-medium)">
+            <div class="flex flex-wrap items-center gap-3 mt-3 text-xs" style="color: var(--ion-color-medium)">
               <div class="flex items-center gap-1">
                 <div class="w-2 h-2 rounded-full" style="background: var(--ion-color-success);"></div>
                 <span>Przeczytane ({{ details.readBooksCount }})</span>
@@ -67,75 +67,85 @@
 
           <div class="w-full flex flex-col gap-4">
             
-            @if (details.superFavourites.length > 0) {
-              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
-                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Super Ulubione</h3>
+            <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+              <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Super Ulubione</h3>
+              @if (details.superFavourites.length > 0) {
                 <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
                   @for (book of details.superFavourites; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
-                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                      <span class="text-xs line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
                     </div>
                   }
                 </div>
-              </div>
-            }
+              } @else {
+                <p class="text-sm italic py-2 m-0 text-center" style="color: var(--ion-color-medium)">Ten użytkownik nie ma jeszcze super ulubionych książek.</p>
+              }
+            </div>
 
-            @if (details.currentlyReading.length > 0) {
-              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
-                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Czytane teraz</h3>
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
-                  @for (book of details.currentlyReading; track book.id) {
-                    <div class="w-24 shrink-0 flex flex-col gap-1">
-                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
-                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (details.recentlyRead.length > 0) {
-              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
-                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio przeczytane</h3>
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
-                  @for (book of details.recentlyRead; track book.id) {
-                    <div class="w-24 shrink-0 flex flex-col gap-1">
-                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
-                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
-                    </div>
-                  }
-                </div>
-              </div>
-            }
-
-            @if (details.recentlyFavourited.length > 0) {
-              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
-                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio ulubione</h3>
+            <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+              <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ulubione</h3>
+              @if (details.recentlyFavourited.length > 0) {
                 <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
                   @for (book of details.recentlyFavourited; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
-                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                      <span class="text-xs line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
                     </div>
                   }
                 </div>
-              </div>
-            }
+              } @else {
+                <p class="text-sm italic py-2 m-0 text-center" style="color: var(--ion-color-medium)">Ten użytkownik nie ma jeszcze ulubionych książek.</p>
+              }
+            </div>
 
-            @if (details.recentlyAddedBooks.length > 0) {
-              <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
-                <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio dodane</h3>
+            <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+              <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Czytane teraz</h3>
+              @if (details.currentlyReading.length > 0) {
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.currentlyReading; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-xs line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p class="text-sm italic py-2 m-0 text-center" style="color: var(--ion-color-medium)">Ten użytkownik obecnie niczego nie czyta.</p>
+              }
+            </div>
+
+            <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+              <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio przeczytane</h3>
+              @if (details.recentlyRead.length > 0) {
+                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                  @for (book of details.recentlyRead; track book.id) {
+                    <div class="w-24 shrink-0 flex flex-col gap-1">
+                      <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
+                      <span class="text-xs line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <p class="text-sm italic py-2 m-0 text-center" style="color: var(--ion-color-medium)">Brak ostatnio przeczytanych książek.</p>
+              }
+            </div>
+
+            <div class="w-full rounded-xl p-4 shadow-sm" style="background: var(--ion-item-background);">
+              <h3 class="font-bold text-lg mb-3 border-b pb-2" style="border-color: var(--ion-color-light);">Ostatnio dodane</h3>
+              @if (details.recentlyAddedBooks.length > 0) {
                 <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
                   @for (book of details.recentlyAddedBooks; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [url]="book.coverUrl"></shared-book-cover>
-                      <span class="text-[10px] line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
+                      <span class="text-xs line-clamp-2 leading-tight mt-1" style="color: var(--ion-color-medium)">{{ book.title }}</span>
                     </div>
                   }
                 </div>
-              </div>
-            }
+              } @else {
+                <p class="text-sm italic py-2 m-0 text-center" style="color: var(--ion-color-medium)">Brak nowo dodanych książek.</p>
+              }
+            </div>
 
           </div>
         }
