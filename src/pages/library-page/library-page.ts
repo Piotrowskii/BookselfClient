@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { IonContent, ViewWillEnter, ViewDidLeave, IonIcon, IonSpinner, IonText } from "@ionic/angular/standalone";
 import { NgtCanvas } from "angular-three/dom";
 import { UiOverlay } from '../../features/library-view/ui-overlay/ui-overlay/ui-overlay';
@@ -7,6 +7,10 @@ import { progress } from 'angular-three-soba/loaders';
 import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
 import { BookshelfService } from '../../core/services/bookshelf-service';
+import { NgtFrameloop, NgtGLOptions } from 'angular-three';
+import * as THREE from 'three';
+import * as THREE_WG from 'three/webgpu';
+import WebGPU from 'three/addons/capabilities/WebGPU.js';
 
 @Component({
   selector: 'app-library-page',
@@ -16,31 +20,50 @@ import { BookshelfService } from '../../core/services/bookshelf-service';
 })
 export class LibraryPage {
   protected onDemandRendering = signal(false);
-  protected frameloop = computed(() => this.onDemandRendering() ? "demand" : "always");
   protected isLoaded = signal(false);
-  private loadingState = progress();
   private bookshelfService = inject(BookshelfService);
+
+  protected frameloop = signal<NgtFrameloop>('never');
+	protected glFactory: NgtGLOptions = (defaultOptions) => {
+
+    // WebGL if WebGpu is not available
+    if (!WebGPU.isAvailable()) {
+      const fallbackRenderer = new THREE.WebGLRenderer({
+        canvas: defaultOptions.canvas as HTMLCanvasElement,
+        antialias: true,
+      });
+      this.frameloop.set('always'); 
+      this.isLoaded.set(true);
+      return fallbackRenderer;
+    }
+
+    const renderer = new THREE_WG.WebGPURenderer({
+      canvas: defaultOptions.canvas as HTMLCanvasElement,
+      antialias: true,
+      forceWebGL: false,
+    });
+
+    renderer.init().then(() => {
+      this.frameloop.set('always');
+      this.isLoaded.set(true);
+    }).catch(err => {
+      console.error('Failed to initialize WebGPU renderer:', err);
+    });
+
+    return renderer as any;
+  };
 
   constructor() {
     addIcons({library});
-
-    // Loading screen
-    effect(() => {
-      if(!this.loadingState.active()){
-        setTimeout(() => {
-          this.isLoaded.set(true);
-        },200)
-      }
-    });
   }
 
   ionViewWillEnter(){
-    this.onDemandRendering.set(false);
+    this.frameloop.set('always');
     this.bookshelfService.onIonViewWillEnter();
   }
 
   ionViewDidLeave(){
-    this.onDemandRendering.set(true);
+    this.frameloop.set('demand');
   }
 
 }

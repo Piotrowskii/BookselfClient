@@ -104,7 +104,7 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
       </ngt-mesh>
 
       <!-- Title -->
-      @if(!isProp()){
+      <!-- @if(!isProp()){
         <ngt-group [rotation]="[0,0,PI/2]" [position]="[0, 0, (dimensions().depth / 2) + 0.01]" [scale]="1">
           <ngts-text [text]="displayedTitle()"
             [options]="{fontSize: 0.18, outlineWidth: 0.03, maxWidth: dimensions().height, 
@@ -121,7 +121,7 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
             >
           </ngts-text>
         </ngt-group>
-      }
+      } -->
     </ngt-group>
   `,
   styles: `

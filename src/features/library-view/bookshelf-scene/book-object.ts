@@ -11,7 +11,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
 @Component({
   selector: 'library-book-object',
   template: `
-    <ngt-mesh #bookMesh castShadow receiveShadow 
+    <ngt-group #bookMeshGroup castShadow receiveShadow 
       (pointerup)="onPointerUp($event)"
       (pointerdown)="onPointerDown($event)"
       (pointerleave)="onPointerLeave($event)"
@@ -24,7 +24,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
         [clippingPlanes]="clippingPlanes()"
       >
       </assets-simple-bookshelf-book>
-    </ngt-mesh>
+    </ngt-group>
   `,
   styles: `
   `,
@@ -39,7 +39,7 @@ export class BookObject {
 
   //public onBookSelection = output<ShelfBook>();
 
-  private mesh = viewChild.required<ElementRef<THREE.Mesh>>("bookMesh");
+  private meshGroup = viewChild.required<ElementRef<THREE.Group>>("bookMeshGroup");
   private animationFrameId: number | undefined;
   //to instantly set initial position
   private isInitialized = false;
@@ -61,7 +61,7 @@ export class BookObject {
 
   private animatePositionChange(){
     const targetPos = this.position();
-    const mesh = this.mesh().nativeElement;
+    const mesh = this.meshGroup().nativeElement;
 
     if(!this.isInitialized){
       mesh.position.set(targetPos.x, targetPos.y, targetPos.z);
