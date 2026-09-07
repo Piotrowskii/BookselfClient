@@ -3,6 +3,6 @@ export interface MemberFriendDto {
   displayName: string;
   imageUrl: string | null;
   description: string | null;
-  country: string;
+  countryCode: string | null;
   modifiedAt: string;
 }

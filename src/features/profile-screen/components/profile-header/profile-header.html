@@ -16,7 +16,7 @@
 
       <div class="flex flex-col flex-1 justify-center">
         <h2 class="text-2xl font-bold m-0">{{ member().displayName }}</h2>
-        @if(member().country; as countryCode){
+        @if(member().countryCode; as countryCode){
           <div class="flex flex-row items-center gap-2">
             <img [src]="'/assets/flags/' + countryCode.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm" slot="start"/>
             <p class="text-sm m-0 mt-1" style="color: var(--ion-color-medium)">{{ countryCode }}</p>

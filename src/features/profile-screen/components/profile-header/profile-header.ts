@@ -92,8 +92,8 @@ export class ProfileHeader {
     const countryList = this.countries.value();
       
     if (countryList && countryList.length > 0) {
-      if (user?.country) {
-        const found = countryList.find(c => c.code.toLowerCase() === user.country?.toLowerCase() || c.name.toLowerCase() === user.country?.toLowerCase());
+      if (user?.countryCode) {
+        const found = countryList.find(c => c.code.toLowerCase() === user.countryCode?.toLowerCase());
         if (found) {
           this.selectedCountry.set(found);
           this.editForm.country().value.set(found.name);
@@ -117,7 +117,7 @@ export class ProfileHeader {
     const payload: MemberUpdateDto = {
       displayName: currentFormValues.displayName.trim(),
       description: currentFormValues.description.trim(),
-      country: selectedCountry ? selectedCountry.code : null
+      countryCode: selectedCountry ? selectedCountry.code : null
     };
 
     this.memberService.updateMember(payload).subscribe({
