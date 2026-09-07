@@ -1,11 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 import { Environment } from '../../environments/environment.development';
+import { MemberUpdateDto } from '../interfaces/api/member-update-dto';
+import { HttpClient } from '@angular/common/http';
+import { MemberDto } from '../interfaces/api/member-dto';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MemberService {
   private environment = inject(Environment);
+  private http = inject(HttpClient);
 
   public getMemberUrl(id: string): string {
     return `${this.environment.apiUrl()}Members/${id}`;
@@ -13,5 +18,9 @@ export class MemberService {
 
   public getMemberProfileUrl(id: string): string {
     return `${this.environment.apiUrl()}Members/${id}/profile`;
+  }
+
+  public updateMember(updateDto: MemberUpdateDto): Observable<MemberDto>{
+    return this.http.put<MemberDto>(`${this.environment.apiUrl()}Members`,updateDto, { withCredentials: true } )
   }
 }

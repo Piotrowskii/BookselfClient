@@ -81,7 +81,7 @@ export class AuthScreen {
     validateHttp(schemaPath.displayName, {
       request: ({value}) => {
         const displayName = value().trim();
-        return `${this.env.apiUrl()}Account/check-username?displayName=${displayName}`;
+        return this.userService.checkUsernameAvailabilityUrl(displayName);
       },
       onSuccess: (response: boolean) => {
         return response ? null : {kind: 'displayNameTaken', message: 'Nazwa użytkownika jest zajęta'};
