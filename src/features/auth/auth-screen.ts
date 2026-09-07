@@ -217,7 +217,7 @@ export class AuthScreen {
       displayName: this.registerForm.displayName().value().trim(),
       email: this.registerForm.email().value().trim(),
       password: this.registerForm.password().value().trim(),
-      country: this.registerForm.selectedCountry().value()?.code ?? null
+      countryCode: this.registerForm.selectedCountry().value()?.code ?? null
     }
 
     this.userService.register(registerData).subscribe({
