@@ -1,0 +1,112 @@
+<div class="flex flex-col w-full">
+
+  <!-- Profile info -->
+  @if (!isEditing()) {
+    <div class="flex flex-row items-center gap-4 px-2">
+      
+     @if(member().imageUrl) {
+        <ion-avatar class="w-19 h-19" style="width: 76px; height: 76px; border: 3px solid var(--ion-color-light); flex-shrink: 0; background: var(--ion-color-step-100);">
+          <img [src]="member().imageUrl" alt="Avatar" />
+        </ion-avatar>
+      } @else {
+        <div class="w-19 h-19 shrink-0">
+          <app-user-placeholder class="block w-full h-full"></app-user-placeholder>
+        </div>
+      }
+
+      <div class="flex flex-col flex-1 justify-center">
+        <h2 class="text-2xl font-bold m-0">{{ member().displayName }}</h2>
+        @if(member().country; as countryCode){
+          <div class="flex flex-row items-center gap-2">
+            <img [src]="'/assets/flags/' + countryCode.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm" slot="start"/>
+            <p class="text-sm m-0 mt-1" style="color: var(--ion-color-medium)">{{ countryCode }}</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (member().description) {
+      <p class="mt-3 text-sm px-2 line-clamp-6" style="color: var(--ion-color-step-300)">{{ member().description }}</p>
+    }
+
+    <div class="flex w-full mt-4 gap-3">
+      <ion-button expand="block" class="flex-1" (click)="startEditing()">Edytuj</ion-button>
+      <ion-button expand="block" color="danger" class="flex-1" (click)="logout()">Wyloguj</ion-button>
+    </div>
+  }
+  <!-- Editing profile  --> 
+  @else {
+    <div class="w-full mt-4 flex flex-col gap-3">
+      
+      <div class="flex flex-col">
+
+        <!-- Display name -->
+        <ion-item class="rounded-xl" style="background: var(--ion-item-background);" lines="none">
+          <ion-input label="Nazwa użytkownika" labelPlacement="stacked" type="text" [formField]="editForm.displayName"></ion-input>
+        </ion-item>
+
+        @if (editForm.displayName().invalid() && editForm.displayName().dirty()) {
+          <div class="pt-1 pl-2">
+            <ion-text color="danger">
+              <p class="text-xs m-0">{{ editForm.displayName().errors()[0]?.message }}</p>
+            </ion-text>
+          </div>
+        }
+
+        @if (editForm.displayName().valid() && editForm.displayName().dirty() && !editForm.displayName().pending() && editForm.displayName().value()?.trim() !== member().displayName) {
+          <div class="pt-1 pl-2">
+            <ion-text color="success">
+              <p class="text-xs m-0">Nazwa użytkownika jest dostępna</p>
+            </ion-text>
+          </div>
+        }
+      </div>
+
+      <!-- Countries -->
+      <ion-item class="rounded-xl relative" style="background: var(--ion-item-background);" lines="none">
+        <ion-input label="Kraj" labelPlacement="stacked" type="text" [formField]="editForm.country" [disabled]="selectedCountry() !== null || countries.isLoading()">
+          @if (selectedCountry(); as country) {
+            <div slot="start" class="flex items-center mr-2 pt-1">
+              <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm shadow-sm" [alt]="country.name"/>
+            </div>
+          }
+        </ion-input>
+        
+        @if (selectedCountry()) {
+          <ion-button fill="clear" slot="end" (click)="clearCountrySelection()" style="pointer-events: auto;">
+            <ion-icon name="close-circle" slot="icon-only" color="medium" class="size-5"></ion-icon>
+          </ion-button>
+        }
+      </ion-item>
+
+      @if (filteredCountries().length > 0) {
+        <ion-list class="rounded-lg shadow-sm border mt-1 mb-2 overflow-hidden" style="background: var(--ion-item-background); border-color: var(--ion-color-step-200);" >
+          @for (country of filteredCountries(); track country.code) {
+            <ion-item button lines="none" (click)="selectAutocompleteCountry(country)">
+              <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm" slot="start"/>
+              <ion-label class="pl-2">{{ country.name }}</ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      <!-- Description -->
+      <ion-item class="rounded-xl" style="background: var(--ion-item-background);" lines="none">
+        <ion-textarea label="Opis" labelPlacement="stacked" [maxlength]="300" [formField]="editForm.description" [autoGrow]="true"></ion-textarea>
+      </ion-item>
+
+      <!-- Saving eror message -->
+      @if(formSavingError(); as msg){
+        <ion-text color="danger">
+          <p class="text-md text-center">{{msg}}</p>
+        </ion-text>
+      }
+
+      <div class="flex w-full mt-2 gap-3">
+        <ion-button expand="block" color="medium" class="flex-1" (click)="cancelEditing()">Anuluj</ion-button>
+        <ion-button expand="block" color="success" class="flex-1" (click)="saveProfile()" [disabled]="!editForm().valid() || editForm.displayName().pending()">Zapisz</ion-button>
+      </div>
+      
+    </div>
+  }
+</div>
