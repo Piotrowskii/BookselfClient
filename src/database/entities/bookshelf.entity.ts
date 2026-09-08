@@ -27,6 +27,7 @@ export class Bookshelf extends SyncEntity{
     entity.deletedAt = null;
     entity.syncStatus = SyncStatus.NotSynced;
 
+    entity.shelves = [];
     entity.name = props.name;
 
     return entity;

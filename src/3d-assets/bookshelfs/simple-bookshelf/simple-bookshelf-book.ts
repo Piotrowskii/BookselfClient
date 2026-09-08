@@ -114,6 +114,7 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
               whiteSpace: 'nowrap',
               outlineColor: '#000000',
               outlineOpacity: 1,
+              font: 'assets/fonts/open-sans/OpenSans-Regular.ttf',
               outlineBlur: 0.01,
               outlineOffsetX: 0.01,
               outlineOffsetY: -0.00,
