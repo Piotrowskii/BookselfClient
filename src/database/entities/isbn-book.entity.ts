@@ -55,6 +55,7 @@ export class IsbnBook {
     entity.language = props.language;
     entity.coverUrl = props.coverUrl;
     entity.authors = props.authors;
+    entity.memberBooks = [];
 
     return entity;
   }

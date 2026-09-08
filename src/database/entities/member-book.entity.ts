@@ -61,6 +61,7 @@ export class MemberBook extends SyncEntity{
     entity.deletedAt = null;
     entity.syncStatus = SyncStatus.NotSynced;
 
+    entity.shelfBooks = [];
     entity.favouriteStatus = props.favouriteStatus;
     entity.title = props.title;
     entity.authors = props.authors;
