@@ -11,6 +11,7 @@ import { UserService } from '../../../../core/services/user-service';
 import { httpResource } from '@angular/common/http';
 import { UserPlaceholder } from "../../../../shared/user-placeholder/user-placeholder";
 import { MemberService } from '../../../../core/services/member-service';
+import { allCountries } from '../../../../../public/assets/country-list';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -64,11 +65,11 @@ export class ProfileHeader {
     });
   });
 
-  protected countries = httpResource<CountryDto[]>(() => `${this.environment.apiUrl()}Countries`);
+  protected countries = allCountries;
 
   protected filteredCountries = computed(() => {
     const search = this.editForm.country().value()?.toLowerCase() || '';
-    const list = this.countries.value() || [];
+    const list = this.countries;
     if (this.selectedCountry()) return [];
     if (!search) return [];
     return list.filter(c => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search)).slice(0,5);
@@ -89,9 +90,9 @@ export class ProfileHeader {
     });
     this.selectedCountry.set(null);
 
-    const countryList = this.countries.value();
+    const countryList = this.countries;
       
-    if (countryList && countryList.length > 0) {
+    if (countryList.length > 0) {
       if (user?.countryCode) {
         const found = countryList.find(c => c.code.toLowerCase() === user.countryCode?.toLowerCase());
         if (found) {
