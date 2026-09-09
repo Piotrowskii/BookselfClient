@@ -12,6 +12,7 @@ import { InternetService } from '../../core/services/internet-service';
 import { LoginDto } from '../../core/interfaces/api/login-dto';
 import { RegisterDto } from '../../core/interfaces/api/register-dto';
 import { UserService } from '../../core/services/user-service';
+import { allCountries } from '../../../public/assets/country-list';
 
 export interface LoginModel {
   email: string;
@@ -90,13 +91,6 @@ export class AuthScreen {
         return {kind: 'displayNameTakenError', message: 'Błąd serwera podczas sprawdzania dostępności nazwy'};
       }
     });
-
-    // Checking for errors in getting countires
-    validate(schemaPath.selectedCountry, ({value}) => {
-      if (value() !== null) return null;
-      if (this.countries.error()) return {kind: 'countriesApiError', message: 'Błąd serwera podczas pobierania listy krajów'};
-      return null;
-    });
   });
 
   protected canSubmitForm = computed<boolean>(() => {
@@ -109,26 +103,20 @@ export class AuthScreen {
   })
 
 
-  protected countries = httpResource<CountryDto[]>(() => {
-    if (!this.internet.hasInternetConnection()) return undefined;
-    return { url: `${this.env.apiUrl()}Countries`}
-  });
+  protected countries = allCountries;
   protected detectedCountry = httpResource<CountryDto>(() => {
     if (!this.internet.hasInternetConnection()) return undefined;
     return { url: `${this.env.apiUrl()}Countries/detect`}
   });
   protected filteredCountries = computed(() => {
-    if(this.countries.error()) return [];
-
     const query = this.registerForm.country().value()?.toLowerCase() || '';
-    const countries = this.countries.value() || [];
 
     if (!query) return [];
 
     // don't show when selected
     if (this.registerForm.selectedCountry().value() !== null) return [];
 
-    return countries.filter((c) => c.name.toLowerCase().includes(query)).slice(0, 4);
+    return this.countries.filter((c) => c.name.toLowerCase().includes(query)).slice(0, 4);
   });
 
   constructor() {
@@ -137,10 +125,10 @@ export class AuthScreen {
     this.internet.manuallyRetryConnection();
 
     effect(() => {
-      if(this.detectedCountry.error() || this.countries.error()) return;
+      if(this.detectedCountry.error()) return;
 
       const detected = this.detectedCountry.value();
-      const allCountries = this.countries.value();
+      const allCountries = this.countries;
 
       if (detected && allCountries && !this.isLoginMode()) {
         const matchedCountry = allCountries.find((c) => c.code === detected.code);

@@ -64,7 +64,7 @@
 
       <!-- Countries -->
       <ion-item class="rounded-xl relative" style="background: var(--ion-item-background);" lines="none">
-        <ion-input label="Kraj" labelPlacement="stacked" type="text" [formField]="editForm.country" [disabled]="selectedCountry() !== null || countries.isLoading()">
+        <ion-input label="Kraj" labelPlacement="stacked" type="text" [formField]="editForm.country" [disabled]="selectedCountry() !== null">
           @if (selectedCountry(); as country) {
             <div slot="start" class="flex items-center mr-2 pt-1">
               <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm shadow-sm" [alt]="country.name"/>
