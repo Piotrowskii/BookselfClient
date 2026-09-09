@@ -130,7 +130,7 @@ export class AuthScreen {
       const detected = this.detectedCountry.value();
       const allCountries = this.countries;
 
-      if (detected && allCountries && !this.isLoginMode()) {
+      if (detected && !this.isLoginMode()) {
         const matchedCountry = allCountries.find((c) => c.code === detected.code);
 
         if (matchedCountry) {
