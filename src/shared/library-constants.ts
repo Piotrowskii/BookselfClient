@@ -28,5 +28,9 @@ export const LIBRARY_CONSTANTS = {
 
   get SHELF_TOTAL_DEPTH(): number{
     return this.SHELF_DEPTH + this.SHELF_DEPTH_GAP; 
+  },
+
+  getShelfWidth(bookWidth: number): number{
+    return ((this.SHELF_BOOK_GAP + this.BOOK_WIDTH) * bookWidth) - this.SHELF_BOOK_GAP;
   }
 }

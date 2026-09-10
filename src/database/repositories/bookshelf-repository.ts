@@ -26,6 +26,14 @@ export class BookshelfRepository {
     return bookshelves.map(({ id, name }) => ({ id, name }));
   }
 
+  getAllWithoutBooks(): Promise<Bookshelf[]>{
+    return this.repository.find(
+      {order: {
+        order: 'asc'
+      }}
+    );
+  }
+
   getOneWithBooks(id: string): Promise<Bookshelf | null>{
     return this.repository.findOne({
       where: {id: id},

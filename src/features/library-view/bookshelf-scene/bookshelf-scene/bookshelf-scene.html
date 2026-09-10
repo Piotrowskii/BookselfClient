@@ -2,7 +2,8 @@
 @if (this.bookshelfService.activeBookshelf(); as bookshelf) {
   <library-bookshelf-object [position]="{x: 0, y: 0.5, z: 0}" [bookshelf]="bookshelf"></library-bookshelf-object>
 }
-<ngt-group [position.x]="6.5" [position.z]="0.5">
+
+<ngt-group [position.x]="(activeBookshelfWidth() ?? 0)/2 + 2.5" [position.z]="0.5">
   <assets-simple-bookshelf-decoration-1 [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"></assets-simple-bookshelf-decoration-1>
 </ngt-group>
 

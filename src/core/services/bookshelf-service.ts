@@ -27,10 +27,10 @@ export class BookshelfService {
 
   public viewMode = signal(ViewMode.View);
   public availableBookshelves = resource({
-    loader: ({params}) => this.bookshelfRepository.getAllIdsAndNames()
+    loader: ({params}) => this.bookshelfRepository.getAllWithoutBooks()
   });
 
-  public selectedBookshelfId = signal<BookshelfIdAndName | undefined>(undefined);
+  public selectedBookshelfId = signal<string | undefined>(undefined);
   public selectedBookId = signal<string | undefined>(undefined);
   public selectedBook = computed(() => {
     const bookshelf = this.activeBookshelf();
@@ -55,7 +55,7 @@ export class BookshelfService {
   });
   private selectedBookshelf = resource({
     params: () => {
-      const id = this.selectedBookshelfId()?.id;
+      const id = this.selectedBookshelfId();
       return id !== undefined ? {id: id} : undefined;
     },
     loader: ({params}) => this.bookshelfRepository.getOneWithBooks(params.id)
@@ -71,7 +71,7 @@ export class BookshelfService {
       }
 
       if(this.selectedBookshelfId() === undefined){
-        this.selectedBookshelfId.set(bookshelves[0]);
+        this.selectedBookshelfId.set(bookshelves[0].id);
       }
     })
   }

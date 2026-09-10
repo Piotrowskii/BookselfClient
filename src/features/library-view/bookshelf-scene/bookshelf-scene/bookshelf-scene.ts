@@ -39,6 +39,11 @@ export class BookshelfScene {
   protected environment = inject(Environment);
   protected PARAMS = LIBRARY_CONSTANTS;
   protected lightTarget = new THREE.Object3D();
+  protected activeBookshelfWidth = computed(() => {
+    const bookshelf = this.bookshelfService.activeBookshelf();
+    if(!bookshelf) return undefined;
+    return this.PARAMS.getShelfWidth(bookshelf.bookWidth);
+  })
 
   constructor(){
     const camera = this.store.camera();
@@ -159,7 +164,7 @@ export class BookshelfScene {
       return;
     }
 
-    const shelfWidth = ((this.PARAMS.SHELF_BOOK_GAP + this.PARAMS.BOOK_WIDTH) * bookshelf.bookWidth) - this.PARAMS.SHELF_BOOK_GAP;
+    const shelfWidth = this.PARAMS.getShelfWidth(bookshelf.bookWidth);
 
     const vFov = THREE.MathUtils.degToRad(camera.fov);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
