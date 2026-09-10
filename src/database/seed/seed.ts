@@ -54,7 +54,9 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     id: bookshelfId,
     name: "My Main Bookshelf",
     updatedAt: now,
-    syncStatus: SyncStatus.NotSynced
+    syncStatus: SyncStatus.NotSynced,
+    order: 1,
+    bookWidth: 15
   });
   await bookshelfRepo.save(bookshelf);
 

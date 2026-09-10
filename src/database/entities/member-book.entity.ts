@@ -48,10 +48,10 @@ export class MemberBook extends SyncEntity{
 
   @ManyToOne(() => IsbnBook, b => b.memberBooks, { onDelete: 'SET NULL', nullable: true})
   @JoinColumn({ name: 'isbn' })
-  isbnBook?: IsbnBook | null;
+  isbnBook!: IsbnBook | null;
 
   @OneToMany(() => ShelfBook, sb => sb.memberBook, { cascade: ['soft-remove'] })
-  shelfBooks?: ShelfBook[];
+  shelfBooks!: ShelfBook[];
 
   static create(props: MemberBookProps): MemberBook{
     const entity = new MemberBook();

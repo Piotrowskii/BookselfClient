@@ -7,6 +7,8 @@ import { SyncStatus } from './enums/sync-status';
 
 type BookshelfProps = {
   name: string;
+  order: number;
+  bookWidth: number;
 };
 
 @Entity('Bookshelves')
@@ -15,6 +17,12 @@ export class Bookshelf extends SyncEntity{
   
   @Column({type: 'text', nullable: false})
   name!: string;
+
+  @Column({type: 'integer', nullable: false})
+  order!: number;
+
+  @Column({type: 'integer', nullable: false})
+  bookWidth!: number;
 
   @OneToMany(() => Shelf, s => s.bookshelf)
   shelves!: Shelf[];
@@ -29,6 +37,8 @@ export class Bookshelf extends SyncEntity{
 
     entity.shelves = [];
     entity.name = props.name;
+    entity.order = props.order;
+    entity.bookWidth = props.bookWidth;
 
     return entity;
   }
