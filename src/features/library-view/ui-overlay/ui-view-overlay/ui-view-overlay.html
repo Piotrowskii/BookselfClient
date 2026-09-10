@@ -1,17 +1,41 @@
 <div class="flex flex-col gap-2 fixed bottom-0 w-full pb-3 px-3">
-  @if (libraryService.selectedObject()){
+  <!-- Unselect book -->
+  @if(libraryService.selectedObject()){
     <div class="self-end">
       <ion-button class="normal-case pointer-events-auto" shape="round" (click)="unselectObject()" size="large">
         <ion-icon name="arrow-undo" slot="icon-only"></ion-icon>
       </ion-button>
     </div>
   }
-  @if (bookshelfService.selectedBook(); as book) {
+  <!-- Book card -->
+  @if(bookshelfService.selectedBook(); as book) {
     <div class="w-full self-center md:w-2/3 xl:w-2/4 2xl:w-2/5 flex items-center justify-center">
       <library-ui-book-card [book]="book.memberBook" class="min-w-full pointer-events-auto"></library-ui-book-card>
     </div>
   }
-  @else {
+
+  <!-- Active bookshelf -->
+  @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading()) && bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBookId() === undefined){
+    @let bookshelf = bookshelfService.activeBookshelf()!;
+
+    <div class="fixed top-4 left-0 w-full flex flex-row justify-center px-5">
+      <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" [disabled]="disablePreviousButton()" size="medium">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center px-2">
+        <ion-card-title class="line-clamp-1 truncate flex-1">{{bookshelf.name}}</ion-card-title>
+        <ion-button class="pointer-events-auto" size="small" color="success" shape="round" (click)="enableEditMode()">
+          <ion-icon name="pencil" slot="icon-only"></ion-icon>
+        </ion-button> 
+      </ion-card>
+      <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disalbeNextButton()" size="medium">
+        <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  }
+  <!-- TODO: add loading indicator when switching bookshelves + screen when you have no bookshelves -->
+  <!-- No bookshelves -->
+  @else if(!bookshelfService.activeBookshelf() || !bookshelfService.selectedBookshelf.hasValue()) {
     <div class="self-start">
       <ion-button class="size-16 normal-case pointer-events-auto" color="success" shape="round" (click)="enableEditMode()">
         <div>
@@ -20,19 +44,5 @@
         </div>
       </ion-button>
     </div>
-
-    @if(bookshelfService.activeBookshelf(); as bookshelf){
-      <div class="fixed top-4 left-0 w-full flex flex-row justify-center px-5">
-        <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" size="medium">
-          <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-        <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center">
-          <ion-card-title class="line-clamp-1 truncate px-2">{{bookshelf.name}}</ion-card-title>
-        </ion-card>
-        <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(1)" size="medium">
-          <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-      </div>
-    }
   }
 </div>

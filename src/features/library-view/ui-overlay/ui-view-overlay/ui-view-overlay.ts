@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { IonButton, IonIcon, IonCard, IonCardTitle } from '@ionic/angular/standalone';
 import { BookCard } from '../book-card/book-card';
@@ -17,6 +17,19 @@ import { SelectionType } from '../../../../enums/library/selection-type';
 export class UiViewOverlay {
   protected bookshelfService = inject(BookshelfService);
   protected libraryService = inject(LibraryService);
+  protected ViewMode = ViewMode;
+
+  protected disablePreviousButton = computed<boolean>(() => {
+    const bookshelf = this.bookshelfService.activeBookshelf();
+    if(!bookshelf) return false;
+    return bookshelf.order === 1;
+  });
+  protected disalbeNextButton = computed<boolean>(() => {
+    const bookshelf = this.bookshelfService.activeBookshelf();
+    const allBookshelves = this.bookshelfService.availableBookshelves;
+    if(!bookshelf || allBookshelves.error() || !allBookshelves.hasValue()) return false;
+    return bookshelf.order === allBookshelves.value().length;
+  });
 
   constructor(){
     addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline});

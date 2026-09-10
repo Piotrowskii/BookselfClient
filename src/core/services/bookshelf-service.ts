@@ -53,7 +53,7 @@ export class BookshelfService {
 
     return mode === ViewMode.View ? selected : active;
   });
-  private selectedBookshelf = resource({
+  public selectedBookshelf = resource({
     params: () => {
       const id = this.selectedBookshelfId();
       return id !== undefined ? {id: id} : undefined;

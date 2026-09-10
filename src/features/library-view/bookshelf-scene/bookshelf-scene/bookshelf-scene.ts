@@ -172,15 +172,25 @@ export class BookshelfScene {
     const bookshelfHeight = this.PARAMS.SHELF_SPACING * bookshelf.shelves.length + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
     const bookshelfWidth = shelfWidth + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
 
-    const distanceHeight = (bookshelfHeight / 2) / Math.tan(vFov / 2);
+    const uiTopPadding = 0.06;
+    const uiBottomPadding = 0;
+    const usableVerticalSpace = 1 - uiTopPadding - uiBottomPadding;
+
+    const requiredVisibleHeight = bookshelfHeight / usableVerticalSpace;
+
+    const distanceHeight = (requiredVisibleHeight / 2) / Math.tan(vFov / 2);
     const distanceWidth = (bookshelfWidth / 2) / Math.tan(hFov / 2);
 
-    const heightOffset = 1.2;
-    const distance = Math.max(distanceHeight, distanceWidth);
+    const heightOffset = 1.1; 
+    const finalDistance = Math.max(distanceHeight, distanceWidth) * heightOffset;
 
+    const actualVisibleHeight = 2 * finalDistance * Math.tan(vFov / 2);
 
-    this.libraryService.cameraPosition.set(new THREE.Vector3(0,bookshelfHeight/2, distance * heightOffset));
-    this.libraryService.cameraLookAt.set(new THREE.Vector3(0,bookshelfHeight/2, 0));
+    const verticalShift = actualVisibleHeight * (uiTopPadding - uiBottomPadding) / 2;
+    const targetY = (bookshelfHeight / 2) + verticalShift;
+    
+    this.libraryService.cameraPosition.set(new THREE.Vector3(0, targetY, finalDistance));
+    this.libraryService.cameraLookAt.set(new THREE.Vector3(0, targetY, 0));
   }
 
 }
