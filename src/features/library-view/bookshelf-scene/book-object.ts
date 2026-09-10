@@ -7,6 +7,22 @@ import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-booksh
 import { SelectionType } from "../../../enums/library/selection-type";
 import * as THREE from 'three';
 import { BookshelfService } from "../../../core/services/bookshelf-service";
+import seedrandom from "seedrandom";
+
+// materialUi 900 colors
+//const availableColors = [0xB71C1C, 0x880E4F, 0x4A148C, 0x311B92, 0x1A237E, 0x0D47A1, 0x01579B, 0x006064, 0x004D40, 0x1B5E20, 0x33691E, 0x827717, 0xF57F17, 0xFF6F00, 0xE65100, 0xBF360C, 0x3E2723, 0x212121, 0x263238];
+const availableColors = [
+  0x7F1D1D, 0x991B1B, 0x9F1239, 0x881337, // Reds
+  0x701A75, 0x86198F, 0x831843, // Pinks / magentas
+  0x581C87, 0x6B21A8, 0x4C1D95, 0x3730A3, // Purples
+  0x1E3A8A, 0x1E40AF, 0x1D4ED8, 0x164E63, 0x0C4A6E, 0x075985, // Blues
+  0x134E4A, 0x115E59, 0x155E75, // Teal
+  0x14532D, 0x166534, 0x365314, 0x3F6212, // Greens
+  0x4D4D0C, 0x713F12, 0x78350F, 0x854D0E, // Olives / yellows
+  0x7C2D12, 0x9A3412, 0x7F1D1D, 0x7C2D12, // Orange / rust
+  0x451A03, 0x3F1D0D, 0x422006, 0x3B2F2F, // Browns
+  0x292524, 0x27272A, 0x1C1917, 0x18181B, 0x1F2937, 0x1E293B, 0x263238, // Dark neutrals
+];
 
 @Component({
   selector: 'library-book-object',
@@ -22,6 +38,7 @@ import { BookshelfService } from "../../../core/services/bookshelf-service";
         [isSelected]="isSelected()"
         [title]="shelfBook().memberBook.bookTitle"
         [clippingPlanes]="clippingPlanes()"
+        [coverColor]="coverColor()"
       >
       </assets-simple-bookshelf-book>
     </ngt-mesh>
@@ -50,7 +67,19 @@ export class BookObject {
   protected bookshelfService = inject(BookshelfService);
   protected isSelected = computed(() => {
     return this.bookshelfService.selectedBook()?.id === this.shelfBook().id;
-  })
+  });
+  protected coverColor = computed(() => {
+    const seed = this.shelfBook().memberBook.isbnBook?.isbn ?? this.shelfBook().memberBook.title;
+    const rng = seedrandom(seed);
+
+
+    // const hue = Math.floor(rng() * 360);
+    // const saturation = 50 + Math.floor(rng() * 31); // 45–75%
+    // const lightness = 15 + Math.floor(rng() * 16); 
+
+    // return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
+    return availableColors[Math.floor(rng() * availableColors.length)];
+  });
 
   constructor(){
     effect(() => {

@@ -1,15 +1,4 @@
-import {
-  CUSTOM_ELEMENTS_SCHEMA,
-  Component,
-  ChangeDetectionStrategy,
-  inject,
-  resource,
-  afterNextRender,
-  effect,
-  viewChild,
-  ElementRef,
-  computed,
-} from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ChangeDetectionStrategy, inject, resource, afterNextRender, effect, viewChild, ElementRef, computed} from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
 import { NgtsGizmoHelper, NgtsGizmoViewport  } from 'angular-three-soba/gizmos';
@@ -170,11 +159,13 @@ export class BookshelfScene {
       return;
     }
 
+    const shelfWidth = ((this.PARAMS.SHELF_BOOK_GAP + this.PARAMS.BOOK_WIDTH) * bookshelf.bookWidth) - this.PARAMS.SHELF_BOOK_GAP;
+
     const vFov = THREE.MathUtils.degToRad(camera.fov);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
 
     const bookshelfHeight = this.PARAMS.SHELF_SPACING * bookshelf.shelves.length + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
-    const bookshelfWidth = this.PARAMS.SHELF_WIDTH + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
+    const bookshelfWidth = shelfWidth + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
 
     const distanceHeight = (bookshelfHeight / 2) / Math.tan(vFov / 2);
     const distanceWidth = (bookshelfWidth / 2) / Math.tan(hFov / 2);

@@ -5,7 +5,6 @@ export const LIBRARY_CONSTANTS = {
   BOOK_DEPTH_GAP: 0.1,
   BOOK_ANIMATION_SPEED: 10,
 
-  SHELF_BOOK_WIDTH: 15,
   SHELF_BOOK_GAP: 0.01,
   SHELF_HEIGHT: 0.25,
   SHELF_TOP_GAP: 0.3,
@@ -18,10 +17,6 @@ export const LIBRARY_CONSTANTS = {
   BOOKSHELF_THICKNESS: 0.5,
 
   CAMERA_BOOKSHELF_DISTANCE: 14,
-
-  get SHELF_WIDTH(): number{
-    return ((this.SHELF_BOOK_GAP + this.BOOK_WIDTH) * this.SHELF_BOOK_WIDTH) - this.SHELF_BOOK_GAP;
-  },
 
   get SHELF_SPACING(): number{
     return this.SHELF_HEIGHT + this.BOOK_HEIGHT + this.SHELF_TOP_GAP;

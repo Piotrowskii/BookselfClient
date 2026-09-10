@@ -135,6 +135,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
   public isSelected = input<boolean>(false);
   public title = input<string>("Tytuł");
   public isProp = input<boolean>(false);
+  public coverColor = input<number>(0);
   public clippingPlanes = input<THREE.Plane[]>([]);
 
   private randomColor = (() => {
@@ -161,13 +162,13 @@ export class SimpleBookshelfBook extends BookshelfPart {
     });
   })
   protected coverMaterial = computed(() => {
-    const color = this.randomColor;
+    const color = this.coverColor();
 
     if (this.isProp()) {
-      if (!propCoverMaterialCache.has(color)) {
-        propCoverMaterialCache.set(color, new THREE.MeshStandardMaterial({ color: color, roughness: 0.7 }));
+      if (!propCoverMaterialCache.has(this.randomColor)) {
+        propCoverMaterialCache.set(this.randomColor, new THREE.MeshStandardMaterial({ color: this.randomColor, roughness: 0.7 }));
       }
-      return propCoverMaterialCache.get(color)!;
+      return propCoverMaterialCache.get(this.randomColor)!;
     }
 
     const newPlanes = this.clippingPlanes();

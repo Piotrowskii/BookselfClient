@@ -29,7 +29,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       <!-- Shelf mesh -->
       <ngt-group #shelfAssetGroup>
         <assets-simple-bookshelf-shelf
-          [dimensions]="{width: PARAMS.SHELF_WIDTH, height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
+          [dimensions]="{width: width(), height: PARAMS.SHELF_HEIGHT, depth: PARAMS.SHELF_DEPTH}",
           [visible]="showShelfModel()"
           [depthGap]="PARAMS.BOOK_DEPTH_GAP"    
         >
@@ -40,7 +40,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       @if(bookshelfService.viewMode() === ViewMode.EditBookAdd){
         <library-box-highlighter 
           [isHoveringOver]="isHoveringOverHighlight()"
-          [dimensions]="{width: PARAMS.SHELF_WIDTH, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP), depth: PARAMS.SHELF_TOTAL_DEPTH}" 
+          [dimensions]="{width: width(), height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP), depth: PARAMS.SHELF_TOTAL_DEPTH}" 
           [position]="{x: 0, y:scrollBoxPositionY, z:0}"
           (onPointerEnter)="onHighlightEnter()"
           (onPointerLeave)="onHighlightLeave()"
@@ -56,7 +56,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       ){
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
-          [dimensions]="{width: PARAMS.SHELF_WIDTH * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
+          [dimensions]="{width: width() * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
           [treshold]="10"
           (scroll)="onShelfScroll($event)"
           >
@@ -83,7 +83,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       <!-- Overflow texts and index sign-->
       @if(enableBooksXMovement() && selectedBookIndex() !== undefined){
         @let leftOverflowText = getOverflowText(Math.abs(booksXOffset()), '←', true);
-        @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - PARAMS.SHELF_BOOK_WIDTH - Math.abs(booksXOffset()), '→', false);
+        @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - bookWidth() - Math.abs(booksXOffset()), '→', false);
         @let signText = getSignText(selectedBookIndex()!);
 
         <!-- index sign -->
@@ -93,14 +93,14 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
 
         <!-- Left overflow number sign -->
         @if(leftOverflowText !== undefined){
-          <ngt-group [position.y]="0" [position.x]="-PARAMS.SHELF_WIDTH/2 + ((leftOverflowText.length * 0.25)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+          <ngt-group [position.y]="0" [position.x]="-width()/2 + ((leftOverflowText.length * 0.25)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
             <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (leftOverflowText.length * 0.25), height: 0.05, depth: 0.5}" [text]="leftOverflowText"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 
         <!-- Right overflow number sign -->
         @if(rightOverflowText !== undefined){
-          <ngt-group [position.y]="0" [position.x]="PARAMS.SHELF_WIDTH/2 - ((rightOverflowText.length * 0.26)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+          <ngt-group [position.y]="0" [position.x]="width()/2 - ((rightOverflowText.length * 0.26)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
             <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (rightOverflowText.length * 0.26), height: 0.05, depth: 0.5}" [text]="rightOverflowText"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
@@ -116,16 +116,20 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
 })
 export class ShelfObject {
   public shelf = input.required<Shelf>();
+  public bookWidth = input.required<number>();
+  public width = input.required<number>();
   public position = input.required<Position3D>();
   public showShelfModel = input(true);
 
   protected Math = Math;
   protected PI = Math.PI;
   protected ViewMode = ViewMode;
-  protected environment = inject(Environment);
-  protected shelfAssetGroup = viewChild.required<ElementRef<THREE.Group>>('shelfAssetGroup');
-  protected bookshelfService = inject(BookshelfService);
   protected PARAMS = LIBRARY_CONSTANTS;
+  
+  protected environment = inject(Environment);
+  protected bookshelfService = inject(BookshelfService);
+
+  protected shelfAssetGroup = viewChild.required<ElementRef<THREE.Group>>('shelfAssetGroup');
   protected sortedBooks = computed(() => {
     return [...this.shelf().shelfBooks].sort((a,b) => a.order - b.order);
   })
@@ -141,7 +145,7 @@ export class ShelfObject {
     return this.bookshelfService.highlightedShelfId() === this.shelf().id;
   });
   protected enableBooksXMovement = computed(() => {
-    return this.shelf().shelfBooks.length > this.PARAMS.SHELF_BOOK_WIDTH;
+    return this.shelf().shelfBooks.length > this.bookWidth();
   })
   protected booksXOffset = signal(0); //number of books
   protected booksPositionXOffset = computed(() => {
@@ -149,7 +153,7 @@ export class ShelfObject {
   })
   protected bookClippingPlanes = computed<THREE.Plane[]>(() => {
     const posX = this.shelfAssetGroup().nativeElement.getWorldPosition(new THREE.Vector3()).x;
-    const offset = this.PARAMS.SHELF_WIDTH / 2;
+    const offset = this.width() / 2;
 
     return [
       new THREE.Plane(new THREE.Vector3(-1, 0, 0), posX + offset),
@@ -162,7 +166,7 @@ export class ShelfObject {
 
   //WORKS ON LOCAL COORDINATES BECAUSE BOOK IS INSIDE THE SHELF MESH
   get bookStartPositionX() {
-    return -this.PARAMS.SHELF_WIDTH / 2 + this.PARAMS.BOOK_WIDTH / 2;
+    return -this.width() / 2 + this.PARAMS.BOOK_WIDTH / 2;
   }
 
   get bookPositionY() {
@@ -206,7 +210,7 @@ export class ShelfObject {
   }
 
   protected getBookPositionZ(index: number): number{
-    const isAtTheEnd = (index === Math.abs(this.booksXOffset())) || ((index + 1) + this.booksXOffset() === this.PARAMS.SHELF_BOOK_WIDTH);
+    const isAtTheEnd = (index === Math.abs(this.booksXOffset())) || ((index + 1) + this.booksXOffset() === this.bookWidth());
     const isLastOrFirstBook = index === 0 || index === this.shelf().shelfBooks.length - 1;
 
     //Editing book order
@@ -265,13 +269,13 @@ export class ShelfObject {
     const visualIndex = currentIndex + this.booksXOffset();
 
     // left scroll
-    const rightThreshold = this.PARAMS.SHELF_BOOK_WIDTH - startOffsetPoint;
+    const rightThreshold = this.bookWidth() - startOffsetPoint;
     let overflow = visualIndex - rightThreshold;
 
     if (overflow > 0) {
-      const isOverflowGoingOver = this.PARAMS.SHELF_BOOK_WIDTH + Math.abs(this.booksXOffset()) + overflow > this.shelf().shelfBooks.length;
+      const isOverflowGoingOver = this.bookWidth() + Math.abs(this.booksXOffset()) + overflow > this.shelf().shelfBooks.length;
       if(isOverflowGoingOver){
-        overflow = this.shelf().shelfBooks.length - this.PARAMS.SHELF_BOOK_WIDTH - Math.abs(this.booksXOffset());
+        overflow = this.shelf().shelfBooks.length - this.bookWidth() - Math.abs(this.booksXOffset());
       }
       this.booksXOffset.update((x) => x - overflow);
     }
@@ -292,8 +296,8 @@ export class ShelfObject {
 
   clampBookXOffset(){
     const value = this.booksXOffset();
-    if(Math.abs(value) + this.PARAMS.SHELF_BOOK_WIDTH > this.shelf().shelfBooks.length){
-      this.booksXOffset.set((this.shelf().shelfBooks.length - this.PARAMS.SHELF_BOOK_WIDTH) * -1);
+    if(Math.abs(value) + this.bookWidth() > this.shelf().shelfBooks.length){
+      this.booksXOffset.set((this.shelf().shelfBooks.length - this.bookWidth()) * -1);
     }
     else if(this.booksXOffset() > 0){
       this.booksXOffset.set(0);
