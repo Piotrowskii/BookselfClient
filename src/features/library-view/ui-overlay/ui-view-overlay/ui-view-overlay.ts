@@ -1,16 +1,16 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
-import { IonButton, IonIcon, IonCard, IonCardTitle } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent } from '@ionic/angular/standalone';
 import { BookCard } from '../book-card/book-card';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, arrowForwardOutline, arrowUndo, pencil } from 'ionicons/icons';
+import { addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, pencil } from 'ionicons/icons';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
 
 @Component({
   selector: 'library-ui-view-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle],
+  imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle, IonCardContent],
   templateUrl: './ui-view-overlay.html',
   styleUrl: './ui-view-overlay.css',
 })
@@ -18,6 +18,8 @@ export class UiViewOverlay {
   protected bookshelfService = inject(BookshelfService);
   protected libraryService = inject(LibraryService);
   protected ViewMode = ViewMode;
+
+  protected showAddBookshelfForm = signal(false);
 
   protected disablePreviousButton = computed<boolean>(() => {
     const bookshelf = this.bookshelfService.activeBookshelf();
@@ -32,7 +34,7 @@ export class UiViewOverlay {
   });
 
   constructor(){
-    addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline});
+    addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline, addOutline});
   }
 
   enableEditMode(){

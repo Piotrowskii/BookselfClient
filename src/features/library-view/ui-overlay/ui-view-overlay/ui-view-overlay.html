@@ -28,21 +28,27 @@
           <ion-icon name="pencil" slot="icon-only"></ion-icon>
         </ion-button> 
       </ion-card>
-      <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disalbeNextButton()" size="medium">
+      <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disalbeNextButton()" size="medium">
         <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </div>
   }
-  <!-- TODO: add loading indicator when switching bookshelves + screen when you have no bookshelves -->
   <!-- No bookshelves -->
-  @else if(!bookshelfService.activeBookshelf() || !bookshelfService.selectedBookshelf.hasValue()) {
-    <div class="self-start">
-      <ion-button class="size-16 normal-case pointer-events-auto" color="success" shape="round" (click)="enableEditMode()">
-        <div>
-          <ion-icon name="pencil" class="size-6"></ion-icon>
-          <p class="text-md">Edytuj</p>
-        </div>
-      </ion-button>
+  @else if(!bookshelfService.activeBookshelf()) {
+    <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <ion-card class="p-4">
+        <ion-card-title>Witaj w swojej bibliotece</ion-card-title>
+        <ion-card-content>
+          <div class="flex flex-row">
+            <p>Dodaj swój pierwszy regał i zacznij torzyć własną bibliotekę</p>
+            <div class="w-full flex items-center justify-center">
+              <ion-button class="pointer-events-auto size-16" shape="round" color="success" size="large" (click)="showAddBookshelfForm.set(true)">
+                <ion-icon name="add-outline" class="size-10" slot="icon-only"></ion-icon>
+              </ion-button>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
     </div>
   }
 </div>

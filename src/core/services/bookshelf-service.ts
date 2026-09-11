@@ -47,7 +47,7 @@ export class BookshelfService {
 
   //Bookshelves
   public activeBookshelf = computed(() => {
-    const selected = this.selectedBookshelf.value();
+    const selected = this.selectedBookshelf.hasValue() ? this.selectedBookshelf.value() : undefined;
     const active = this.activeEditBookshelf();
     const mode = this.viewMode();
 
@@ -339,7 +339,7 @@ export class BookshelfService {
     await this.bookshelfRepository.softRemoveWithShelvesAndShelfbooks(bookshelf.id);
 
     const allBookshelves = this.availableBookshelves;
-    if(!allBookshelves.error() || allBookshelves.hasValue()){
+    if(allBookshelves.hasValue()){
       const value = allBookshelves.value();
       const currentOrder = bookshelf.order;
 
