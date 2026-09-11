@@ -17,7 +17,7 @@ export class MemberBookRepository {
     return await this.repository.save(book);
   }
 
-  public async removeWithShelfBooks(bookId: string): Promise<void>{
+  public async softRemoveWithShelfBooks(bookId: string): Promise<void>{
     const book = await this.repository.findOne({
       where: {id: bookId},
       relations: ['shelfBooks']

@@ -173,7 +173,7 @@ export class BookshelfScene {
     const bookshelfWidth = shelfWidth + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
 
     const uiTopPadding = 0.06;
-    const uiBottomPadding = 0;
+    const uiBottomPadding = 0.02;
     const usableVerticalSpace = 1 - uiTopPadding - uiBottomPadding;
 
     const requiredVisibleHeight = bookshelfHeight / usableVerticalSpace;

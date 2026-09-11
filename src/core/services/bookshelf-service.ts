@@ -331,6 +331,28 @@ export class BookshelfService {
     return topShelf;
   }
 
+  async deleteCurrentBookshelf(){
+    const bookshelf = this.activeEditBookshelf();
+    if(!bookshelf) return undefined;
+
+    await this.bookshelfRepository.decrementOrderAbove(bookshelf.order);
+    await this.bookshelfRepository.softRemoveWithShelvesAndShelfbooks(bookshelf.id);
+
+    const allBookshelves = this.availableBookshelves;
+    if(!allBookshelves.error() || allBookshelves.hasValue()){
+      const value = allBookshelves.value();
+      const currentOrder = bookshelf.order;
+
+      const nextBookshelf = value?.find(b => b.order === currentOrder + 1);
+      const previousBookshelf = value?.find(b => b.order === currentOrder - 1);
+
+      this.selectedBookshelfId.set(previousBookshelf?.id ?? nextBookshelf?.id ?? undefined);
+    }
+
+    this.availableBookshelves.reload();
+    this.quitEditMode();
+  }
+
   private updateShelfAdd(bookshelf: Bookshelf): Bookshelf{
     return produce(bookshelf, draft => {
       const newShelfOrder = draft.shelves.length > 0 ? Math.max(...draft.shelves.map(s => s.order)) + 1 : 1;

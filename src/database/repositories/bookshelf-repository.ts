@@ -1,7 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AppDataSource } from '../datasources/AppDataSource';
-import { Repository } from 'typeorm';
+import { IsNull, MoreThan, Not, Repository } from 'typeorm';
 import { Bookshelf } from '../entities/bookshelf.entity';
+import { Shelf } from '../entities/shelf.entity';
+import { ShelfBook } from '../entities/shelf-book.entity';
+import { MemberBook } from '../entities/member-book.entity';
 
 @Injectable({
   providedIn: 'root',
@@ -13,17 +16,6 @@ export class BookshelfRepository {
 
   getAll(): Promise<Bookshelf[]> {
     return this.repository.find();
-  }
-
-  async getAllIdsAndNames(): Promise<BookshelfIdAndName[]>{
-    const bookshelves = await this.repository.find({
-      select: {
-        name: true,
-        id: true,
-      }
-    });
-
-    return bookshelves.map(({ id, name }) => ({ id, name }));
   }
 
   getAllWithoutBooks(): Promise<Bookshelf[]>{
@@ -44,5 +36,35 @@ export class BookshelfRepository {
         'shelves.shelfBooks.memberBook.isbnBook',
       ]
     });
+  }
+  
+  async softRemoveWithShelvesAndShelfbooks(id: string): Promise<void>{
+    const bookshelf = await this.repository.findOne({
+      where: {id: id},
+      relations: [
+        'shelves',
+        'shelves.shelfBooks'
+      ]
+    });
+
+    if(bookshelf){
+      await this.repository.softRemove(bookshelf);
+    }
+  }
+
+  async decrementOrderAbove(deletedOrder: number): Promise<void> {
+    const bookshelvesToUpdate = await this.repository.find({
+      where: { order: MoreThan(deletedOrder) }
+    });
+
+    if (bookshelvesToUpdate.length === 0) {
+      return;
+    }
+
+    for (const bookshelf of bookshelvesToUpdate) {
+      bookshelf.order -= 1;
+    }
+
+    await this.repository.save(bookshelvesToUpdate);
   }
 }

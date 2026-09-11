@@ -18,7 +18,7 @@
   @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading()) && bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBookId() === undefined){
     @let bookshelf = bookshelfService.activeBookshelf()!;
 
-    <div class="fixed top-4 left-0 w-full flex flex-row justify-center px-5">
+    <div class="fixed top-3 left-0 w-full flex flex-row justify-center px-5">
       <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" [disabled]="disablePreviousButton()" size="medium">
         <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
       </ion-button>

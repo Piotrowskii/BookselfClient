@@ -25,7 +25,7 @@ export class Shelf extends SyncEntity{
   @JoinColumn({ name: 'bookshelfId' })
   bookshelf!: Bookshelf;
 
-  @OneToMany(() => ShelfBook, sb => sb.shelf)
+  @OneToMany(() => ShelfBook, sb => sb.shelf, { cascade: ['soft-remove'] })
   shelfBooks!: ShelfBook[];
 
 

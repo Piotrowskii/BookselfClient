@@ -65,7 +65,7 @@ export class SelectedBookModal {
 
   async onDelete(){
     const book = this.book();
-    await this.memberBookRepo.removeWithShelfBooks(book.id);
+    await this.memberBookRepo.softRemoveWithShelfBooks(book.id);
     this.onDbChange.emit();
     this.onClose.emit();
   }
