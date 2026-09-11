@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, ChangeDetectionStrategy, inject, resource, afterNextRender, effect, viewChild, ElementRef, computed} from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ChangeDetectionStrategy, inject, resource, afterNextRender, effect, viewChild, ElementRef, computed, untracked} from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
 import { NgtsGizmoHelper, NgtsGizmoViewport  } from 'angular-three-soba/gizmos';
@@ -12,19 +12,12 @@ import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs
 import { Environment } from '../../../../environments/environment.development';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { SelectionType } from '../../../../enums/library/selection-type';
-
+import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 
 
 @Component({
   selector: 'library-bookshelf-scene',
-  imports: [
-    NgtArgs,
-    NgtsEnvironment,
-    NgtsGizmoHelper,
-    BookshelfObject,
-    SimpleBookshelfDecoration1,
-    SimpleBookshelfBackgroundScene,
-  ],
+  imports: [NgtArgs, NgtsEnvironment, NgtsGizmoHelper, BookshelfObject, SimpleBookshelfDecoration1, SimpleBookshelfBackgroundScene],
   templateUrl: './bookshelf-scene.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,30 +61,39 @@ export class BookshelfScene {
       }
     });
 
-    this.setStartCameraPosition();
+    this.setStartCameraPosition(this.bookshelfService.activeBookshelf());
 
+    // Camera movement
     effect(() => {
       const pos = this.libraryService.selectedObjectPosition();
       const selected = this.libraryService.selectedObject();
+      const bookshelf = this.bookshelfService.activeBookshelf();
 
-      if(pos === undefined || selected === undefined){
-        this.setStartCameraPosition();
-        return;
-      }
+      untracked(() => {
+        if(pos === undefined || selected === undefined){
+          this.setStartCameraPosition(bookshelf);
+          return;
+        }
 
-      switch(selected.type){
-        case SelectionType.Book:
-          const coords = this.getCameraCoordinatesForObject(selected.object, 1, 0.35);
-          if(coords){
-            this.libraryService.cameraPosition.set(coords.position.add(new THREE.Vector3(0,1.5,0))); //small offsets for more 'cinematic' look ig
-            this.libraryService.cameraLookAt.set(coords.lookAt.add(new THREE.Vector3(0,-1.5,0)));
-          }
-          break;
-        default:
-          this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
-          this.libraryService.cameraLookAt.set(pos);
-          break;
-      }
+        switch(selected.type){
+          case SelectionType.Book:
+            const coords = this.getCameraCoordinatesForObject(selected.object, 1, 0.35);
+
+            if(coords){
+              const newCameraPosition = coords.position.add(new THREE.Vector3(0,1.5,0)); //small offsets for more 'cinematic' look ig
+              const newCameraLookAt = coords.lookAt.add(new THREE.Vector3(0,-1.5,0));
+              if(newCameraPosition.equals(this.libraryService.cameraPosition())) return;
+
+              this.libraryService.cameraPosition.set(newCameraPosition);
+              this.libraryService.cameraLookAt.set(newCameraLookAt);
+            }
+            break;
+          default:
+            this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
+            this.libraryService.cameraLookAt.set(pos);
+            break;
+        }
+      })
     });
   }
 
@@ -155,8 +157,7 @@ export class BookshelfScene {
 
   // If this ever get's changed to calculations based on real 3d object width and height
   // remember to exclude ScrollBoxHelper from calculations
-  setStartCameraPosition(){
-    const bookshelf = this.bookshelfService.activeBookshelf();
+  setStartCameraPosition(bookshelf: Bookshelf | null | undefined){
     const camera = this.store.camera();
     if (bookshelf === null || bookshelf === undefined || !(camera instanceof THREE.PerspectiveCamera)){
       this.libraryService.cameraPosition.set(new THREE.Vector3(0,8,12));
