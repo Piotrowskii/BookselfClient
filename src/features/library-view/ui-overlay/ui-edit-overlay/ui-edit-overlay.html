@@ -76,7 +76,7 @@
       </div>
 
       <!-- adding books -->
-      <library-ui-add-shelf-books-sheet [isOpen]="isAddBooksOpen()" (toggle)="onAddBooksToggle($event)" class="z-50"></library-ui-add-shelf-books-sheet>
+      <library-ui-add-shelf-books-sheet [bookshelfId]="bookshelfService.activeBookshelf()?.id" [isOpen]="isAddBooksOpen()" (toggle)="onAddBooksToggle($event)" class="z-50"></library-ui-add-shelf-books-sheet>
 
       <!-- Adding/removing shelves -->
       <div class="fixed right-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 py-2 pr-1 pl-2 rounded-l-3xl">
