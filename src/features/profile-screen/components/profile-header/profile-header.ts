@@ -4,11 +4,13 @@ import { form, FormField, required, debounce, validateHttp } from '@angular/form
 import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular/standalone'; 
 import { addIcons } from 'ionicons'; 
 import { person, closeCircle } from 'ionicons/icons'; 
+import { forkJoin, of, Observable } from 'rxjs';
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
 import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-dto'; 
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
+import { MemberService } from '../../../../core/services/member-service';
 import { httpResource } from '@angular/common/http';
 import { UserPlaceholder } from "../../../../shared/user-placeholder/user-placeholder";
 
@@ -25,11 +27,23 @@ export class ProfileHeader {
   private http = inject(HttpClient);
   private environment = inject(Environment);
   private userService = inject(UserService);
+  private memberService = inject(MemberService);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
 
   private countryInitialized = false;
+
+  // Stany dodane do obsługi zdjęcia i podglądu
+  protected selectedPhotoFile = signal<File | null>(null);
+  protected photoPreviewUrl = signal<string | null>(null);
+  protected photoRemoved = signal<boolean>(false);
+
+  protected currentPreviewUrl = computed(() => {
+    if (this.photoPreviewUrl()) return this.photoPreviewUrl();
+    if (this.photoRemoved()) return null;
+    return this.member()?.imageUrl;
+  });
 
   protected editModel = signal<MemberUpdateDto>({
     displayName: '',
@@ -98,12 +112,20 @@ export class ProfileHeader {
       country: user.country || ''
     });
     
+    // Reset stanów zdjęcia przy otwieraniu edycji
+    this.selectedPhotoFile.set(null);
+    this.photoPreviewUrl.set(null);
+    this.photoRemoved.set(false);
+
     this.selectedCountry.set(null);
     this.countryInitialized = false;
     this.isEditing.set(true);
   }
 
   protected cancelEditing(): void {
+    this.selectedPhotoFile.set(null);
+    this.photoPreviewUrl.set(null);
+    this.photoRemoved.set(false);
     this.isEditing.set(false);
   }
 
@@ -115,8 +137,27 @@ export class ProfileHeader {
       country: this.selectedCountry() ? this.selectedCountry()!.code : currentFormValues.country
     };
 
-    this.http.put(`${this.environment.apiUrl()}Members`, payload).subscribe({
-      next: () => {
+    const textUpdate$ = this.http.put(`${this.environment.apiUrl()}Members`, payload);
+
+    let photoUpdate$: Observable<MemberDto | null> = of(null);
+    if (this.selectedPhotoFile()) {
+      photoUpdate$ = this.memberService.uploadPhoto(this.selectedPhotoFile());
+    } else if (this.photoRemoved()) {
+      photoUpdate$ = this.memberService.uploadPhoto(null);
+    }
+
+    forkJoin([textUpdate$, photoUpdate$]).subscribe({
+      next: ([_, updatedPhotoResponse]) => {
+        if (updatedPhotoResponse !== null) {
+          const currentUser = this.userService.currentUser();
+          if (currentUser) {
+            this.userService.currentUser.set({
+              ...currentUser,
+              imageUrl: updatedPhotoResponse.imageUrl
+            });
+          }
+        }
+
         this.isEditing.set(false);
         this.profileUpdated.emit();
       },
@@ -136,5 +177,23 @@ export class ProfileHeader {
   protected clearCountrySelection(): void {
     this.editForm.country().value.set(''); 
     this.selectedCountry.set(null); 
+  }
+
+  protected onPhotoSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      this.selectedPhotoFile.set(file);
+      this.photoRemoved.set(false);
+
+      const objectUrl = URL.createObjectURL(file);
+      this.photoPreviewUrl.set(objectUrl);
+    }
+    event.target.value = '';
+  }
+
+  protected removePhoto(): void {
+    this.selectedPhotoFile.set(null);
+    this.photoPreviewUrl.set(null);
+    this.photoRemoved.set(true);
   }
 }
