@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, input } from "@angular/core";
 import { NgtThreeEvent } from "angular-three";
 import { LIBRARY_CONSTANTS } from "../../../shared/library-constants";
 import * as THREE from 'three';
@@ -22,32 +22,32 @@ import { SimpleBookshelfTop } from "../../../3d-assets/bookshelfs/simple-bookshe
 
       <!-- Back -->
       <ngt-group [position.x]="backPosition.x" [position.y]="backPosition.y" [position.z]="backPosition.z">
-        <assets-simple-bookshelf-back [dimensions]="{ width: PARAMS.SHELF_WIDTH, height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS}" >
+        <assets-simple-bookshelf-back [dimensions]="{ width: shelfWidth(), height: backHeight, depth: PARAMS.BOOKSHELF_THICKNESS}" >
         </assets-simple-bookshelf-back>
       </ngt-group>
         
 
       <!-- Left -->
       <ngt-group [position.x]="leftPosition.x" [position.y]="leftPosition.y" [position.z]="leftPosition.z">
-        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}">
+        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP/2">
         </assets-simple-bookshelf-side>
       </ngt-group>
 
       <!-- Right -->
       <ngt-group [position.x]="rightPosition.x" [position.y]="rightPosition.y" [position.z]="rightPosition.z">
-        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}">
+        <assets-simple-bookshelf-side [dimensions]="{ width: PARAMS.BOOKSHELF_THICKNESS, height: backHeight, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP/2">
         </assets-simple-bookshelf-side>
       </ngt-group>
 
       <!-- Top -->
       <ngt-group [position.x]="topPosition.x" [position.y]="topPosition.y" [position.z]="topPosition.z">
-        <assets-simple-bookshelf-top [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}">
+        <assets-simple-bookshelf-top [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP" [sidesThickness]="PARAMS.BOOKSHELF_THICKNESS">
         </assets-simple-bookshelf-top>
       </ngt-group>
 
       <!-- Bottom -->
       <ngt-group [position.x]="bottomPosition.x" [position.y]="bottomPosition.y" [position.z]="bottomPosition.z">
-        <assets-simple-bookshelf-bottom [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}">
+        <assets-simple-bookshelf-bottom [dimensions]="{ width: topWidth, height: PARAMS.BOOKSHELF_THICKNESS, depth: sidesDepth}" [bevelDepth]="PARAMS.SHELF_DEPTH_GAP" [sidesThickness]="PARAMS.BOOKSHELF_THICKNESS">
         </assets-simple-bookshelf-bottom>
       </ngt-group>
 
@@ -56,6 +56,8 @@ import { SimpleBookshelfTop } from "../../../3d-assets/bookshelfs/simple-bookshe
           [position]="{x: 0, y: i * PARAMS.SHELF_SPACING, z: -PARAMS.SHELF_DEPTH_GAP}"
           [shelf]="shelf"
           [showShelfModel]="i !== 0 ? true : false"
+          [bookWidth]="bookshelf().bookWidth"
+          [width]="shelfWidth()"
         >
         </library-shelf-object>
       }
@@ -73,6 +75,10 @@ export class BookshelfObject {
 
   protected PARAMS = LIBRARY_CONSTANTS;
   protected material = new THREE.MeshStandardMaterial({color: 0xFC7100});
+
+  protected shelfWidth = computed(() => {
+    return ((this.PARAMS.SHELF_BOOK_GAP + this.PARAMS.BOOK_WIDTH) * this.bookshelf().bookWidth) - this.PARAMS.SHELF_BOOK_GAP;
+  });
 
   protected get leftPosition(): Position3D {
     return {x: this.leftPositionX, y: this.sidesPositionY, z: this.leftPositionZ}
@@ -108,7 +114,7 @@ export class BookshelfObject {
   }
 
   get leftPositionX(): number{
-    return -this.PARAMS.SHELF_WIDTH/2 - this.PARAMS.BOOKSHELF_THICKNESS/2;
+    return -this.shelfWidth()/2 - this.PARAMS.BOOKSHELF_THICKNESS/2;
   }
 
   get leftPositionZ(): number{
@@ -116,7 +122,7 @@ export class BookshelfObject {
   }
 
   get topWidth(): number{
-    return this.PARAMS.SHELF_WIDTH + this.PARAMS.BOOKSHELF_THICKNESS*2;
+    return this.shelfWidth() + this.PARAMS.BOOKSHELF_THICKNESS*2;
   }
 
   get topPositionY(): number{

@@ -27,6 +27,7 @@ export class MainScene {
     afterNextRender(() => {
       this.applySoftShadows();
       this.setInitialCameraSettings();
+      this.turnOnClipping();
     });
 
     effect(() => {
@@ -74,5 +75,10 @@ export class MainScene {
   changeCameraSpeed(speed: number){
     const controls = this.cameraControls().controls();
     controls.smoothTime = speed;
+  }
+
+  turnOnClipping(){
+    const gl = this.store.gl();
+    gl.localClippingEnabled = true;
   }
 }

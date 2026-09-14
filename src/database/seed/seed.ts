@@ -54,7 +54,9 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     id: bookshelfId,
     name: "My Main Bookshelf",
     updatedAt: now,
-    syncStatus: SyncStatus.NotSynced
+    syncStatus: SyncStatus.NotSynced,
+    order: 1,
+    bookWidth: 15
   });
   await bookshelfRepo.save(bookshelf);
 
@@ -75,12 +77,12 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
   const memberBooks: MemberBook[] = [];
   const shelfBooks: ShelfBook[] = [];
 
-  for (let i = 1; i <= 20; i++) {
+  for (let i = 1; i <= 25; i++) {
     const bookId = generateGuidV7();
     const shelfBookId = generateGuidV7();
     
     // Put first 15 books in Shelf 1, and 1 book in each of the remaining 5 shelves
-    const targetShelfId = i <= 15 ? shelves[0].id : shelves[i - 15].id;
+    const targetShelfId = i <= 20 ? shelves[0].id : shelves[i - 20].id;
     const isSpecialIsbnBook = i === 1; // First book gets the ISBN reference
     
     const randomStatus = Math.floor(Math.random() * 5) as MemberBookStatus;
@@ -102,7 +104,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     // Create corresponding ShelfBook link
     shelfBooks.push(shelfBookRepo.create({
       id: shelfBookId,
-      order: i > 15 ? 1 : i,
+      order: i > 20 ? 1 : i,
       memberBookId: bookId, 
       shelfId: targetShelfId,
       updatedAt: now,

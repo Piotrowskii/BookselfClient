@@ -1,5 +1,4 @@
-import { Component, input, output, inject, signal, effect, computed } from '@angular/core'; 
-import { HttpClient } from '@angular/common/http'; 
+import { Component, input, output, inject, signal, computed } from '@angular/core';  
 import { form, FormField, required, debounce, validateHttp } from '@angular/forms/signals'; 
 import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular/standalone'; 
 import { addIcons } from 'ionicons'; 
@@ -10,9 +9,16 @@ import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-d
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
-import { MemberService } from '../../../../core/services/member-service';
 import { httpResource } from '@angular/common/http';
 import { UserPlaceholder } from "../../../../shared/user-placeholder/user-placeholder";
+import { MemberService } from '../../../../core/services/member-service';
+import { allCountries } from '../../../../../public/assets/country-list';
+
+interface MemberUpdateModel {
+  displayName: string;
+  description: string,
+  country: string
+}
 
 @Component({
   selector: 'app-profile-header',
@@ -24,15 +30,13 @@ export class ProfileHeader {
   public member = input.required<MemberDto>();
   public profileUpdated = output<void>();
 
-  private http = inject(HttpClient);
   private environment = inject(Environment);
   private userService = inject(UserService);
   private memberService = inject(MemberService);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
-
-  private countryInitialized = false;
+  protected formSavingError = signal<string | undefined>(undefined);
 
   // Stany dodane do obsługi zdjęcia i podglądu
   protected selectedPhotoFile = signal<File | null>(null);
@@ -45,7 +49,8 @@ export class ProfileHeader {
     return this.member()?.imageUrl;
   });
 
-  protected editModel = signal<MemberUpdateDto>({
+
+  protected editModel = signal<MemberUpdateModel>({
     displayName: '',
     description: '',
     country: ''
@@ -56,12 +61,13 @@ export class ProfileHeader {
     debounce(schemaPath.displayName, 1000);
     
     validateHttp(schemaPath.displayName, {
+      
       request: ({value}) => {
-        const displayName = value()?.trim();
+        const displayName = value()?.trim() ?? null;
         
-        if (displayName === this.member().displayName) return undefined;
+        if (displayName === null || displayName === this.member().displayName) return undefined;
         
-        return `${this.environment.apiUrl()}Account/check-username?displayName=${displayName}`;
+        return this.userService.checkUsernameAvailabilityUrl(displayName);
       },
       onSuccess: (response: boolean) => {
         return response ? null : {kind: 'displayNameTaken', message: 'Nazwa użytkownika jest zajęta'};
@@ -72,44 +78,28 @@ export class ProfileHeader {
     });
   });
 
-  protected countries = httpResource<CountryDto[]>(() => `${this.environment.apiUrl()}Countries`);
+  protected countries = allCountries;
 
   protected filteredCountries = computed(() => {
     const search = this.editForm.country().value()?.toLowerCase() || '';
-    const list = this.countries.value() || [];
+    const list = this.countries;
     if (this.selectedCountry()) return [];
-    if (!search) return list;
-    return list.filter(c => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search));
+    if (!search) return [];
+    return list.filter(c => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search)).slice(0,5);
   });
 
   constructor() {
     addIcons({ person, closeCircle });
-
-    effect(() => {
-      const list = this.countries.value();
-      const user = this.member();
-      
-      if (this.isEditing() && list && list.length > 0 && !this.countryInitialized) {
-        
-        this.countryInitialized = true; 
-
-        if (user?.country) {
-          const found = list.find(c => c.code.toLowerCase() === user.country?.toLowerCase() || c.name.toLowerCase() === user.country?.toLowerCase());
-          if (found) {
-            this.selectedCountry.set(found);
-            this.editForm.country().value.set(found.name);
-          }
-        }
-      }
-    });
   }
 
   protected startEditing(): void {
+    this.formSavingError.set(undefined);
+
     const user = this.member();
     this.editModel.set({
-      displayName: user.displayName || '',
+      displayName: user.displayName,
       description: user.description || '',
-      country: user.country || ''
+      country: ''
     });
     
     // Reset stanów zdjęcia przy otwieraniu edycji
@@ -118,7 +108,18 @@ export class ProfileHeader {
     this.photoRemoved.set(false);
 
     this.selectedCountry.set(null);
-    this.countryInitialized = false;
+
+    const countryList = this.countries;
+      
+    if (countryList.length > 0) {
+      if (user?.countryCode) {
+        const found = countryList.find(c => c.code.toLowerCase() === user.countryCode?.toLowerCase());
+        if (found) {
+          this.selectedCountry.set(found);
+          this.editForm.country().value.set(found.name);
+        }
+      }
+    }
     this.isEditing.set(true);
   }
 
@@ -130,39 +131,49 @@ export class ProfileHeader {
   }
 
   protected saveProfile(): void {
+    if(!this.editForm().valid()) return;
+    this.formSavingError.set(undefined);
+
     const currentFormValues = this.editModel();
+    const selectedCountry = this.selectedCountry();
+
     const payload: MemberUpdateDto = {
-      displayName: currentFormValues.displayName,
-      description: currentFormValues.description,
-      country: this.selectedCountry() ? this.selectedCountry()!.code : currentFormValues.country
+      displayName: currentFormValues.displayName.trim(),
+      description: currentFormValues.description.trim(),
+      countryCode: selectedCountry ? selectedCountry.code : null
     };
 
-    const textUpdate$ = this.http.put(`${this.environment.apiUrl()}Members`, payload);
+    // const textUpdate$ = this.http.put(`${this.environment.apiUrl()}Members`, payload);
 
-    let photoUpdate$: Observable<MemberDto | null> = of(null);
-    if (this.selectedPhotoFile()) {
-      photoUpdate$ = this.memberService.uploadPhoto(this.selectedPhotoFile());
-    } else if (this.photoRemoved()) {
-      photoUpdate$ = this.memberService.uploadPhoto(null);
-    }
+    // let photoUpdate$: Observable<MemberDto | null> = of(null);
+    // if (this.selectedPhotoFile()) {
+    //   photoUpdate$ = this.memberService.uploadPhoto(this.selectedPhotoFile());
+    // } else if (this.photoRemoved()) {
+    //   photoUpdate$ = this.memberService.uploadPhoto(null);
+    // }
 
-    forkJoin([textUpdate$, photoUpdate$]).subscribe({
-      next: ([_, updatedPhotoResponse]) => {
-        if (updatedPhotoResponse !== null) {
-          const currentUser = this.userService.currentUser();
-          if (currentUser) {
-            this.userService.currentUser.set({
-              ...currentUser,
-              imageUrl: updatedPhotoResponse.imageUrl
-            });
-          }
-        }
+    // forkJoin([textUpdate$, photoUpdate$]).subscribe({
+    //   next: ([_, updatedPhotoResponse]) => {
+    //     if (updatedPhotoResponse !== null) {
+    //       const currentUser = this.userService.currentUser();
+    //       if (currentUser) {
+    //         this.userService.currentUser.set({
+    //           ...currentUser,
+    //           imageUrl: updatedPhotoResponse.imageUrl
+    //         });
+    //       }
+    //     }
+    //   }
+    // });
 
+
+    this.memberService.updateMember(payload).subscribe({
+      next: () => {
         this.isEditing.set(false);
         this.profileUpdated.emit();
       },
-      error: (err) => console.error('Błąd podczas zapisywania profilu:', err.error || err)
-    });
+      error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później')
+    })
   }
 
   protected logout(): void {

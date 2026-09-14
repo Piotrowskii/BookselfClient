@@ -2,5 +2,5 @@ export interface RegisterDto {
   displayName: string;
   email: string;
   password: string;
-  country: string | null;
+  countryCode: string | null;
 }

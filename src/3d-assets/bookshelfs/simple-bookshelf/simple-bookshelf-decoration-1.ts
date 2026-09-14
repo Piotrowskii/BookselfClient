@@ -24,7 +24,6 @@ import seedrandom from 'seedrandom';
 export class SimpleBookshelfDecoration1 extends BookshelfPart {
   public rotationSeed = input<string>('seed');
 
-  protected PI = Math.PI;
   protected randomRotations = computed(() => {
     const rng = seedrandom(this.rotationSeed());
     return Array.from({ length: 10 }, () => {

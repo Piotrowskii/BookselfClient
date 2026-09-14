@@ -10,6 +10,8 @@ export interface MemberLibraryDto {
 export interface LibraryBookshelfDto {
   id: string;
   name: string;
+  order: number;
+  bookWidth: number;
   shelves: LibraryShelfDto[];
 }
 

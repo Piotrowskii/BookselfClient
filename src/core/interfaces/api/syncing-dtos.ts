@@ -1,3 +1,4 @@
+import { FavouriteStatus } from "../../../database/entities/enums/favourite-status";
 import { MemberBookStatus } from "../../../database/entities/enums/member-book-status";
 
 export interface SyncRequestDto {
@@ -24,7 +25,7 @@ export interface SyncEntityDto {
 }
 
 export interface MemberBookSyncDto extends SyncEntityDto {
-  favourite: boolean; //TODO change to new favouriteStatus
+  favouriteStatus : FavouriteStatus;
   title: string;
   authors: string[];
   bookStatus: MemberBookStatus;
@@ -36,6 +37,8 @@ export interface MemberBookSyncDto extends SyncEntityDto {
 
 export interface BookshelfSyncDto extends SyncEntityDto {
   name: string;
+  order: number;
+  bookWidth: number;
   memberId: string;
 }
 
