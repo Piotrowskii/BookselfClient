@@ -1,10 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AppDataSource } from '../datasources/AppDataSource';
-import { IsNull, MoreThan, Not, Repository } from 'typeorm';
+import { IsNull, MoreThan, Not, Raw, Repository } from 'typeorm';
 import { Bookshelf } from '../entities/bookshelf.entity';
-import { Shelf } from '../entities/shelf.entity';
-import { ShelfBook } from '../entities/shelf-book.entity';
-import { MemberBook } from '../entities/member-book.entity';
 
 @Injectable({
   providedIn: 'root',
@@ -16,6 +13,10 @@ export class BookshelfRepository {
 
   getAll(): Promise<Bookshelf[]> {
     return this.repository.find();
+  }
+
+  save(bookshelfs: Bookshelf[]): Promise<Bookshelf[]>{
+    return this.repository.save(bookshelfs);
   }
 
   getAllWithoutBooks(): Promise<Bookshelf[]>{
@@ -50,6 +51,18 @@ export class BookshelfRepository {
     if(bookshelf){
       await this.repository.softRemove(bookshelf);
     }
+  }
+
+  async getMaxOrder(): Promise<number | null>{
+    return this.repository.maximum('order');
+  }
+
+  async isNameTaken(name: string): Promise<boolean>{
+    return await this.repository.exists({
+      where: {
+        name: Raw((alias) => `LOWER(${alias}) = :name`, {name: name.toLowerCase()})
+      }
+    });
   }
 
   async decrementOrderAbove(deletedOrder: number): Promise<void> {

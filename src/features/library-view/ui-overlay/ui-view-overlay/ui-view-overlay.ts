@@ -7,10 +7,12 @@ import { addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, pencil } 
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
+import { AddBookshelfForm } from '../add-bookshelf-form/add-bookshelf-form';
+import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 
 @Component({
   selector: 'library-ui-view-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle, IonCardContent],
+  imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle, IonCardContent, AddBookshelfForm],
   templateUrl: './ui-view-overlay.html',
   styleUrl: './ui-view-overlay.css',
 })
@@ -66,5 +68,11 @@ export class UiViewOverlay {
     if(!nextBookshelf) return;
 
     this.bookshelfService.selectedBookshelfId.set(nextBookshelf.id);
+  }
+
+  onBookshelfAdded(bookshelf: Bookshelf){
+    this.bookshelfService.availableBookshelves.reload();
+    this.bookshelfService.selectedBookshelfId.set(bookshelf.id);
+    this.showAddBookshelfForm.set(false);
   }
 }

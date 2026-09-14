@@ -13,6 +13,12 @@
       <library-ui-book-card [book]="book.memberBook" class="min-w-full pointer-events-auto"></library-ui-book-card>
     </div>
   }
+  <!-- Add bookshelf form -->
+  @if(showAddBookshelfForm()){
+    <div class="fixed w-[80%] md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <library-ui-add-bookshelf-form (onBookshelfAdded)="onBookshelfAdded($event)" (onClose)="showAddBookshelfForm.set(false)"></library-ui-add-bookshelf-form>
+    </div>
+  }
 
   <!-- Active bookshelf -->
   @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading()) && bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBookId() === undefined){
@@ -34,7 +40,7 @@
     </div>
   }
   <!-- No bookshelves -->
-  @else if(!bookshelfService.activeBookshelf()) {
+  @else if(!bookshelfService.activeBookshelf() && !showAddBookshelfForm()) {
     <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
       <ion-card class="p-4">
         <ion-card-title>Witaj w swojej bibliotece</ion-card-title>
