@@ -41,8 +41,8 @@ export class AddBookshelfForm {
   protected addForm = form(this.addBookshelfModel, (schemaPath) => {
     required(schemaPath.name, {message: "Nazwa jest wymagana"});
     required(schemaPath.bookWidth);
-    min(schemaPath.bookWidth, 5, {message: "Szerokośc musi być pomiędzy 5 a 30"});
-    max(schemaPath.bookWidth, 30, {message: "Szerokośc musi być pomiędzy 5 a 30"});
+    min(schemaPath.bookWidth, 5, {message: "Szerokośc musi być pomiędzy 5 a 25"});
+    max(schemaPath.bookWidth, 25, {message: "Szerokośc musi być pomiędzy 5 a 25"});
     min(schemaPath.numberOfShelves, 1, {message: "Liczba półek musi być pomiędzy 1 a 15"});
     max(schemaPath.numberOfShelves, 15, {message: "Liczba półek musi być pomiędzy 1 a 15"});
 

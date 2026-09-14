@@ -15,8 +15,10 @@
   }
   <!-- Add bookshelf form -->
   @if(showAddBookshelfForm()){
-    <div class="fixed w-[80%] md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-      <library-ui-add-bookshelf-form (onBookshelfAdded)="onBookshelfAdded($event)" (onClose)="showAddBookshelfForm.set(false)"></library-ui-add-bookshelf-form>
+    <div class="fixed bg-black/50 inset-0 z-10 pointer-events-auto">
+      <div class="fixed w-[80%] md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+        <library-ui-add-bookshelf-form (onBookshelfAdded)="onBookshelfAdded($event)" (onClose)="showAddBookshelfForm.set(false)"></library-ui-add-bookshelf-form>
+      </div>
     </div>
   }
 
@@ -24,6 +26,7 @@
   @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading()) && bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBookId() === undefined){
     @let bookshelf = bookshelfService.activeBookshelf();
 
+    <!-- Top bar -->
     <div class="fixed top-3 left-0 w-full flex flex-row justify-center px-5">
       <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" [disabled]="disablePreviousButton()" size="medium">
         <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
@@ -34,9 +37,16 @@
           <ion-icon name="pencil" slot="icon-only"></ion-icon>
         </ion-button> 
       </ion-card>
-      <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disalbeNextButton()" size="medium">
-        <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
-      </ion-button>
+      @if(!disalbeNextButton()){
+        <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disalbeNextButton()" size="medium">
+          <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      }
+      @else {
+        <ion-button class="pointer-events-auto" shape="round" color="success" size="medium" (click)="showAddBookshelfForm.set(true)">
+          <ion-icon name="add-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      }
     </div>
   }
   <!-- No bookshelves -->
