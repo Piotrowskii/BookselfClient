@@ -117,6 +117,25 @@ export class BookshelfService {
     }
   }
 
+  async deleteBookshelf(bookshelf: Bookshelf){
+    await this.bookshelfRepository.decrementOrderAbove(bookshelf.order);
+    await this.bookshelfRepository.softRemoveWithShelvesAndShelfbooks(bookshelf.id);
+
+    const allBookshelves = this.availableBookshelves;
+    if(allBookshelves.hasValue()){
+      const value = allBookshelves.value();
+      const currentOrder = bookshelf.order;
+
+      const nextBookshelf = value?.find(b => b.order === currentOrder + 1);
+      const previousBookshelf = value?.find(b => b.order === currentOrder - 1);
+
+      this.selectedBookshelfId.set(previousBookshelf?.id ?? nextBookshelf?.id ?? undefined);
+    }
+
+    this.availableBookshelves.reload();
+    this.quitEditMode();
+  }
+
   //EDITING LOGIC
   private activeEditBookshelf = signal<Bookshelf | undefined>(undefined);
   private savedEditBookshelf = signal<Bookshelf | undefined>(undefined);
@@ -329,28 +348,6 @@ export class BookshelfService {
     const maxOrder = Math.max(...bookshelf.shelves.map(s => s.order));
     const topShelf = bookshelf.shelves.find(s => s.order === maxOrder);
     return topShelf;
-  }
-
-  async deleteCurrentBookshelf(){
-    const bookshelf = this.activeEditBookshelf();
-    if(!bookshelf) return undefined;
-
-    await this.bookshelfRepository.decrementOrderAbove(bookshelf.order);
-    await this.bookshelfRepository.softRemoveWithShelvesAndShelfbooks(bookshelf.id);
-
-    const allBookshelves = this.availableBookshelves;
-    if(allBookshelves.hasValue()){
-      const value = allBookshelves.value();
-      const currentOrder = bookshelf.order;
-
-      const nextBookshelf = value?.find(b => b.order === currentOrder + 1);
-      const previousBookshelf = value?.find(b => b.order === currentOrder - 1);
-
-      this.selectedBookshelfId.set(previousBookshelf?.id ?? nextBookshelf?.id ?? undefined);
-    }
-
-    this.availableBookshelves.reload();
-    this.quitEditMode();
   }
 
   private updateShelfAdd(bookshelf: Bookshelf): Bookshelf{

@@ -2,25 +2,21 @@ import { Component, inject, resource, signal } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
-import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonPopover, IonItem, IonLabel, IonLoading } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle} from '@ionic/angular/standalone';
 import {addIcons} from 'ionicons';
 import { addOutline, arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
-import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
 import { AddShelfBooksSheet } from "../add-shelf-books-sheet/add-shelf-books-sheet";
 import { AlertButton } from '@ionic/angular/standalone';
-import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
 
 @Component({
   selector: 'library-ui-edit-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonModal, IonLoading, IonContent, IonSpinner, AddShelfBooksSheet, IonAlert, IonCard, IonCardTitle, IonPopover, IonItem, IonLabel],
+  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksSheet, IonAlert, IonCard, IonCardTitle],
   templateUrl: './ui-edit-overlay.html',
   styleUrl: './ui-edit-overlay.css',
 })
 export class UiEditOverlay {
-  private bookshelfRepo = inject(BookshelfRepository);
-
   protected bookshelfService = inject(BookshelfService);
   protected libraryService = inject(LibraryService);
 
@@ -33,7 +29,6 @@ export class UiEditOverlay {
   protected shelfDeletionAlertButtons = signal<AlertButton[]>([]);
 
   protected isMoreOptionsPopoverOpen = signal(false);
-  protected isBusyDeletingBookshelf = signal(false);
 
   protected isSavingAllChanges = signal(false);
   protected isAddBooksOpen = signal(false);
@@ -103,38 +98,13 @@ export class UiEditOverlay {
 
     if(topShelf.shelfBooks.length > 0){
       this.showDeletionAlert(`Na tej półce ${this.getCorrectBooksSpelling(topShelf.shelfBooks.length)}, czy na pewno chcesz ją usunąć`, [
-        {text: 'Anuluj',role: 'cancel',handler: () => {this.showDeleteShelfAlert.set(false)},},
-        {text: 'Tak',role: 'confirm',handler: () => {this.bookshelfService.deleteShelf()},}
+        {text: 'Anuluj',role: 'cancel',handler: () => {this.showDeleteShelfAlert.set(false)}},
+        {text: 'Usuń',role: 'confirm',handler: () => {this.bookshelfService.deleteShelf()}, cssClass: ['buttonDanger']}
       ]);
       return;
     }
 
     this.bookshelfService.deleteShelf();
-  }
-
-  tryDeleteBookshelf(){
-    const bookshelf = this.bookshelfService.activeBookshelf();
-    if(!bookshelf) return;
-    const bookCount = bookshelf.shelves.reduce(
-      (sum, shelf) => sum + shelf.shelfBooks.length,
-      0
-    );
-    this.isMoreOptionsPopoverOpen.set(false);
-
-    this.showDeletionAlert(`Czy na pewno chcesz usunąć regał "${bookshelf.name}", ${this.getCorrectBooksSpelling(bookCount, "na nim ")}`, [
-      {text: 'Anuluj',role: 'cancel',handler: () => {this.showDeleteShelfAlert.set(false)},},
-      {text: 'Tak',role: 'confirm',handler: async () => {
-        if(this.isBusyDeletingBookshelf()) return;
-        this.isBusyDeletingBookshelf.set(true);
-
-        try{
-          await this.bookshelfService.deleteCurrentBookshelf();
-        }
-        finally{
-          this.isBusyDeletingBookshelf.set(false);
-        }      
-      },}
-    ]);
   }
 
   showDeletionAlert(message: string, buttons: AlertButton[]){

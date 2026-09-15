@@ -57,21 +57,6 @@
               <ion-spinner></ion-spinner>
             </ion-button> 
           }
-
-          <!-- Deleting book button-->
-          <ion-button id="more-edit-options" fill="clear" (click)="isMoreOptionsPopoverOpen.set(true)">
-            <ion-icon name="ellipsis-vertical-outline" slot="icon-only"></ion-icon>
-          </ion-button>
-          <ion-popover trigger="more-edit-options" triggerAction="click" [isOpen]="isMoreOptionsPopoverOpen()">
-            <ng-template>
-              <ion-content>
-              <ion-item [button]="true" lines="none" class="gap-2" (click)="tryDeleteBookshelf()">
-                <ion-icon color="danger" slot="start" name="trash-bin-outline"></ion-icon>
-                <ion-label class="pl-2">Usuń regał</ion-label>
-              </ion-item>
-             </ion-content>
-            </ng-template>
-          </ion-popover>
         </ion-card>
       </div>
 
@@ -117,10 +102,3 @@
   (didDismiss)="showDeleteShelfAlert.set(false)"
 >
 </ion-alert>
-
-<!-- Busy deleting bookshelf indicator -->
-<ion-loading
-  [isOpen]="isBusyDeletingBookshelf()"
-  message="Usuwanie regału..."
-  spinner="circular"
-></ion-loading>

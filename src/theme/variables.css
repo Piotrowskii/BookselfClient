@@ -8,3 +8,51 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+.action-sheet-button.buttonDanger{
+  color: var(--ion-color-danger) !important;
+}
+
+.action-sheet-button.buttonDanger ion-icon {
+  color: var(--ion-color-danger) !important;
+}
+
+.action-sheet-button.buttonDanger ion-ripple-effect {
+  color: var(--ion-color-danger) !important;
+}
+
+.action-sheet-button.buttonSuccess{
+  color: var(--ion-color-success) !important;
+}
+
+.action-sheet-button.buttonSuccess ion-icon {
+  color: var(--ion-color-success) !important;
+}
+
+.action-sheet-button.buttonSuccess ion-ripple-effect {
+  color: var(--ion-color-success) !important;
+}
+
+.alert-button.buttonDanger {
+  color: var(--ion-color-danger) !important;
+}
+
+.alert-button.buttonDanger ion-icon {
+  color: var(--ion-color-danger) !important;
+}
+
+.alert-button.buttonDanger ion-ripple-effect {
+  color: var(--ion-color-danger) !important;
+}
+
+.alert-button.buttonSuccess {
+  color: var(--ion-color-success) !important;
+}
+
+.alert-button.buttonSuccess ion-icon {
+  color: var(--ion-color-success) !important;
+}
+
+.alert-button.buttonSuccess ion-ripple-effect {
+  color: var(--ion-color-success) !important;
+}

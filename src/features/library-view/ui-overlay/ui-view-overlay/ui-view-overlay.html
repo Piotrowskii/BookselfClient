@@ -22,6 +22,25 @@
     </div>
   }
 
+  <!-- Add bookshelf fab -->
+  @if(!showAddBookshelfForm() && !bookshelfService.selectedBook()){
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="pointer-events-auto">
+      <ion-fab-button color="success" (click)="showAddBookshelfForm.set(true)">
+        <ion-icon name="add-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+
+  <!-- Show editing options -->
+  <ion-action-sheet
+    [isOpen]="showEditOptionsSheet()"
+    header="Opcje edytowania"
+    (didDismiss)="onEditingOptionsSheetSelected($event)"
+    [buttons]="editOptionsSheetButtons"
+  >
+  </ion-action-sheet>
+  
+
   <!-- Active bookshelf -->
   @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading()) && bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBookId() === undefined){
     @let bookshelf = bookshelfService.activeBookshelf();
@@ -31,22 +50,15 @@
       <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" [disabled]="disablePreviousButton()" size="medium">
         <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
       </ion-button>
-      <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center px-2">
+      <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center px-2 gap-2">
         <ion-card-title class="line-clamp-1 truncate flex-1">{{bookshelf?.name}}</ion-card-title>
-        <ion-button class="pointer-events-auto" size="small" color="success" shape="round" (click)="enableEditMode()">
-          <ion-icon name="pencil" slot="icon-only"></ion-icon>
+        <ion-button class="pointer-events-auto" size="small" color="success" shape="round" (click)="showEditOptionsSheet.set(true)">
+          <ion-icon name="options" slot="icon-only"></ion-icon>
         </ion-button> 
       </ion-card>
-      @if(!disalbeNextButton()){
-        <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disalbeNextButton()" size="medium">
-          <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
-      @else {
-        <ion-button class="pointer-events-auto" shape="round" color="success" size="medium" (click)="showAddBookshelfForm.set(true)">
-          <ion-icon name="add-outline" slot="icon-only"></ion-icon>
-        </ion-button>
-      }
+      <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disableNextButton()" size="medium">
+        <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
+      </ion-button>
     </div>
   }
   <!-- No bookshelves -->
@@ -54,12 +66,12 @@
     <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
       <ion-card class="p-4">
         <ion-card-title>Witaj w swojej bibliotece</ion-card-title>
-        <ion-card-content>
-          <div class="flex flex-row">
-            <p>Dodaj swój pierwszy regał i zacznij torzyć własną bibliotekę</p>
+        <ion-card-content class="px-2!">
+          <div class="flex flex-row gap-2">
+            <p>Dodaj swój pierwszy regał i Zacznij torzyć własną bibliotekę</p>
             <div class="w-full flex items-center justify-center">
-              <ion-button class="pointer-events-auto size-16" shape="round" color="success" size="large" (click)="showAddBookshelfForm.set(true)">
-                <ion-icon name="add-outline" class="size-10" slot="icon-only"></ion-icon>
+              <ion-button class="pointer-events-auto" shape="round" color="success" size="large" (click)="showAddBookshelfForm.set(true)">
+                <ion-icon name="add-outline" slot="icon-only"></ion-icon>
               </ion-button>
             </div>
           </div>
@@ -68,3 +80,21 @@
     </div>
   }
 </div>
+
+
+<!-- Deleting bookshelf alerts -->
+ <ion-alert
+  [isOpen]="showBookshelfDeletingAlert()"
+  [buttons]="bookshelfDeletingAlertButtons"
+  [message]="bookshelfDeletingAlertMessage()"
+  header="Uwaga"
+  (didDismiss)="showBookshelfDeletingAlert.set(false)"
+>
+</ion-alert>
+
+<!-- Busy deleting bookshelf indicator -->
+<ion-loading
+  [isOpen]="isBusyDeletingBookshelf()"
+  message="Usuwanie regału..."
+  spinner="circular"
+></ion-loading>
