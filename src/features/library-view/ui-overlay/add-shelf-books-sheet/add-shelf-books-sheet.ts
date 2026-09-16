@@ -1,4 +1,4 @@
-import { Component, inject, input, output, resource } from '@angular/core';
+import { Component, effect, inject, input, output, resource } from '@angular/core';
 import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
 import { IonImg, IonCard, IonButton, IonIcon } from '@ionic/angular/standalone';
 import { BookPlaceholder } from '../../../../shared/book-placeholder/book-placeholder';
@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 })
 export class AddShelfBooksSheet {
   public isOpen = input.required<boolean>();
+  public bookshelfId = input.required<string | undefined>();
   public toggle = output<boolean>();
 
   private memberBookRepo = inject(MemberBookRepository);
@@ -26,19 +27,31 @@ export class AddShelfBooksSheet {
   protected bookshelfService = inject(BookshelfService);
   protected ViewMode = ViewMode;
   
+  protected booksOnOtherBookshelves = resource({
+    params: () => {
+      const bookshelfId = this.bookshelfId();
+      if(!bookshelfId) return undefined;
+      return {bookshelfId: bookshelfId}
+    },
+    loader: ({params}) => this.memberBookRepo.getAllWithShelfBooksOnOtherBookshelves(params.bookshelfId)
+  })
 
   protected booksToAdd = resource({
     params: () => {
       const bookshelf = this.bookshelfService.activeBookshelf();
-      if(!bookshelf) return undefined;
+      const otherBooks = this.booksOnOtherBookshelves.hasValue() ? this.booksOnOtherBookshelves.value() : undefined;
+      if(!bookshelf || !otherBooks) return undefined;
 
       const ids = bookshelf.shelves
         .flatMap(sh => sh.shelfBooks)
         .map(sb => sb.memberBookId);
 
-      return {ids: ids}
+      return {possibleIds: ids, booksOnOtherBookshelvesIds: otherBooks.map(mb => mb.id)}
     },
-    loader: ({params}) => this.memberBookRepo.getAllNotIn(params.ids)
+    loader: async ({params}) => {
+      const possibleMemberBooks = await this.memberBookRepo.getAllNotIn(params.possibleIds);
+      return possibleMemberBooks.filter(mb => !params.booksOnOtherBookshelvesIds.includes(mb.id));
+    }
   })
 
   constructor(private router: Router){

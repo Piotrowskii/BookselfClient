@@ -27,10 +27,10 @@ export class BookshelfService {
 
   public viewMode = signal(ViewMode.View);
   public availableBookshelves = resource({
-    loader: ({params}) => this.bookshelfRepository.getAllIdsAndNames()
+    loader: ({params}) => this.bookshelfRepository.getAllWithoutBooks()
   });
 
-  public selectedBookshelfId = signal<BookshelfIdAndName | undefined>(undefined);
+  public selectedBookshelfId = signal<string | undefined>(undefined);
   public selectedBookId = signal<string | undefined>(undefined);
   public selectedBook = computed(() => {
     const bookshelf = this.activeBookshelf();
@@ -47,15 +47,15 @@ export class BookshelfService {
 
   //Bookshelves
   public activeBookshelf = computed(() => {
-    const selected = this.selectedBookshelf.value();
+    const selected = this.selectedBookshelf.hasValue() ? this.selectedBookshelf.value() : undefined;
     const active = this.activeEditBookshelf();
     const mode = this.viewMode();
 
     return mode === ViewMode.View ? selected : active;
   });
-  private selectedBookshelf = resource({
+  public selectedBookshelf = resource({
     params: () => {
-      const id = this.selectedBookshelfId()?.id;
+      const id = this.selectedBookshelfId();
       return id !== undefined ? {id: id} : undefined;
     },
     loader: ({params}) => this.bookshelfRepository.getOneWithBooks(params.id)
@@ -71,7 +71,7 @@ export class BookshelfService {
       }
 
       if(this.selectedBookshelfId() === undefined){
-        this.selectedBookshelfId.set(bookshelves[0]);
+        this.selectedBookshelfId.set(bookshelves[0].id);
       }
     })
   }
@@ -115,6 +115,25 @@ export class BookshelfService {
         await this.shelfBookRepo.save(orderdBooks);
       }
     }
+  }
+
+  async deleteBookshelf(bookshelf: Bookshelf){
+    await this.bookshelfRepository.decrementOrderAbove(bookshelf.order);
+    await this.bookshelfRepository.softRemoveWithShelvesAndShelfbooks(bookshelf.id);
+
+    const allBookshelves = this.availableBookshelves;
+    if(allBookshelves.hasValue()){
+      const value = allBookshelves.value();
+      const currentOrder = bookshelf.order;
+
+      const nextBookshelf = value?.find(b => b.order === currentOrder + 1);
+      const previousBookshelf = value?.find(b => b.order === currentOrder - 1);
+
+      this.selectedBookshelfId.set(previousBookshelf?.id ?? nextBookshelf?.id ?? undefined);
+    }
+
+    this.availableBookshelves.reload();
+    this.quitEditMode();
   }
 
   //EDITING LOGIC

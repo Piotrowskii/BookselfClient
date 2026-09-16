@@ -24,7 +24,7 @@ export class Bookshelf extends SyncEntity{
   @Column({type: 'integer', nullable: false})
   bookWidth!: number;
 
-  @OneToMany(() => Shelf, s => s.bookshelf)
+  @OneToMany(() => Shelf, s => s.bookshelf, { cascade: ['soft-remove'] })
   shelves!: Shelf[];
 
   static create(props: BookshelfProps): Bookshelf{
