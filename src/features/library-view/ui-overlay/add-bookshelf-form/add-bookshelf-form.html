@@ -2,16 +2,15 @@
   <ion-card>
     <form [formRoot]="addForm">
       <ion-card-title class="p-4">
-        <p>Dodaj Regał</p>
+        <p>{{isInEditMode() ? 'Edytuj regał' : 'Dodaj regał'}}</p>
       </ion-card-title>
 
       <ion-card-content class="text-(--ion-text-color)">
-        <!-- Email -->
         <div class="flex flex-col mb-2">
-          
+
             <ion-input
               labelPlacement="floating"
-              type="email"
+              type="text"
               fill="outline"
               [formField]="addForm.name"
             >
@@ -35,10 +34,13 @@
           }
         </div>
 
+        
         <!-- NumberOfShelves -->
-        <ion-range [min]="1" [formField]="addForm.numberOfShelves" [max]="15" [pin]="rangePinFormatter" labelPlacement="start">
-          <div slot="label">Liczba półek: <ion-text color="primary">{{addForm.numberOfShelves().value()}}</ion-text></div>
-        </ion-range>
+        @if(!isInEditMode()){
+          <ion-range [min]="1" [formField]="addForm.numberOfShelves" [max]="15" [pin]="rangePinFormatter" labelPlacement="start">
+            <div slot="label">Liczba półek: <ion-text color="primary">{{addForm.numberOfShelves().value()}}</ion-text></div>
+          </ion-range>
+        }
 
         <!-- BookWidth -->
         <ion-range [min]="5" [formField]="addForm.bookWidth" [max]="25" [pin]="rangePinFormatter" labelPlacement="start">
@@ -51,7 +53,7 @@
 
       <div class="flex flex-row justify-between p-2">
         <ion-button fill="clear" color="danger" (click)="onClose.emit()">Anuluj</ion-button>
-        <ion-button fill="clear" type="submit" color="success" [disabled]="addForm().invalid() || addForm().submitting()">Dodaj</ion-button>
+        <ion-button fill="clear" type="submit" color="success" [disabled]="addForm().invalid() || addForm().submitting()">{{isInEditMode() ? 'Edytuj' : 'Dodaj'}}</ion-button>
       </div>
     </form>
   </ion-card>

@@ -19,16 +19,20 @@ import type { OverlayEventDetail } from '@ionic/core';
   styleUrl: './ui-view-overlay.css',
 })
 export class UiViewOverlay {
+  protected showBookshelfForm = signal(false);
+  protected bookshelfToEdit = signal<Bookshelf | undefined>(undefined);
+
   protected bookshelfService = inject(BookshelfService);
   protected libraryService = inject(LibraryService);
   protected ViewMode = ViewMode;
 
-  protected showAddBookshelfForm = signal(false);
-
   protected showEditOptionsSheet = signal(false);
   protected editOptionsSheetButtons: ActionSheetButton[] = [
-    { text: 'Zmień nazwę', icon: 'text', data: { action: 'change-name' }},
-    { text: 'Zmień szerokość półek', icon: 'git-commit', data: { action: 'change-book-width' }},
+    { text: 'Zmień nazwę i szerokość półek', icon: 'text', data: { action: 'change-name-and-book-width' }, 
+      handler: () => {
+        this.showEditBookshelfForm();
+      }
+    },
     { text: 'Edytuj książki i pólki', icon: 'pencil', data: { action: 'edit-books'}, cssClass: ['buttonSuccess'],
       handler: () => {
         this.enableEditMode();
@@ -128,10 +132,29 @@ export class UiViewOverlay {
     // const selected = event.detail.data?.action as string | undefined;
   }
 
+  showEditBookshelfForm(){
+    const editBookshelf = this.bookshelfService.activeBookshelf();
+    if(editBookshelf){
+      this.bookshelfToEdit.set(editBookshelf);
+      this.showBookshelfForm.set(true);
+    }
+  }
+
+  showAddBookshelfForm(){
+    this.bookshelfToEdit.set(undefined);
+    this.showBookshelfForm.set(true);
+  }
+
+  onBookshelfEdited(){
+    this.bookshelfService.availableBookshelves.reload();
+    this.bookshelfService.selectedBookshelf.reload();
+    this.showBookshelfForm.set(false);
+  }
+
   onBookshelfAdded(bookshelf: Bookshelf){
     this.bookshelfService.availableBookshelves.reload();
     this.bookshelfService.selectedBookshelfId.set(bookshelf.id);
-    this.showAddBookshelfForm.set(false);
+    this.showBookshelfForm.set(false);
   }
 
   private getCorrectBooksSpelling(count: number, additionalText: string = ''): string {

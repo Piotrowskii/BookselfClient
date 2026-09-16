@@ -1,4 +1,4 @@
-import { Component, effect, inject, output, resource, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, resource, signal } from '@angular/core';
 import { form, max, min, required, validate, validateAsync, FormField, FormRoot } from '@angular/forms/signals';
 import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
 import { IonCard, IonCardTitle, IonInput, IonItem, IonRange, IonText, IonCardContent, IonButton, IonContent } from '@ionic/angular/standalone';
@@ -20,7 +20,9 @@ export interface AddBookshelfModel {
 })
 export class AddBookshelfForm {
   public onBookshelfAdded = output<Bookshelf>();
+  public onBookshelfEdited = output<void>();
   public onClose = output<void>();
+  public bookshelfToEdit = input<Bookshelf | undefined>(undefined);
 
   private bookshelfRepo = inject(BookshelfRepository);
   private shelfRepo = inject(ShelfRepository);
@@ -30,12 +32,21 @@ export class AddBookshelfForm {
     numberOfShelves: 1,
   })
 
+  protected isInEditMode = computed(() => {
+    return this.bookshelfToEdit() !== undefined;
+  })
   protected isNameTakenWarning = resource({
     params: () => {
       const name =  this.addForm.name().value();
       return name === '' ? undefined : {name: name.trim()};
     },
-    loader: ({params}) => this.bookshelfRepo.isNameTaken(params.name)
+    loader: async ({params}) => {
+      const editBookshelf = this.bookshelfToEdit();
+      if(editBookshelf){
+        if(editBookshelf.name.trim() === params.name) return false;
+      }
+      return await this.bookshelfRepo.isNameTaken(params.name);
+    }
   }) 
 
   protected addForm = form(this.addBookshelfModel, (schemaPath) => {
@@ -43,14 +54,30 @@ export class AddBookshelfForm {
     required(schemaPath.bookWidth);
     min(schemaPath.bookWidth, 5, {message: "Szerokośc musi być pomiędzy 5 a 25"});
     max(schemaPath.bookWidth, 25, {message: "Szerokośc musi być pomiędzy 5 a 25"});
-    min(schemaPath.numberOfShelves, 1, {message: "Liczba półek musi być pomiędzy 1 a 15"});
-    max(schemaPath.numberOfShelves, 15, {message: "Liczba półek musi być pomiędzy 1 a 15"});
 
+    validate(schemaPath.numberOfShelves, ({value, valueOf}) => {
+      const numberOfShelves = value();
+      if(this.isInEditMode()) return null;
+      if (numberOfShelves < 1 || numberOfShelves > 15) return {kind: 'min-max', message: 'Liczba półek musi być pomiędzy 1 a 15'};
+      return null;
+    });
   },{
     submission: {
       action: async (addForm) => {
         const form = addForm().value();
+        const bookshelfToEdit = this.bookshelfToEdit();
 
+        // Editing bookshelf
+        if(this.isInEditMode() && bookshelfToEdit){
+          bookshelfToEdit.name = form.name;
+          bookshelfToEdit.bookWidth = form.bookWidth;
+          await this.bookshelfRepo.save([bookshelfToEdit]);
+          this.onBookshelfEdited.emit();
+          return;
+        }
+
+
+        // Adding bookshelf
         const maxOrder = await this.bookshelfRepo.getMaxOrder() ?? 0;
         const newBookshelf = Bookshelf.create({
           name: form.name.trim(),
@@ -74,6 +101,19 @@ export class AddBookshelfForm {
       }
     }
   });
+
+  constructor(){
+    // change current values for editing
+    effect(() => {
+      const bookshelfToEdit = this.bookshelfToEdit();
+      console.log(bookshelfToEdit);
+      console.log(this.isInEditMode());
+      if(bookshelfToEdit){
+        this.addForm.name().value.set(bookshelfToEdit.name);
+        this.addForm.bookWidth().value.set(bookshelfToEdit.bookWidth);
+      }
+    });
+  }
 
   rangePinFormatter(value: number){
     return `${value}`;
