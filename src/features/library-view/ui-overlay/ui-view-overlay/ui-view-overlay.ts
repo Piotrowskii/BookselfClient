@@ -33,7 +33,7 @@ export class UiViewOverlay {
         this.showEditBookshelfForm();
       }
     },
-    { text: 'Edytuj książki i pólki', icon: 'pencil', data: { action: 'edit-books'}, cssClass: ['buttonSuccess'],
+    { text: 'Edytuj książki i półki', icon: 'pencil', data: { action: 'edit-books'}, cssClass: ['buttonSuccess'],
       handler: () => {
         this.enableEditMode();
       }
