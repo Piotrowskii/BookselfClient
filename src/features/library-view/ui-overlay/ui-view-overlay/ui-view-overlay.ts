@@ -10,11 +10,14 @@ import { SelectionType } from '../../../../enums/library/selection-type';
 import { AddBookshelfForm } from '../add-bookshelf-form/add-bookshelf-form';
 import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 import type { OverlayEventDetail } from '@ionic/core';
+import { HelpNote } from '../help-note/help-note';
+import { HelpNoteText } from '../../../../types/library/help-note-text';
+import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';
 
 
 @Component({
   selector: 'library-ui-view-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle, IonCardContent, AddBookshelfForm, IonFab, IonFabButton, IonActionSheet, IonAlert, IonLoading],
+  imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle, IonCardContent, AddBookshelfForm, IonFab, IonFabButton, IonActionSheet, IonAlert, IonLoading, HelpNote],
   templateUrl: './ui-view-overlay.html',
   styleUrl: './ui-view-overlay.css',
 })
@@ -43,7 +46,7 @@ export class UiViewOverlay {
         this.tryDeleteBookshelf();
       }
     }
-  ]
+  ];
 
   protected showBookshelfDeletingAlert = signal(false);
   protected bookshelfDeletingAlertButtons: AlertButton[] = [
@@ -63,6 +66,78 @@ export class UiViewOverlay {
     const allBookshelves = this.bookshelfService.availableBookshelves;
     if(!bookshelf || allBookshelves.error() || !allBookshelves.hasValue()) return false;
     return bookshelf.order === allBookshelves.value().length;
+  });
+
+  protected helpNoteText = computed<HelpNoteText[] | undefined>(() => {
+    // Edit bookshelf text
+    if(this.showBookshelfForm() && this.bookshelfToEdit() !== undefined){
+      return [
+        {text: 'Edytujesz regał. Możesz zmienić:', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
+        
+        {text: '- nazwę', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: ' (np. Regał salon 1)', types: [HelpNoteTextType.Medium, HelpNoteTextType.Inline]},
+
+        {text: '- szerokość', types: [HelpNoteTextType.Normal]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+        {text: 'Pamiętaj, że szerokość podawana jest w liczbie książek.', types: [HelpNoteTextType.Medium]},
+        {text: '(notatka pod suwakiem szerokości)', types: [HelpNoteTextType.Medium, HelpNoteTextType.Small]},
+      ];
+    }
+  
+    // Add bookshelf text
+    if(this.showBookshelfForm() && this.bookshelfToEdit() === undefined){
+      return [
+        {text: 'Dodajesz nowy regał. Musisz podać:', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
+
+        {text: '- nazwę', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: ' (np. Regał salon 1, Fantastyka)', types: [HelpNoteTextType.Medium, HelpNoteTextType.Inline]},
+
+        {text: '- liczbę półek', types: [HelpNoteTextType.Normal]},
+        {text: '- szerokość', types: [HelpNoteTextType.Normal]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+        {text: 'Pamiętaj, że szerokość podawana jest w liczbie książek.', types: [HelpNoteTextType.Medium]},
+        {text: '(notatka pod suwakiem szerokości)', types: [HelpNoteTextType.Medium, HelpNoteTextType.Small]},
+      ];
+    }
+
+    // Looking at bookshelf text
+    if((this.bookshelfService.activeBookshelf() || this.bookshelfService.selectedBookshelf.isLoading()) && this.bookshelfService.viewMode() === ViewMode.View && this.bookshelfService.selectedBookId() === undefined){
+      return [
+        {text: 'Witaj w swojej bibliotece!', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: '- Kliknij książkę, aby zobaczyć informacje o niej. Następnie przesuń palcem w lewo lub w prawo, aby wybrać kolejną', types: [HelpNoteTextType.Normal]},
+        {text: '', types: [HelpNoteTextType.SmallSpacer]},
+
+        {text: '- Aby edytować regał lub znajdujące się na nim książki kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'zielony ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'przycisk znajdujący się na górze ekranu, obok nazwy regału', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: '', types: [HelpNoteTextType.SmallSpacer]},
+
+        {text: '- Aby dodać nowy regał kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'zielony ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'przycisk w prawym dolnym rogu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: '', types: [HelpNoteTextType.SmallSpacer]},
+
+        {text: '- Aby zmienić regał, użyj ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'niebieskich ', types: [HelpNoteTextType.Primary, HelpNoteTextType.Inline]},
+        {text: 'strzałek znajdujących się na górze ekranu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+      ];
+    }
+
+    // No bookshelves
+    if(!this.bookshelfService.activeBookshelf() && !this.showBookshelfForm()){
+      return [
+        {text: 'Gratulacje, znalazłeś mnie!', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: 'Aby dodać swój pierwszy regał, kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'zielony ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'przycisk w prawym dolnym rogu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+      ];
+    }
+
+    return undefined;
   });
 
   constructor(){
