@@ -1,31 +1,34 @@
-import { Component, effect, inject, input, output, resource } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, resource, signal } from '@angular/core';
 import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
-import { IonImg, IonCard, IonButton, IonIcon } from '@ionic/angular/standalone';
-import { BookPlaceholder } from '../../../../shared/book-placeholder/book-placeholder';
+import { IonIcon, IonModal, IonContent, IonSearchbar, SearchbarCustomEvent, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { addOutline, moveOutline } from 'ionicons/icons';
+import { addOutline, bookOutline, checkmarkCircleOutline, moveOutline } from 'ionicons/icons';
 import { CdkDrag, CdkDropList, CdkDragHandle } from '@angular/cdk/drag-drop';
 import { MemberBook } from '../../../../database/entities/member-book.entity';
 import { CdkDragStart, CdkDragEnd } from '@angular/cdk/drag-drop';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { Router } from '@angular/router';
+import { BookCover } from '../../../../shared/book-cover/book-cover';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'library-ui-add-shelf-books-sheet',
-  imports: [BookPlaceholder, IonCard, IonButton, IonIcon, CdkDrag, CdkDropList, CdkDragHandle],
+  imports: [IonIcon, CdkDrag, CdkDropList, CdkDragHandle, IonModal, IonText, IonSearchbar, IonContent, BookCover, CdkScrollable],
   templateUrl: './add-shelf-books-sheet.html',
   styleUrl: './add-shelf-books-sheet.css',
 })
 export class AddShelfBooksSheet {
-  public isOpen = input.required<boolean>();
+  public isOpen = model.required<boolean>();
   public bookshelfId = input.required<string | undefined>();
-  public toggle = output<boolean>();
 
   private memberBookRepo = inject(MemberBookRepository);
 
   protected bookshelfService = inject(BookshelfService);
   protected ViewMode = ViewMode;
+
+  // TODO: make it add 1 when ion searchbar is in focus and remove it
+  protected breakpoints = signal([0, 0.5]);
   
   protected booksOnOtherBookshelves = resource({
     params: () => {
@@ -54,8 +57,28 @@ export class AddShelfBooksSheet {
     }
   })
 
+  protected searchQuery = signal('');
+  protected filteredBooks = computed<MemberBook[] | undefined>(() => {
+    const books = this.booksToAdd;
+    if(!books.hasValue()) return undefined;
+
+    const bookList = books.value();
+
+    console.log(bookList);
+
+    const query = this.searchQuery().toLowerCase().trim();
+    if (!query) return bookList;
+
+    return bookList.filter((b) => {
+      const safeTitle = b.bookTitle ? b.bookTitle.toLowerCase() : '';
+      const safeAuthors = b.bookAuthors ? b.bookAuthors.join(' ').toLowerCase() : '';
+      return safeTitle.includes(query) || safeAuthors.includes(query);
+    });
+
+  });
+
   constructor(private router: Router){
-    addIcons({addOutline, moveOutline});
+    addIcons({addOutline, moveOutline, checkmarkCircleOutline, bookOutline});
   }
   
   onBookDragStart(book: MemberBook, event: CdkDragStart){
@@ -69,5 +92,9 @@ export class AddShelfBooksSheet {
 
   goToBookList(){
     this.router.navigate(['home/book-list']);
+  }
+
+  onSearch(event: SearchbarCustomEvent) {
+    this.searchQuery.set(event.detail.value ?? '');
   }
 }

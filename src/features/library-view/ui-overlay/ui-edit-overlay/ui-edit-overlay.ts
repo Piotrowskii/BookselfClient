@@ -2,7 +2,7 @@ import { Component, inject, resource, signal } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
-import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle} from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton} from '@ionic/angular/standalone';
 import {addIcons} from 'ionicons';
 import { addOutline, arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
@@ -12,7 +12,7 @@ import { AlertButton } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'library-ui-edit-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksSheet, IonAlert, IonCard, IonCardTitle],
+  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksSheet, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton],
   templateUrl: './ui-edit-overlay.html',
   styleUrl: './ui-edit-overlay.css',
 })
@@ -79,10 +79,6 @@ export class UiEditOverlay {
     const selectedBook = this.bookshelfService.selectedBook();
     if(selectedBook === undefined) return;
     this.bookshelfService.selectBookForOrderChange(selectedBook.id);
-  }
-
-  onAddBooksToggle(toggle: boolean){
-    this.isAddBooksOpen.set(toggle);
   }
 
   tryDeleteShelf(){
