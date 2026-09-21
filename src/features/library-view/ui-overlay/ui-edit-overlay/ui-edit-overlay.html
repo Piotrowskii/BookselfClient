@@ -2,7 +2,7 @@
 <div class="flex flex-col fixed bottom-0 w-full">
   <!-- Editing Book order options -->
   @if(bookshelfService.viewMode() === ViewMode.EditBookOrder){
-    <div class="flex flex-row justify-center gap-3 p-4">
+    <div class="relative flex flex-row justify-center gap-3 p-4 bottom-10">
       <ion-button class="normal-case pointer-events-auto size-16" color="danger" shape="round" (click)="this.bookshelfService.cancelBookOrderChange()">
         <ion-icon slot="icon-only" name="close-outline" class="size-8"></ion-icon>
       </ion-button>
@@ -61,13 +61,17 @@
       </div>
 
       <!-- adding books modal -->
-      <library-ui-add-shelf-books-sheet [bookshelfId]="bookshelfService.activeBookshelf()?.id" [(isOpen)]="isAddBooksOpen" class="z-50"></library-ui-add-shelf-books-sheet>
+      <library-ui-add-shelf-books-modal [bookshelfId]="bookshelfService.activeBookshelf()?.id" [(isOpen)]="isAddBooksOpen" class="z-50"></library-ui-add-shelf-books-modal>
       
 
       <!-- add books fab -->
       <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="pointer-events-auto">
         <ion-fab-button (click)="isAddBooksOpen.set(true)" color="success">
-          <ion-icon name="add-outline"></ion-icon>
+          <div class="relative inline-flex items-center justify-center">
+            <ion-icon name="book-outline" class="text-3xl"></ion-icon>
+            <ion-icon name="add-outline" class="absolute -bottom-1 -right-1 rounded-full text-lg bg-(--ion-color-success)"></ion-icon>
+          </div>
+          
         </ion-fab-button>
       </ion-fab>
       
@@ -84,6 +88,12 @@
     </div>
   }
 </div>
+
+<!-- Help note -->
+@if(helpNoteText(); as text){
+  <library-ui-help-note [text]="text" [side]="'top'" [triggerName]="'view-overlay-help-note'">
+  </library-ui-help-note>
+}
 
 <!-- Discard changes modal -->
 <ion-modal [isOpen]="showQuitDiscardModal()" (didDismiss)="discardChangesDialogReturn()"  [initialBreakpoint]="0.25"  [breakpoints]="[0, 0.25]">

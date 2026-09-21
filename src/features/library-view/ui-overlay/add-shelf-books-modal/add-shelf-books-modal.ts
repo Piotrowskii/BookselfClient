@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, model, output, resource, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, input, model, output, resource, signal } from '@angular/core';
 import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
 import { IonIcon, IonModal, IonContent, IonSearchbar, SearchbarCustomEvent, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -11,23 +11,25 @@ import { ViewMode } from '../../../../enums/library/view-mode';
 import { Router } from '@angular/router';
 import { BookCover } from '../../../../shared/book-cover/book-cover';
 import { CdkScrollable } from '@angular/cdk/scrolling';
+import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'library-ui-add-shelf-books-sheet',
+  selector: 'library-ui-add-shelf-books-modal',
   imports: [IonIcon, CdkDrag, CdkDropList, CdkDragHandle, IonModal, IonText, IonSearchbar, IonContent, BookCover, CdkScrollable],
-  templateUrl: './add-shelf-books-sheet.html',
-  styleUrl: './add-shelf-books-sheet.css',
+  templateUrl: './add-shelf-books-modal.html',
+  styleUrl: './add-shelf-books-modal.css',
 })
-export class AddShelfBooksSheet {
+export class AddShelfBooksModal{
   public isOpen = model.required<boolean>();
   public bookshelfId = input.required<string | undefined>();
 
+  private breakpointsSub: Subscription | undefined = undefined;
+  private destroyRef = inject(DestroyRef);
   private memberBookRepo = inject(MemberBookRepository);
 
   protected bookshelfService = inject(BookshelfService);
   protected ViewMode = ViewMode;
 
-  // TODO: make it add 1 when ion searchbar is in focus and remove it
   protected breakpoints = signal([0, 0.5]);
   
   protected booksOnOtherBookshelves = resource({
@@ -64,8 +66,6 @@ export class AddShelfBooksSheet {
 
     const bookList = books.value();
 
-    console.log(bookList);
-
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return bookList;
 
@@ -79,6 +79,12 @@ export class AddShelfBooksSheet {
 
   constructor(private router: Router){
     addIcons({addOutline, moveOutline, checkmarkCircleOutline, bookOutline});
+
+    this.destroyRef.onDestroy(() => {
+      if(this.breakpointsSub !== undefined){
+        this.breakpointsSub.unsubscribe();
+      }
+    })
   }
   
   onBookDragStart(book: MemberBook, event: CdkDragStart){
@@ -90,11 +96,39 @@ export class AddShelfBooksSheet {
     this.bookshelfService.unselectBookForAdding();
   }
 
-  goToBookList(){
-    this.router.navigate(['home/book-list']);
+  async goToBookList(modal: IonModal){
+    await modal.dismiss();
+    this.isOpen.set(false);
+    this.router.navigate(['/home/book-list']);
   }
 
   onSearch(event: SearchbarCustomEvent) {
     this.searchQuery.set(event.detail.value ?? '');
+  }
+
+  onSearchbarFocus(modal: IonModal){
+    this.breakpoints.set([0,0.5,1]);
+
+    modal.breakpoints = this.breakpoints();
+    modal.setCurrentBreakpoint(1);
+    
+    // Fix for fast clicking and unclicking the focus field
+    if(this.breakpointsSub === undefined){
+      this.breakpointsSub = modal.ionBreakpointDidChange.subscribe((event) => {
+        const breakpoint = event.detail.breakpoint;
+        if(breakpoint === 1 && !this.breakpoints().includes(1)){
+          modal.setCurrentBreakpoint(0.5);
+        }
+      });
+    }
+  }
+
+  async onSearchbarBlur(modal: IonModal){
+    this.breakpoints.set([0,0.5]);
+
+    modal.ionBreakpointDidChange;
+
+    modal.breakpoints = this.breakpoints();
+    modal.setCurrentBreakpoint(0.5);
   }
 }

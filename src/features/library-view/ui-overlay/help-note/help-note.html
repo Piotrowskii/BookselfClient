@@ -12,18 +12,21 @@
       <ion-content >
         <div class="p-2 text-sm">
           @for(line of text(); track line){
-            @if(line.types.includes(HelpNoteTextType.Spacer) || line.types.includes(HelpNoteTextType.SmallSpacer)){
+            @if(line.types.includes(HelpNoteTextType.Spacer) || line.types.includes(HelpNoteTextType.SmallSpacer) || line.types.includes(HelpNoteTextType.FakeSpacer)){
               <div class="w-full"
                 [class.h-4]="line.types.includes(HelpNoteTextType.Spacer)"
                 [class.h-2]="line.types.includes(HelpNoteTextType.SmallSpacer)"
+                [class.h-0]="line.types.includes(HelpNoteTextType.FakeSpacer)"
               >
               </div>
             }
             @else {
               <p
                 [class.text-(--ion-text-color)]="line.types.includes(HelpNoteTextType.Normal)"
+                [style.opacity]="line.types.includes(HelpNoteTextType.SemiTransparent) ? '0.75' : '1'"
                 [class.text-(--ion-color-medium)]="line.types.includes(HelpNoteTextType.Medium)"
                 [class.text-(--ion-color-primary)]="line.types.includes(HelpNoteTextType.Primary)"
+                [class.text-(--ion-color-tertiary)]="line.types.includes(HelpNoteTextType.Tertiary)"
                 [class.text-(--ion-color-success)]="line.types.includes(HelpNoteTextType.Success)"
                 [class.text-(--ion-color-danger)]="line.types.includes(HelpNoteTextType.Danger)"
                 [class.font-bold]="line.types.includes(HelpNoteTextType.Bold)"

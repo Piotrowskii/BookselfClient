@@ -1,18 +1,21 @@
-import { Component, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
-import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton} from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList} from '@ionic/angular/standalone';
 import {addIcons} from 'ionicons';
-import { addOutline, arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
+import { addOutline, arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, bookOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
-import { AddShelfBooksSheet } from "../add-shelf-books-sheet/add-shelf-books-sheet";
+import { AddShelfBooksModal } from "../add-shelf-books-modal/add-shelf-books-modal";
 import { AlertButton } from '@ionic/angular/standalone';
+import { HelpNoteText } from '../../../../types/library/help-note-text';
+import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';
+import { HelpNote } from '../help-note/help-note';
 
 @Component({
   selector: 'library-ui-edit-overlay',
-  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksSheet, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton],
+  imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksModal, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, HelpNote],
   templateUrl: './ui-edit-overlay.html',
   styleUrl: './ui-edit-overlay.css',
 })
@@ -33,8 +36,65 @@ export class UiEditOverlay {
   protected isSavingAllChanges = signal(false);
   protected isAddBooksOpen = signal(false);
 
+
+  protected helpNoteText = computed<HelpNoteText[] | undefined>(() => {
+
+    // Editing book order text
+    if(this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
+      return [
+        {text: 'Edytujesz położenie książki', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: '- Aby zmienić położenie na półce przesuń palcem w lewo lub w prawo', types: [HelpNoteTextType.Normal]},
+        {text: '', types: [HelpNoteTextType.SmallSpacer]},
+
+        {text: '- Aby zmienić półkę na której znajduje się książka kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'strzałkę ', types: [HelpNoteTextType.Primary, HelpNoteTextType.Inline]},
+        {text: 'w górę lub dół', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: 'Na końcu ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'zapisz ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'albo ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'odrzuć', types: [HelpNoteTextType.Danger, HelpNoteTextType.Inline]},
+        {text: 'zmiany', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]}
+      ]
+    }
+
+    // Main edit screen text
+    if(this.bookshelfService.viewMode() === ViewMode.Edit && this.bookshelfService.selectedBook() === undefined){
+      return [
+        {text: 'Edytujesz książki i półki regału', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: 'Po kliknięciu w książkę możesz:', types: [HelpNoteTextType.Normal]},
+        {text: '- zmienić jej położenie', types: [HelpNoteTextType.Medium]},
+        {text: '- usunąć ją', types: [HelpNoteTextType.Medium]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: 'Aby dodać więcej książek, kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'przycisk ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'w prawym dolnym rogu ekranu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: '', types: [HelpNoteTextType.FakeSpacer]},
+
+        {text: '- Znajdź książkę którą chcesz dodać i ', types: [HelpNoteTextType.Medium, HelpNoteTextType.Inline]},
+        {text: 'przeciągnij ', types: [HelpNoteTextType.Tertiary, HelpNoteTextType.Inline, HelpNoteTextType.SemiTransparent]},
+        {text: 'ją na półkę', types: [HelpNoteTextType.Medium, HelpNoteTextType.Inline]},
+        {text: '', types: [HelpNoteTextType.Spacer]},
+
+        {text: 'Aby', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'usunąć ', types: [HelpNoteTextType.Danger, HelpNoteTextType.Inline]},
+        {text: 'lub ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'dodać ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'regał, kliknij przyciski po prawej stronie ekranu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]}
+      ];
+    }
+
+    return undefined;
+  });
+
   constructor(){
-    addIcons({saveOutline, closeOutline, trashBinOutline, ellipsisVerticalOutline, swapHorizontalOutline, checkmarkOutline, arrowUndo, arrowUpOutline, arrowDownOutline, caretUpOutline, caretDownOutline, addOutline});
+    addIcons({saveOutline, closeOutline, bookOutline, trashBinOutline, ellipsisVerticalOutline, swapHorizontalOutline, checkmarkOutline, arrowUndo, arrowUpOutline, arrowDownOutline, caretUpOutline, caretDownOutline, addOutline});
   }
 
   quitAndDiscardAllChanges(){

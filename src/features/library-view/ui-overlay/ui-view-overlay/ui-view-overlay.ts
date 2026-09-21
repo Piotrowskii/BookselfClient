@@ -110,18 +110,18 @@ export class UiViewOverlay {
         {text: '', types: [HelpNoteTextType.SmallSpacer]},
 
         {text: '- Aby edytować regał lub znajdujące się na nim książki kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
-        {text: 'zielony ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
-        {text: 'przycisk znajdujący się na górze ekranu, obok nazwy regału', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'przycisk ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'znajdujący się na górze ekranu, obok nazwy regału', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
         {text: '', types: [HelpNoteTextType.SmallSpacer]},
 
         {text: '- Aby dodać nowy regał kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
-        {text: 'zielony ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
-        {text: 'przycisk w prawym dolnym rogu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'przycisk ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'w prawym dolnym rogu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
         {text: '', types: [HelpNoteTextType.SmallSpacer]},
 
         {text: '- Aby zmienić regał, użyj ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
-        {text: 'niebieskich ', types: [HelpNoteTextType.Primary, HelpNoteTextType.Inline]},
-        {text: 'strzałek znajdujących się na górze ekranu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'strzałek ', types: [HelpNoteTextType.Primary, HelpNoteTextType.Inline]},
+        {text: 'znajdujących się na górze ekranu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
       ];
     }
 
@@ -132,8 +132,8 @@ export class UiViewOverlay {
         {text: '', types: [HelpNoteTextType.Spacer]},
 
         {text: 'Aby dodać swój pierwszy regał, kliknij ', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
-        {text: 'zielony ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
-        {text: 'przycisk w prawym dolnym rogu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
+        {text: 'przycisk ', types: [HelpNoteTextType.Success, HelpNoteTextType.Inline]},
+        {text: 'w prawym dolnym rogu', types: [HelpNoteTextType.Normal, HelpNoteTextType.Inline]},
       ];
     }
 
