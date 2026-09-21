@@ -106,8 +106,6 @@ export class AddBookshelfForm {
     // change current values for editing
     effect(() => {
       const bookshelfToEdit = this.bookshelfToEdit();
-      console.log(bookshelfToEdit);
-      console.log(this.isInEditMode());
       if(bookshelfToEdit){
         this.addForm.name().value.set(bookshelfToEdit.name);
         this.addForm.bookWidth().value.set(bookshelfToEdit.bookWidth);

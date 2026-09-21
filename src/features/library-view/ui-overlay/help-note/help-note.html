@@ -1,0 +1,44 @@
+<div class="pointer-events-auto">
+  <ion-fab slot="fixed" vertical="bottom" horizontal="start" >
+    <ion-fab-button [id]="triggerName()" size="small" class="rounded-md!">
+      <ion-icon name="help-circle-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  <ion-popover [trigger]="triggerName()" [side]="side()" alignment="center"
+    [style.--offset-y]="side() === 'top' ? '-4px' : side() === 'bottom' ? '4px' : '0px'"
+    [style.--offset-x]="side() === 'left' ? '-4px' : side() === 'right' ? '4px' : '0px'"
+  >
+    <ng-template>
+      <ion-content >
+        <div class="p-2 text-sm">
+          @for(line of text(); track line){
+            @if(line.types.includes(HelpNoteTextType.Spacer) || line.types.includes(HelpNoteTextType.SmallSpacer) || line.types.includes(HelpNoteTextType.FakeSpacer)){
+              <div class="w-full"
+                [class.h-4]="line.types.includes(HelpNoteTextType.Spacer)"
+                [class.h-2]="line.types.includes(HelpNoteTextType.SmallSpacer)"
+                [class.h-0]="line.types.includes(HelpNoteTextType.FakeSpacer)"
+              >
+              </div>
+            }
+            @else {
+              <p
+                [class.text-(--ion-text-color)]="line.types.includes(HelpNoteTextType.Normal)"
+                [style.opacity]="line.types.includes(HelpNoteTextType.SemiTransparent) ? '0.75' : '1'"
+                [class.text-(--ion-color-medium)]="line.types.includes(HelpNoteTextType.Medium)"
+                [class.text-(--ion-color-primary)]="line.types.includes(HelpNoteTextType.Primary)"
+                [class.text-(--ion-color-tertiary)]="line.types.includes(HelpNoteTextType.Tertiary)"
+                [class.text-(--ion-color-success)]="line.types.includes(HelpNoteTextType.Success)"
+                [class.text-(--ion-color-danger)]="line.types.includes(HelpNoteTextType.Danger)"
+                [class.font-bold]="line.types.includes(HelpNoteTextType.Bold)"
+                [class.inline]="line.types.includes( HelpNoteTextType.Inline)"
+                [class.text-xs]="line.types.includes( HelpNoteTextType.Small)"
+              >
+                {{line.text}}
+              </p>
+            }
+          }
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-popover>
+</div>
