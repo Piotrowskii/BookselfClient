@@ -36,7 +36,8 @@ export class Shelf extends SyncEntity{
     entity.updatedAt = new Date();
     entity.deletedAt = null;
     entity.syncStatus = SyncStatus.NotSynced;
-;
+
+    entity.shelfBooks = [];
     entity.order = props.order;
     entity.bookshelfId = props.bookshelfId;
 

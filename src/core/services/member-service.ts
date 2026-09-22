@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Environment } from '../../environments/environment.development';
-import { Observable } from 'rxjs';
+import { MemberUpdateDto } from '../interfaces/api/member-update-dto';
+import { HttpClient } from '@angular/common/http';
 import { MemberDto } from '../interfaces/api/member-dto';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -27,5 +28,9 @@ export class MemberService {
     }
 
     return this.http.post<MemberDto>(`${this.environment.apiUrl()}Members/photo`, formData);
+  }
+
+  public updateMember(updateDto: MemberUpdateDto): Observable<MemberDto>{
+    return this.http.put<MemberDto>(`${this.environment.apiUrl()}Members`,updateDto, { withCredentials: true } )
   }
 }

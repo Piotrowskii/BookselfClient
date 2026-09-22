@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http'; 
 import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular/standalone'; 
 import { addIcons } from 'ionicons'; 
-import { personCircleOutline, logInOutline, wifiOutline } from 'ionicons/icons'; 
+import { personCircleOutline, logInOutline, wifiOutline, heart } from 'ionicons/icons'; 
 import { UserService } from '../../core/services/user-service'; 
 import { InternetService } from '../../core/services/internet-service'; 
 import { MemberService } from '../../core/services/member-service';
@@ -21,15 +21,11 @@ import { BookCover } from '../../shared/book-cover/book-cover';
 export class ProfileScreen {
   private router = inject(Router);
   private userService = inject(UserService);
-  private internetService = inject(InternetService);
   private memberService = inject(MemberService);
 
-  constructor() {
-    addIcons({ personCircleOutline, logInOutline, wifiOutline });
-  }
-
+  protected internetService = inject(InternetService);
   protected isOffline = computed(() => !this.internetService.hasInternetConnection());
-  protected isLoggedIn = computed(() => !!this.userService.currentUser());
+  protected isLoggedIn = computed(() => this.userService.currentUser() !== null);
   protected currentUserId = computed(() => this.userService.currentUser()?.id);
 
   protected memberInfo = httpResource<MemberDto>(() => {
@@ -44,10 +40,8 @@ export class ProfileScreen {
     return this.memberService.getMemberProfileUrl(id);
   });
 
-  protected getReadPercentage(): number {
-    const details = this.memberDetails.value();
-    if (!details || details.totalBooksCount === 0) return 0;
-    return Math.round((details.readBooksCount / details.totalBooksCount) * 100);
+  constructor() {
+    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart });
   }
 
   protected navigateToAuth(): void {

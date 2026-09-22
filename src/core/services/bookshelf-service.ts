@@ -298,6 +298,65 @@ export class BookshelfService {
     this.activeEditBookshelf.set(updatedBookshelf);
   }
 
+  addShelf(){
+    const bookshelf = this.activeEditBookshelf();
+    if(!bookshelf || (this.viewMode() !== ViewMode.Edit && this.viewMode() !== ViewMode.EditBookAdd)) return;
+
+    const updatedBookshelf = this.updateShelfAdd(bookshelf);
+
+    this.activeEditBookshelf.set(updatedBookshelf);
+    this.saveCurrentChanges();
+  }
+
+  deleteShelf(){
+    const bookshelf = this.activeEditBookshelf();
+    if(!bookshelf || bookshelf.shelves.length === 0 || (this.viewMode() !== ViewMode.Edit && this.viewMode() !== ViewMode.EditBookAdd)) return;
+
+    const maxOrder = Math.max(...bookshelf.shelves.map(s => s.order));
+    const topShelfId = bookshelf.shelves.find(s => s.order === maxOrder)?.id;
+    if(!topShelfId) return;
+
+    const updatedBookshelf = this.updateShelfDeletion(bookshelf, topShelfId);
+
+    this.activeEditBookshelf.set(updatedBookshelf);
+    this.saveCurrentChanges();
+  }
+
+  getTopShelf(): Shelf | undefined{
+    const bookshelf = this.activeEditBookshelf();
+    if(!bookshelf) return undefined;
+
+    const maxOrder = Math.max(...bookshelf.shelves.map(s => s.order));
+    const topShelf = bookshelf.shelves.find(s => s.order === maxOrder);
+    return topShelf;
+  }
+
+  private updateShelfAdd(bookshelf: Bookshelf): Bookshelf{
+    return produce(bookshelf, draft => {
+      const newShelfOrder = draft.shelves.length > 0 ? Math.max(...draft.shelves.map(s => s.order)) + 1 : 1;
+
+      const newShelf: Shelf = Shelf.create({
+        order: newShelfOrder,
+        bookshelfId: draft.id
+      });
+
+      draft.shelves.push(newShelf);
+    })
+  }
+
+  private updateShelfDeletion(bookshelf: Bookshelf, shelfId: string): Bookshelf{
+    return produce(bookshelf, draft => {
+      const shelfIndex = draft.shelves.findIndex(s => s.id === shelfId);
+      if(!shelfIndex) return;
+
+      const deletedShelf = draft.shelves[shelfIndex];
+      const affectedShelves = draft.shelves.filter(s => s.order > deletedShelf.order);
+      affectedShelves.forEach(s => s.order = s.order - 1);
+
+      draft.shelves.splice(shelfIndex, 1);
+    })
+  }
+
   private updateBookDeletion(bookshelf: Bookshelf, bookId: string, shelfId: string): Bookshelf{
     return produce(bookshelf, draft => {
       const shelf = draft.shelves.find(s => s.id === shelfId);

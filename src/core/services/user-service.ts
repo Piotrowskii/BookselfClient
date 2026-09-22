@@ -39,6 +39,10 @@ export class UserService {
       .pipe(tap((response: UserDto) => this.handleAuthSuccess(response)));
   }
 
+  public checkUsernameAvailabilityUrl(displayName: string): string{
+    return `${this.environment.apiUrl()}Account/check-username?displayName=${displayName}`
+  }
+
   public refreshToken(): Observable<UserDto> {
     const refreshToken = this.currentUser()?.refreshToken;
 
