@@ -4,7 +4,8 @@ import { form, FormField, required, debounce, validateHttp } from '@angular/form
 import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular/standalone'; 
 import { addIcons } from 'ionicons'; 
 import { person, closeCircle } from 'ionicons/icons'; 
-import { forkJoin, of, Observable } from 'rxjs';
+import { forkJoin, of, Observable, firstValueFrom } from 'rxjs';
+import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
 import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-dto'; 
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
@@ -13,11 +14,11 @@ import { UserService } from '../../../../core/services/user-service';
 import { MemberService } from '../../../../core/services/member-service';
 import { httpResource } from '@angular/common/http';
 import { UserPlaceholder } from "../../../../shared/user-placeholder/user-placeholder";
+import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
 
 @Component({
   selector: 'app-profile-header',
-  standalone: true,
-  imports: [IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, UserPlaceholder, IonText],
+  imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent],
   templateUrl: './profile-header.html'
 })
 export class ProfileHeader {
@@ -34,7 +35,6 @@ export class ProfileHeader {
 
   private countryInitialized = false;
 
-  // Stany dodane do obsługi zdjęcia i podglądu
   protected selectedPhotoFile = signal<File | null>(null);
   protected photoPreviewUrl = signal<string | null>(null);
   protected photoRemoved = signal<boolean>(false);
@@ -42,7 +42,7 @@ export class ProfileHeader {
   protected currentPreviewUrl = computed(() => {
     if (this.photoPreviewUrl()) return this.photoPreviewUrl();
     if (this.photoRemoved()) return null;
-    return this.member()?.imageUrl;
+    return this.member()?.imageUrl || null;
   });
 
   protected editModel = signal<MemberUpdateDto>({
@@ -112,7 +112,6 @@ export class ProfileHeader {
       country: user.country || ''
     });
     
-    // Reset stanów zdjęcia przy otwieraniu edycji
     this.selectedPhotoFile.set(null);
     this.photoPreviewUrl.set(null);
     this.photoRemoved.set(false);
@@ -123,13 +122,10 @@ export class ProfileHeader {
   }
 
   protected cancelEditing(): void {
-    this.selectedPhotoFile.set(null);
-    this.photoPreviewUrl.set(null);
-    this.photoRemoved.set(false);
     this.isEditing.set(false);
   }
 
-  protected saveProfile(): void {
+  protected async saveProfile(): Promise<void> {
     const currentFormValues = this.editModel();
     const payload: MemberUpdateDto = {
       displayName: currentFormValues.displayName,
@@ -137,32 +133,34 @@ export class ProfileHeader {
       country: this.selectedCountry() ? this.selectedCountry()!.code : currentFormValues.country
     };
 
-    const textUpdate$ = this.http.put(`${this.environment.apiUrl()}Members`, payload);
+    try {
+      await firstValueFrom(this.http.put(`${this.environment.apiUrl()}Members`, payload));
 
-    let photoUpdate$: Observable<MemberDto | null> = of(null);
-    if (this.selectedPhotoFile()) {
-      photoUpdate$ = this.memberService.uploadPhoto(this.selectedPhotoFile());
-    } else if (this.photoRemoved()) {
-      photoUpdate$ = this.memberService.uploadPhoto(null);
-    }
+      let updatedPhotoResponse: MemberDto | null = null;
+      
+      if (this.selectedPhotoFile()) {
+        updatedPhotoResponse = await firstValueFrom(this.memberService.uploadPhoto(this.selectedPhotoFile()));
+      } else if (this.photoRemoved()) {
+        updatedPhotoResponse = await firstValueFrom(
+          this.http.delete<MemberDto>(`${this.environment.apiUrl()}Members/photo`)
+        );
+      }
 
-    forkJoin([textUpdate$, photoUpdate$]).subscribe({
-      next: ([_, updatedPhotoResponse]) => {
-        if (updatedPhotoResponse !== null) {
-          const currentUser = this.userService.currentUser();
-          if (currentUser) {
-            this.userService.currentUser.set({
-              ...currentUser,
-              imageUrl: updatedPhotoResponse.imageUrl
-            });
-          }
+      if (updatedPhotoResponse !== null) {
+        const currentUser = this.userService.currentUser();
+        if (currentUser) {
+          this.userService.currentUser.set({
+            ...currentUser,
+            imageUrl: updatedPhotoResponse.imageUrl
+          });
         }
+      }
 
-        this.isEditing.set(false);
-        this.profileUpdated.emit();
-      },
-      error: (err) => console.error('Błąd podczas zapisywania profilu:', err.error || err)
-    });
+      this.isEditing.set(false);
+      this.profileUpdated.emit();
+    } catch (err: any) {
+      console.error('Błąd podczas zapisywania profilu:', err.error || err);
+    }
   }
 
   protected logout(): void {
@@ -179,16 +177,37 @@ export class ProfileHeader {
     this.selectedCountry.set(null); 
   }
 
-  protected onPhotoSelected(event: any): void {
-    const file: File = event.target.files[0];
-    if (file) {
+  protected async onPhotoSelected(): Promise<void> {
+    try {
+      const result = await FilePicker.pickImages({
+        readData: true 
+      });
+
+      const picked = result.files[0];
+      if (!picked) return;
+
+      let file: File;
+
+      if (picked.webPath) {
+        const res = await fetch(picked.webPath);
+        const blob = await res.blob();
+        file = new File([blob], picked.name || 'photo.jpg', { type: picked.mimeType || 'image/jpeg' });
+      } 
+      else if (picked.data) {
+        const res = await fetch(`data:${picked.mimeType || 'image/jpeg'};base64,${picked.data}`);
+        const blob = await res.blob();
+        file = new File([blob], picked.name || 'photo.jpg', { type: picked.mimeType || 'image/jpeg' });
+      } else {
+        console.error('Plugin nie zwrócił danych pliku.');
+        return;
+      }
+
       this.selectedPhotoFile.set(file);
       this.photoRemoved.set(false);
-
-      const objectUrl = URL.createObjectURL(file);
-      this.photoPreviewUrl.set(objectUrl);
+      this.photoPreviewUrl.set(URL.createObjectURL(file));
+    } catch (error) {
+      console.log('Anulowano wybór zdjęcia lub wystąpił błąd', error);
     }
-    event.target.value = '';
   }
 
   protected removePhoto(): void {
