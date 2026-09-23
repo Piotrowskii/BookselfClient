@@ -78,8 +78,8 @@ export class AuthScreen {
     });
 
     required(schemaPath.displayName, { message: 'Nazwa użytkownika jest wymagana' });
-    debounce(schemaPath.displayName, 1000);
     validateHttp(schemaPath.displayName, {
+      debounce: 500,
       request: ({ value }) => {
         const displayName = value().trim();
         return this.userService.checkUsernameAvailabilityUrl(displayName);
