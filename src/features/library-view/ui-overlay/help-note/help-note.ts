@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPopover } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPopover } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { helpCircleOutline } from 'ionicons/icons';
 import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';
@@ -9,6 +9,7 @@ import { HelpNoteText } from '../../../../types/library/help-note-text';
   selector: 'library-ui-help-note',
   imports: [IonPopover, IonContent, IonFabButton, IonIcon, IonFab],
   templateUrl: './help-note.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './help-note.css',
 })
 export class HelpNote {
@@ -18,7 +19,7 @@ export class HelpNote {
 
   protected HelpNoteTextType = HelpNoteTextType;
 
-  constructor(){
-    addIcons({helpCircleOutline});
+  constructor() {
+    addIcons({ helpCircleOutline });
   }
 }

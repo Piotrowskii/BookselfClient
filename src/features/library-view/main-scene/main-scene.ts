@@ -1,9 +1,9 @@
-import { afterNextRender, Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, viewChild } from '@angular/core';
 import { beforeRender, injectStore } from 'angular-three';
 import { NgtsCameraControls } from 'angular-three-soba/controls';
 import * as THREE from 'three';
 import { LibraryService } from '../../../core/services/library-service';
-import { BookshelfScene } from "../bookshelf-scene/bookshelf-scene/bookshelf-scene";
+import { BookshelfScene } from '../bookshelf-scene/bookshelf-scene/bookshelf-scene';
 import { Environment } from '../../../environments/environment.development';
 import { NgtsGizmoHelper, NgtsGizmoViewport } from 'angular-three-soba/gizmos';
 import { LibraryLightHelper } from '../helpers/library-light-helper';
@@ -13,7 +13,8 @@ import { LibraryLightHelper } from '../helpers/library-light-helper';
   imports: [BookshelfScene, NgtsCameraControls, NgtsGizmoViewport, LibraryLightHelper, NgtsGizmoHelper ],
   templateUrl: './main-scene.html',
   styleUrl: './main-scene.css',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MainScene {
   private store = injectStore();
@@ -23,7 +24,7 @@ export class MainScene {
 
   protected environment = inject(Environment);
 
-  constructor(){
+  constructor() {
     afterNextRender(() => {
       this.applySoftShadows();
       this.setInitialCameraSettings();
@@ -51,33 +52,33 @@ export class MainScene {
       }
 
       selected.object.getWorldPosition(this.currentObjectPosition);
-    
+
       this.libraryService.selectedObjectPosition.set(this.currentObjectPosition.clone());
     });
 
     effect(() => {
       const cameraSpeed = this.libraryService.cameraSpeed();
       this.changeCameraSpeed(cameraSpeed);
-    })
+    });
   }
 
-  applySoftShadows(){
+  applySoftShadows() {
     const gl = this.store.gl();
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFSoftShadowMap;
   }
 
-  setInitialCameraSettings(){
+  setInitialCameraSettings() {
     const controls = this.cameraControls().controls();
     controls.enabled = false;
   }
 
-  changeCameraSpeed(speed: number){
+  changeCameraSpeed(speed: number) {
     const controls = this.cameraControls().controls();
     controls.smoothTime = speed;
   }
 
-  turnOnClipping(){
+  turnOnClipping() {
     const gl = this.store.gl();
     gl.localClippingEnabled = true;
   }

@@ -1,11 +1,12 @@
-import { Component, inject, output } from '@angular/core';
+import { Component, inject, output, ChangeDetectionStrategy } from '@angular/core';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-show-all-books-test',
   imports: [IonButton],
   templateUrl: './show-all-books-test.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './show-all-books-test.css',
 })
 export class ShowAllBooksTest {
@@ -13,10 +14,9 @@ export class ShowAllBooksTest {
 
   private memberBookRepository = inject(MemberBookRepository);
 
-  async showAllBooks(){
+  async showAllBooks() {
     let allBooks = await this.memberBookRepository.getAll();
     console.log(allBooks);
     this.resultEvent.emit(allBooks);
   }
-
 }

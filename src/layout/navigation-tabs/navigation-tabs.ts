@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon } from "@ionic/angular/standalone";
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon } from "@ionic/angular";
 import { addIcons } from 'ionicons';
 import { book, flask, library, person, personOutline } from 'ionicons/icons';
 
@@ -7,6 +7,7 @@ import { book, flask, library, person, personOutline } from 'ionicons/icons';
   selector: 'app-navigation-tabs',
   imports: [IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon],
   templateUrl: './navigation-tabs.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './navigation-tabs.css',
 })
 export class NavigationTabs {

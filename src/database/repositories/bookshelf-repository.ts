@@ -30,22 +30,26 @@ export class BookshelfRepository {
   getOneWithBooks(id: string): Promise<Bookshelf | null>{
     return this.repository.findOne({
       where: {id: id},
-      relations: [
-        'shelves',
-        'shelves.shelfBooks',
-        'shelves.shelfBooks.memberBook',
-        'shelves.shelfBooks.memberBook.isbnBook',
-      ]
+      relations: {
+        shelves: {
+          shelfBooks: {
+            memberBook: {
+              isbnBook: true
+            }
+          }
+        }
+      }
     });
   }
   
   async softRemoveWithShelvesAndShelfbooks(id: string): Promise<void>{
     const bookshelf = await this.repository.findOne({
       where: {id: id},
-      relations: [
-        'shelves',
-        'shelves.shelfBooks'
-      ]
+      relations: {
+        shelves: {
+          shelfBooks: true
+        }
+      }
     });
 
     if(bookshelf){

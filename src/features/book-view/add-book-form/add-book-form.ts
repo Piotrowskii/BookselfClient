@@ -1,7 +1,7 @@
 import { Component, output, signal, inject, computed, input } from '@angular/core';
 import { email, form, FormField, required } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { scanOutline, searchOutline, closeOutline } from 'ionicons/icons';
@@ -43,7 +43,7 @@ export class AddBookForm {
     author: '',
     status: MemberBookStatus.Unread,
     isbn: '',
-    isbnData: null
+    isbnData: null,
   });
 
   protected bookForm = form(this.newBookModel, (schemaPath) => {
@@ -119,18 +119,18 @@ export class AddBookForm {
       author: '',
       status: MemberBookStatus.Unread,
       isbn: '',
-      isbnData: null
+      isbnData: null,
     });
 
     this.bookForm().reset();
   }
 
   protected async saveBook() {
-    if(this.bookForm().invalid()) return;
+    if (this.bookForm().invalid()) return;
 
     const isbnData = this.bookForm.isbnData().value();
 
-    if(isbnData !== null){
+    if (isbnData !== null) {
       const newIsbnBook = IsbnBook.create({
         isbn: isbnData.isbn,
         title: isbnData.title,
@@ -150,15 +150,15 @@ export class AddBookForm {
       title: isbnData?.title ?? this.bookForm.title().value().trim(),
       authors: isbnData?.authors ?? [this.bookForm.author().value().trim()],
       bookStatus: this.bookForm.status().value(),
-      isbn: isbnData?.isbn ?? null
-    })
+      isbn: isbnData?.isbn ?? null,
+    });
 
     await this.memberBookRepo.save(newMemberBook);
     this.dbChange.emit();
     this.closeForm.emit();
   }
 
-  getMemberBookStatusLabel(status: MemberBookStatus): string{
+  getMemberBookStatusLabel(status: MemberBookStatus): string {
     return getMemberBookStatusLabel(status);
   }
 }

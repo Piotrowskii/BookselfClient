@@ -7,9 +7,9 @@ import {
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { DatabaseService } from '../core/services/database-service';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';
 import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
@@ -28,15 +28,15 @@ export const appConfig: ApplicationConfig = {
       const userService = inject(UserService);
 
       await userService.init();
-        
-      if(Capacitor.getPlatform() === 'android'){
-        const available  = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();  
+
+      if (Capacitor.getPlatform() === 'android') {
+        const available = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
 
         if (!available.available) {
           await BarcodeScanner.installGoogleBarcodeScannerModule();
         }
       }
-      
+
       await db.initializeDatabase();
       await db.seedDatabase();
     }),

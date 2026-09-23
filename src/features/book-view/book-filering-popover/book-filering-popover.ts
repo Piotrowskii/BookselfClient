@@ -1,5 +1,5 @@
-import { Component, computed, model } from '@angular/core';
-import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonPopover, IonRadio, IonRadioGroup, IonText } from '@ionic/angular/standalone';
+import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
+import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonPopover, IonRadio, IonRadioGroup, IonText } from '@ionic/angular';
 import { GroupField, SortDirection, SortField } from '../../../enums/book-view/sorting';
 import { addIcons } from 'ionicons';
 import { arrowDownOutline, arrowUpOutline, optionsOutline, refreshOutline } from 'ionicons/icons';
@@ -8,6 +8,7 @@ import { arrowDownOutline, arrowUpOutline, optionsOutline, refreshOutline } from
   selector: 'app-book-filering-popover',
   imports: [IonButton, IonIcon, IonPopover, IonItem, IonContent, IonLabel, IonRadio, IonRadioGroup, IonText],
   templateUrl: './book-filering-popover.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './book-filering-popover.css',
 })
 export class BookFileringPopover {
@@ -24,17 +25,17 @@ export class BookFileringPopover {
   }
 
   changeSort(field: SortField) {
-    if (this.sortBy() === field){
+    if (this.sortBy() === field) {
       this.sortDirection.set(
         this.sortDirection() === SortDirection.Asc ? SortDirection.Desc : SortDirection.Asc,
       );
-    }else{
+    } else {
       this.sortBy.set(field);
       this.sortDirection.set(SortDirection.Desc);
     }
   }
 
-  resetSorting(){
+  resetSorting() {
     this.sortBy.set(SortField.UpdatedAt);
     this.sortDirection.set(SortDirection.Desc);
   }

@@ -1,14 +1,14 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
-import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList} from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import { addOutline, arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, bookOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
-import { AddShelfBooksModal } from "../add-shelf-books-modal/add-shelf-books-modal";
-import { AlertButton } from '@ionic/angular/standalone';
+import { AddShelfBooksModal } from '../add-shelf-books-modal/add-shelf-books-modal';
+import { AlertButton } from '@ionic/angular';
 import { HelpNoteText } from '../../../../types/library/help-note-text';
 import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';
 import { HelpNote } from '../help-note/help-note';
@@ -17,6 +17,7 @@ import { HelpNote } from '../help-note/help-note';
   selector: 'library-ui-edit-overlay',
   imports: [IonButton, IonIcon, BookCard, IonModal, IonContent, IonSpinner, AddShelfBooksModal, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, HelpNote],
   templateUrl: './ui-edit-overlay.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './ui-edit-overlay.css',
 })
 export class UiEditOverlay {
@@ -28,7 +29,7 @@ export class UiEditOverlay {
 
   protected showQuitDiscardModal = signal(false);
   protected showDeleteShelfAlert = signal(false);
-  protected shelfDeletionAlertMessage = signal("Czy jesteś pewień ?"); 
+  protected shelfDeletionAlertMessage = signal('Czy jesteś pewień ?');
   protected shelfDeletionAlertButtons = signal<AlertButton[]>([]);
 
   protected isMoreOptionsPopoverOpen = signal(false);
@@ -36,11 +37,9 @@ export class UiEditOverlay {
   protected isSavingAllChanges = signal(false);
   protected isAddBooksOpen = signal(false);
 
-
   protected helpNoteText = computed<HelpNoteText[] | undefined>(() => {
-
     // Editing book order text
-    if(this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
+    if (this.bookshelfService.viewMode() === ViewMode.EditBookOrder) {
       return [
         {text: 'Edytujesz położenie książki', types: [HelpNoteTextType.Primary, HelpNoteTextType.Bold]},
         {text: '', types: [HelpNoteTextType.Spacer]},
@@ -97,53 +96,52 @@ export class UiEditOverlay {
     addIcons({saveOutline, closeOutline, bookOutline, trashBinOutline, ellipsisVerticalOutline, swapHorizontalOutline, checkmarkOutline, arrowUndo, arrowUpOutline, arrowDownOutline, caretUpOutline, caretDownOutline, addOutline});
   }
 
-  quitAndDiscardAllChanges(){
-    if(this.bookshelfService.checkForUnsavedChanges()) this.showQuitDiscardModal.set(true);
+  quitAndDiscardAllChanges() {
+    if (this.bookshelfService.checkForUnsavedChanges()) this.showQuitDiscardModal.set(true);
     else this.bookshelfService.quitEditModeAndDiscardChanges();
   }
 
-  discardChangesDialogReturn(){
+  discardChangesDialogReturn() {
     this.showQuitDiscardModal.set(false);
   }
 
-  discardChangesDialogQuit(){
+  discardChangesDialogQuit() {
     this.bookshelfService.quitEditModeAndDiscardChanges();
   }
 
-  async quitAndSaveAllChanges(){
-    if(this.isSavingAllChanges()) return;
+  async quitAndSaveAllChanges() {
+    if (this.isSavingAllChanges()) return;
     this.isSavingAllChanges.set(true);
 
-    try{
+    try {
       await this.bookshelfService.quitEditModeAndSaveChanges();
-    }
-    finally{
+    } finally {
       this.isSavingAllChanges.set(false);
     }
   }
 
-  changeBookOrderUp(){
+  changeBookOrderUp() {
     this.bookshelfService.changeBookShelf(1);
   }
 
-  changeBookOrderDown(){
-    this.bookshelfService.changeBookShelf(-1); 
+  changeBookOrderDown() {
+    this.bookshelfService.changeBookShelf(-1);
   }
 
-  cancelBookSelection(){
+  cancelBookSelection() {
     this.bookshelfService.unselectObject();
     this.bookshelfService.selectedBookId.set(undefined);
   }
 
-  enableBookOrderMovement(){
+  enableBookOrderMovement() {
     const selectedBook = this.bookshelfService.selectedBook();
-    if(selectedBook === undefined) return;
+    if (selectedBook === undefined) return;
     this.bookshelfService.selectBookForOrderChange(selectedBook.id);
   }
 
-  tryDeleteShelf(){
+  tryDeleteShelf() {
     const topShelf = this.bookshelfService.getTopShelf();
-    if(!topShelf) return;
+    if (!topShelf) return;
 
     if(topShelf.order === 1){
       this.showDeletionAlert("Nie możesz usunąć ostatniej półki", [
@@ -163,7 +161,7 @@ export class UiEditOverlay {
     this.bookshelfService.deleteShelf();
   }
 
-  showDeletionAlert(message: string, buttons: AlertButton[]){
+  showDeletionAlert(message: string, buttons: AlertButton[]) {
     this.showDeleteShelfAlert.set(true);
     this.shelfDeletionAlertMessage.set(message);
     this.shelfDeletionAlertButtons.set(buttons);

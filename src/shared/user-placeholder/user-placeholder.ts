@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { person } from 'ionicons/icons';
 
@@ -7,6 +7,7 @@ import { person } from 'ionicons/icons';
   selector: 'app-user-placeholder',
   standalone: true,
   imports: [IonIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-placeholder.html',
 })
 export class UserPlaceholder {

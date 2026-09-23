@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { IonIcon } from '@ionic/angular/standalone';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { helpCircle } from 'ionicons/icons';
 
@@ -7,6 +7,7 @@ import { helpCircle } from 'ionicons/icons';
   selector: 'app-book-placeholder',
   standalone: true,
   imports: [IonIcon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './book-placeholder.html',
 })
 export class BookPlaceholder {

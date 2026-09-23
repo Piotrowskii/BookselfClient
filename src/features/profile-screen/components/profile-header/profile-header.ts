@@ -1,6 +1,6 @@
 import { Component, input, output, inject, signal, computed } from '@angular/core';  
 import { form, FormField, required, debounce, validateHttp } from '@angular/forms/signals'; 
-import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular/standalone'; 
+import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
 import { person, closeCircle } from 'ionicons/icons'; 
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
@@ -9,14 +9,14 @@ import { CountryDto } from '../../../../core/interfaces/api/country-dto';
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
 import { httpResource } from '@angular/common/http';
-import { UserPlaceholder } from "../../../../shared/user-placeholder/user-placeholder";
+import { UserPlaceholder } from '../../../../shared/user-placeholder/user-placeholder';
 import { MemberService } from '../../../../core/services/member-service';
 import { allCountries } from '../../../../../public/assets/country-list';
 
 interface MemberUpdateModel {
   displayName: string;
-  description: string,
-  country: string
+  description: string;
+  country: string;
 }
 
 @Component({
@@ -40,20 +40,19 @@ export class ProfileHeader {
   protected editModel = signal<MemberUpdateModel>({
     displayName: '',
     description: '',
-    country: ''
+    country: '',
   });
-  
+
   protected editForm = form(this.editModel, (schemaPath) => {
-    required(schemaPath.displayName, {message: "Nazwa użytkownika jest wymagana"});
-    debounce(schemaPath.displayName, 1000);
-    
+    required(schemaPath.displayName, { message: 'Nazwa użytkownika jest wymagana' });
+
     validateHttp(schemaPath.displayName, {
-      
-      request: ({value}) => {
+      debounce: 500,
+      request: ({ value }) => {
         const displayName = value()?.trim() ?? null;
-        
+
         if (displayName === null || displayName === this.member().displayName) return undefined;
-        
+
         return this.userService.checkUsernameAvailabilityUrl(displayName);
       },
       onSuccess: (response: boolean) => {
@@ -86,12 +85,12 @@ export class ProfileHeader {
     this.editModel.set({
       displayName: user.displayName,
       description: user.description || '',
-      country: ''
+      country: '',
     });
     this.selectedCountry.set(null);
 
     const countryList = this.countries;
-      
+
     if (countryList.length > 0) {
       if (user?.countryCode) {
         const found = countryList.find(c => c.code.toLowerCase() === user.countryCode?.toLowerCase());
@@ -109,7 +108,7 @@ export class ProfileHeader {
   }
 
   protected saveProfile(): void {
-    if(!this.editForm().valid()) return;
+    if (!this.editForm().valid()) return;
     this.formSavingError.set(undefined);
 
     const currentFormValues = this.editModel();
@@ -118,7 +117,7 @@ export class ProfileHeader {
     const payload: MemberUpdateDto = {
       displayName: currentFormValues.displayName.trim(),
       description: currentFormValues.description.trim(),
-      countryCode: selectedCountry ? selectedCountry.code : null
+      countryCode: selectedCountry ? selectedCountry.code : null,
     };
 
     this.memberService.updateMember(payload).subscribe({
@@ -126,8 +125,8 @@ export class ProfileHeader {
         this.isEditing.set(false);
         this.profileUpdated.emit();
       },
-      error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później')
-    })
+      error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później'),
+    });
   }
 
   protected logout(): void {
@@ -140,7 +139,7 @@ export class ProfileHeader {
   }
 
   protected clearCountrySelection(): void {
-    this.editForm.country().value.set(''); 
-    this.selectedCountry.set(null); 
+    this.editForm.country().value.set('');
+    this.selectedCountry.set(null);
   }
 }

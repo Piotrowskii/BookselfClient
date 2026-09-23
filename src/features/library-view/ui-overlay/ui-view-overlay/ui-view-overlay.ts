@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
-import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton } from '@ionic/angular';
 import { BookCard } from '../book-card/book-card';
 import { addIcons } from 'ionicons';
 import { addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, gitCommit, options, pencil, text, trashOutline } from 'ionicons/icons';
@@ -14,11 +14,11 @@ import { HelpNote } from '../help-note/help-note';
 import { HelpNoteText } from '../../../../types/library/help-note-text';
 import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';
 
-
 @Component({
   selector: 'library-ui-view-overlay',
   imports: [IonButton, IonIcon, BookCard, IonCard, IonCardTitle, IonCardContent, AddBookshelfForm, IonFab, IonFabButton, IonActionSheet, IonAlert, IonLoading, HelpNote],
   templateUrl: './ui-view-overlay.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './ui-view-overlay.css',
 })
 export class UiViewOverlay {
@@ -58,7 +58,7 @@ export class UiViewOverlay {
 
   protected disablePreviousButton = computed<boolean>(() => {
     const bookshelf = this.bookshelfService.activeBookshelf();
-    if(!bookshelf) return false;
+    if (!bookshelf) return false;
     return bookshelf.order === 1;
   });
   protected disableNextButton = computed<boolean>(() => {
@@ -83,7 +83,7 @@ export class UiViewOverlay {
         {text: '(notatka pod suwakiem szerokości)', types: [HelpNoteTextType.Medium, HelpNoteTextType.Small]},
       ];
     }
-  
+
     // Add bookshelf text
     if(this.showBookshelfForm() && this.bookshelfToEdit() === undefined){
       return [
@@ -144,89 +144,85 @@ export class UiViewOverlay {
     addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline, addOutline, trashOutline, text, gitCommit, options});
   }
 
-  enableEditMode(){
+  enableEditMode() {
     this.bookshelfService.enterEditMode();
   }
 
-  unselectObject(){
+  unselectObject() {
     const selected = this.libraryService.selectedObject();
     this.libraryService.unselectObject();
 
-    if(selected === undefined) return;
-    switch(selected.type){
+    if (selected === undefined) return;
+    switch (selected.type) {
       case SelectionType.Book:
         this.bookshelfService.selectedBookId.set(undefined);
         break;
     }
   }
 
-  changeBookshelf(offset: number){
+  changeBookshelf(offset: number) {
     const bookshelves = this.bookshelfService.availableBookshelves;
     const currentBookshelfId = this.bookshelfService.selectedBookshelfId();
     if(bookshelves.error() || bookshelves.isLoading() || !bookshelves.hasValue() || !currentBookshelfId) return;
     const value = bookshelves.value();
 
-    const currentBookshelfOrder = value.find(b => b.id === currentBookshelfId)?.order;
-    if(!currentBookshelfOrder) return;
+    const currentBookshelfOrder = value.find((b) => b.id === currentBookshelfId)?.order;
+    if (!currentBookshelfOrder) return;
 
-    const nextBookshelf = value.find(b => b.order === currentBookshelfOrder + offset);
-    if(!nextBookshelf) return;
+    const nextBookshelf = value.find((b) => b.order === currentBookshelfOrder + offset);
+    if (!nextBookshelf) return;
 
     this.bookshelfService.selectedBookshelfId.set(nextBookshelf.id);
   }
 
-  tryDeleteBookshelf(){
+  tryDeleteBookshelf() {
     const bookshelf = this.bookshelfService.activeBookshelf();
-    if(!bookshelf) return;
+    if (!bookshelf) return;
 
-    const bookCount = bookshelf.shelves.reduce(
-      (sum, shelf) => sum + shelf.shelfBooks.length,
-      0
-    );
+    const bookCount = bookshelf.shelves.reduce((sum, shelf) => sum + shelf.shelfBooks.length, 0);
 
     const alertMessage = `Czy na pewno chcesz usunąć regał '${bookshelf.name}' ${this.getCorrectBooksSpelling(bookCount, 'na nim ')}`;
     this.bookshelfDeletingAlertMessage.set(alertMessage);
     this.showBookshelfDeletingAlert.set(true);
   }
-  
-  async deleteBookshelf(){
+
+  async deleteBookshelf() {
     const bookshelf = this.bookshelfService.activeBookshelf();
-    if(!bookshelf) return;
+    if (!bookshelf) return;
 
     this.isBusyDeletingBookshelf.set(true);
-    try{
+    try {
       await this.bookshelfService.deleteBookshelf(bookshelf);
-    }
-    finally{
+    } finally {
       this.isBusyDeletingBookshelf.set(false);
     }
   }
 
-  onEditingOptionsSheetSelected(event: CustomEvent<OverlayEventDetail>){
+  onEditingOptionsSheetSelected(event: CustomEvent<OverlayEventDetail>) {
     this.showEditOptionsSheet.set(false);
     // const selected = event.detail.data?.action as string | undefined;
   }
 
-  showEditBookshelfForm(){
+  showEditBookshelfForm() {
     const editBookshelf = this.bookshelfService.activeBookshelf();
-    if(editBookshelf){
+    if (editBookshelf) {
       this.bookshelfToEdit.set(editBookshelf);
       this.showBookshelfForm.set(true);
     }
   }
 
-  showAddBookshelfForm(){
+  showAddBookshelfForm() {
     this.bookshelfToEdit.set(undefined);
     this.showBookshelfForm.set(true);
   }
 
-  onBookshelfEdited(){
+  onBookshelfEdited() {
     this.bookshelfService.availableBookshelves.reload();
     this.bookshelfService.selectedBookshelf.reload();
     this.showBookshelfForm.set(false);
   }
 
-  onBookshelfAdded(bookshelf: Bookshelf){
+  onBookshelfAdded(bookshelf: Bookshelf) {
     this.bookshelfService.availableBookshelves.reload();
     this.bookshelfService.selectedBookshelfId.set(bookshelf.id);
     this.showBookshelfForm.set(false);
@@ -242,8 +238,8 @@ export class UiViewOverlay {
 
     if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
       return `znajdują się ${additionalText}${count} książki`;
-    } 
-    
+    }
+
     return `znajduje się ${additionalText}${count} książek`;
   }
 }

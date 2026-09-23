@@ -1,7 +1,7 @@
-import { Component, computed, effect, inject, input, output, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, resource, signal } from '@angular/core';
 import { form, max, min, required, validate, validateAsync, FormField, FormRoot } from '@angular/forms/signals';
 import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
-import { IonCard, IonCardTitle, IonInput, IonItem, IonRange, IonText, IonCardContent, IonButton, IonContent } from '@ionic/angular/standalone';
+import { IonCard, IonCardTitle, IonInput, IonItem, IonRange, IonText, IonCardContent, IonButton, IonContent } from '@ionic/angular';
 import { Shelf } from '../../../../database/entities/shelf.entity';
 import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 import { ShelfRepository } from '../../../../database/repositories/shelf-repository';
@@ -16,6 +16,7 @@ export interface AddBookshelfModel {
   selector: 'library-ui-add-bookshelf-form',
   imports: [IonCard, IonInput, FormField, IonButton, IonText, IonRange, IonCardTitle, IonCardContent, FormRoot],
   templateUrl: './add-bookshelf-form.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './add-bookshelf-form.css',
 })
 export class AddBookshelfForm {
@@ -30,17 +31,17 @@ export class AddBookshelfForm {
     name: '',
     bookWidth: 5,
     numberOfShelves: 1,
-  })
+  });
 
   protected isInEditMode = computed(() => {
     return this.bookshelfToEdit() !== undefined;
-  })
+  });
   protected isNameTakenWarning = resource({
     params: () => {
       const name =  this.addForm.name().value();
       return name === '' ? undefined : {name: name.trim()};
     },
-    loader: async ({params}) => {
+    loader: async ({ params }) => {
       const editBookshelf = this.bookshelfToEdit();
       if(editBookshelf){
         if(editBookshelf.name.trim() === params.name) return false;
@@ -95,25 +96,25 @@ export class AddBookshelfForm {
           }))
         }
 
-        await this.shelfRepo.save(newShelves);
+          await this.shelfRepo.save(newShelves);
 
         this.onBookshelfAdded.emit(savedBookshelf);
       }
     }
   });
 
-  constructor(){
+  constructor() {
     // change current values for editing
     effect(() => {
       const bookshelfToEdit = this.bookshelfToEdit();
-      if(bookshelfToEdit){
+      if (bookshelfToEdit) {
         this.addForm.name().value.set(bookshelfToEdit.name);
         this.addForm.bookWidth().value.set(bookshelfToEdit.bookWidth);
       }
     });
   }
 
-  rangePinFormatter(value: number){
+  rangePinFormatter(value: number) {
     return `${value}`;
   }
 }
