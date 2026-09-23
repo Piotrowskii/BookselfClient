@@ -1,4 +1,4 @@
-import { Component, input, output, inject, computed } from '@angular/core';
+import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge} from '@ionic/angular/standalone';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { MemberBookStatus, getMemberBookStatusColor, getMemberBookStatusIcon, getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
@@ -15,6 +15,7 @@ import { FavouriteStatus } from '../../../database/entities/enums/favourite-stat
   standalone: true,
   imports: [IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge, BookCover],
   templateUrl: './selected-book-modal.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./selected-book-modal.css'],
 })
 export class SelectedBookModal {
@@ -42,7 +43,7 @@ export class SelectedBookModal {
   async onStatusChange(event: SelectCustomEvent<MemberBookStatus>) {
     const book = this.book();
     const newStatus = event.detail.value;
-    
+
     book.bookStatus = newStatus;
     await this.memberBookRepo.save(book);
     this.onDbChange.emit();
@@ -63,14 +64,14 @@ export class SelectedBookModal {
     this.onDbChange.emit();
   }
 
-  async onDelete(){
+  async onDelete() {
     const book = this.book();
     await this.memberBookRepo.softRemoveWithShelfBooks(book.id);
     this.onDbChange.emit();
     this.onClose.emit();
   }
 
-  getMemberBookStatusLabel(status: MemberBookStatus): string{
+  getMemberBookStatusLabel(status: MemberBookStatus): string {
     return getMemberBookStatusLabel(status);
   }
 }

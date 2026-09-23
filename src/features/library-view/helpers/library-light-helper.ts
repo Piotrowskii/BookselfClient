@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, inject, DestroyRef } from '@angular/core';
+import { Component, AfterViewInit, inject, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
 import { injectStore } from 'angular-three';
 import * as THREE from 'three';
 
@@ -6,7 +6,8 @@ type LightHelper = THREE.DirectionalLightHelper | THREE.PointLightHelper | THREE
 
 @Component({
   selector: 'library-light-helper',
-  template: ''
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: '',
 })
 export class LibraryLightHelper implements AfterViewInit {
   private store = injectStore();
@@ -19,27 +20,26 @@ export class LibraryLightHelper implements AfterViewInit {
     scene.traverse((obj) => {
       let helper: LightHelper | null = null;
 
-      if (obj instanceof THREE.DirectionalLight){
+      if (obj instanceof THREE.DirectionalLight) {
         helper = new THREE.DirectionalLightHelper(obj);
-      } else if (obj instanceof THREE.PointLight){
+      } else if (obj instanceof THREE.PointLight) {
         helper = new THREE.PointLightHelper(obj);
-      } else if (obj instanceof THREE.SpotLight){
+      } else if (obj instanceof THREE.SpotLight) {
         helper = new THREE.SpotLightHelper(obj);
-      } else if (obj instanceof THREE.HemisphereLight){
+      } else if (obj instanceof THREE.HemisphereLight) {
         helper = new THREE.HemisphereLightHelper(obj, 4);
       }
 
-      if(helper){
+      if (helper) {
         scene.add(helper);
         this.helpers.push(helper);
       }
-
     });
 
     this.destroyRef.onDestroy(() => {
       this.helpers.forEach((helper) => {
         scene.remove(helper);
-        if (helper != null){
+        if (helper != null) {
           helper.dispose();
         }
       });

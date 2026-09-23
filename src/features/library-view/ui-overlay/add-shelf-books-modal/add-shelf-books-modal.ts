@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, effect, inject, input, model, output, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, model, output, resource, signal } from '@angular/core';
 import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
 import { IonIcon, IonModal, IonContent, IonSearchbar, SearchbarCustomEvent, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -17,9 +17,10 @@ import { Subscription } from 'rxjs';
   selector: 'library-ui-add-shelf-books-modal',
   imports: [IonIcon, CdkDrag, CdkDropList, CdkDragHandle, IonModal, IonText, IonSearchbar, IonContent, BookCover, CdkScrollable],
   templateUrl: './add-shelf-books-modal.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './add-shelf-books-modal.css',
 })
-export class AddShelfBooksModal{
+export class AddShelfBooksModal {
   public isOpen = model.required<boolean>();
   public bookshelfId = input.required<string | undefined>();
 
@@ -31,7 +32,7 @@ export class AddShelfBooksModal{
   protected ViewMode = ViewMode;
 
   protected breakpoints = signal([0, 0.5]);
-  
+
   protected booksOnOtherBookshelves = resource({
     params: () => {
       const bookshelfId = this.bookshelfId();
@@ -47,13 +48,11 @@ export class AddShelfBooksModal{
       const otherBooks = this.booksOnOtherBookshelves.hasValue() ? this.booksOnOtherBookshelves.value() : undefined;
       if(!bookshelf || !otherBooks) return undefined;
 
-      const ids = bookshelf.shelves
-        .flatMap(sh => sh.shelfBooks)
-        .map(sb => sb.memberBookId);
+      const ids = bookshelf.shelves.flatMap((sh) => sh.shelfBooks).map((sb) => sb.memberBookId);
 
-      return {possibleIds: ids, booksOnOtherBookshelvesIds: otherBooks.map(mb => mb.id)}
+      return { possibleIds: ids, booksOnOtherBookshelvesIds: otherBooks.map((mb) => mb.id) };
     },
-    loader: async ({params}) => {
+    loader: async ({ params }) => {
       const possibleMemberBooks = await this.memberBookRepo.getAllNotIn(params.possibleIds);
       return possibleMemberBooks.filter(mb => !params.booksOnOtherBookshelvesIds.includes(mb.id));
     }
@@ -62,7 +61,7 @@ export class AddShelfBooksModal{
   protected searchQuery = signal('');
   protected filteredBooks = computed<MemberBook[] | undefined>(() => {
     const books = this.booksToAdd;
-    if(!books.hasValue()) return undefined;
+    if (!books.hasValue()) return undefined;
 
     const bookList = books.value();
 
@@ -74,29 +73,28 @@ export class AddShelfBooksModal{
       const safeAuthors = b.bookAuthors ? b.bookAuthors.join(' ').toLowerCase() : '';
       return safeTitle.includes(query) || safeAuthors.includes(query);
     });
-
   });
 
-  constructor(private router: Router){
-    addIcons({addOutline, moveOutline, checkmarkCircleOutline, bookOutline});
+  constructor(private router: Router) {
+    addIcons({ addOutline, moveOutline, checkmarkCircleOutline, bookOutline });
 
     this.destroyRef.onDestroy(() => {
-      if(this.breakpointsSub !== undefined){
+      if (this.breakpointsSub !== undefined) {
         this.breakpointsSub.unsubscribe();
       }
-    })
+    });
   }
-  
-  onBookDragStart(book: MemberBook, event: CdkDragStart){
+
+  onBookDragStart(book: MemberBook, event: CdkDragStart) {
     this.bookshelfService.selectBookForAdding(book.id);
   }
 
   //possible race condition with the shelf
-  async onBookDragEnd(event: CdkDragEnd){
+  async onBookDragEnd(event: CdkDragEnd) {
     this.bookshelfService.unselectBookForAdding();
   }
 
-  async goToBookList(modal: IonModal){
+  async goToBookList(modal: IonModal) {
     await modal.dismiss();
     this.isOpen.set(false);
     this.router.navigate(['/home/book-list']);
@@ -106,25 +104,25 @@ export class AddShelfBooksModal{
     this.searchQuery.set(event.detail.value ?? '');
   }
 
-  onSearchbarFocus(modal: IonModal){
-    this.breakpoints.set([0,0.5,1]);
+  onSearchbarFocus(modal: IonModal) {
+    this.breakpoints.set([0, 0.5, 1]);
 
     modal.breakpoints = this.breakpoints();
     modal.setCurrentBreakpoint(1);
-    
+
     // Fix for fast clicking and unclicking the focus field
-    if(this.breakpointsSub === undefined){
+    if (this.breakpointsSub === undefined) {
       this.breakpointsSub = modal.ionBreakpointDidChange.subscribe((event) => {
         const breakpoint = event.detail.breakpoint;
-        if(breakpoint === 1 && !this.breakpoints().includes(1)){
+        if (breakpoint === 1 && !this.breakpoints().includes(1)) {
           modal.setCurrentBreakpoint(0.5);
         }
       });
     }
   }
 
-  async onSearchbarBlur(modal: IonModal){
-    this.breakpoints.set([0,0.5]);
+  async onSearchbarBlur(modal: IonModal) {
+    this.breakpoints.set([0, 0.5]);
 
     modal.ionBreakpointDidChange;
 

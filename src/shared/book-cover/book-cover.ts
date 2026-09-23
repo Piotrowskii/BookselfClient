@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { FavouriteStatus } from '../../database/entities/enums/favourite-status';
 import { BookPlaceholder } from '../book-placeholder/book-placeholder';
 import { IonButton, IonIcon } from '@ionic/angular/standalone';
@@ -9,6 +9,7 @@ import { heart, heartOutline } from 'ionicons/icons';
   selector: 'shared-book-cover',
   imports: [BookPlaceholder, IonButton, IonIcon],
   templateUrl: './book-cover.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './book-cover.css',
 })
 export class BookCover {
@@ -17,7 +18,7 @@ export class BookCover {
   public showTopLeftFavouriteStatus = input(false);
   public showChangeFavouriteButton = input(false);
   public width = input(32);
-  
+
   public onFavouritePress = output<void>();
 
   protected favouriteStatusEnum = FavouriteStatus;
@@ -40,4 +41,3 @@ export class BookCover {
     addIcons({heart, heartOutline});
   }
 }
-

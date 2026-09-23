@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { IonContent } from '@ionic/angular/standalone';
 import { Booklist } from '../../features/book-view/book-list/book-list';
 
@@ -6,6 +6,7 @@ import { Booklist } from '../../features/book-view/book-list/book-list';
   selector: 'app-books-page',
   imports: [IonContent, Booklist],
   templateUrl: './books-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './books-page.css',
 })
 export class BooksPage {}

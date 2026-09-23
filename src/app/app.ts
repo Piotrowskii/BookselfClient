@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, ChangeDetectionStrategy } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
 
 @Component({
@@ -6,8 +6,7 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular/standalone';
   imports: [IonApp, IonRouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
-  schemas: [] //TODO: jak nie działa to: CUSTOM_ELEMENTS_SCHEMA 
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  schemas: [],
 })
-export class App {
-  
-}
+export class App {}

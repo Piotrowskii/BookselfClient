@@ -38,7 +38,7 @@ export class AuthScreen {
   private router = inject(Router);
   private env = inject(Environment);
   private userService = inject(UserService);
-  
+
   protected internet = inject(InternetService);
   protected isLoginMode = signal(true);
   protected isSubmitingForm = signal(false);
@@ -46,16 +46,16 @@ export class AuthScreen {
 
   private loginModel = signal<LoginModel>({
     email: '',
-    password: ''
-  })
+    password: '',
+  });
   private registerModel = signal<RegisterModel>({
     email: '',
     password: '',
     confirmPassword: '',
     displayName: '',
     country: null,
-    selectedCountry: null
-  })
+    selectedCountry: null,
+  });
 
   protected loginForm = form(this.loginModel, (schemaPath) => {
     email(schemaPath.email, {message: "Podaj poprawny adres e-mail"});
@@ -70,17 +70,17 @@ export class AuthScreen {
     minLength(schemaPath.password, 8, { message: 'Hasło musi składać się z co najmniej 8 znaków' });
     pattern(schemaPath.password, /(?=.*\d)/, { message: 'Hasło musi zawierać co najmniej jedną cyfrę' });
 
-    validate(schemaPath.confirmPassword, ({value, valueOf}) => {
+    validate(schemaPath.confirmPassword, ({ value, valueOf }) => {
       const confirmPassword = value();
       const password = valueOf(schemaPath.password);
       
       return password === confirmPassword ? null : {kind: 'mismatch', message: 'Hasła nie są identyczne'};
     });
 
-    required(schemaPath.displayName, {message: "Nazwa użytkownika jest wymagana"});
+    required(schemaPath.displayName, { message: 'Nazwa użytkownika jest wymagana' });
     debounce(schemaPath.displayName, 1000);
     validateHttp(schemaPath.displayName, {
-      request: ({value}) => {
+      request: ({ value }) => {
         const displayName = value().trim();
         return this.userService.checkUsernameAvailabilityUrl(displayName);
       },
@@ -94,19 +94,17 @@ export class AuthScreen {
   });
 
   protected canSubmitForm = computed<boolean>(() => {
-    if(this.isLoginMode()){
+    if (this.isLoginMode()) {
       return this.loginForm().valid() && this.internet.hasInternetConnection();
-    }
-    else{
+    } else {
       return this.registerForm().valid() && this.internet.hasInternetConnection();
     }
-  })
-
+  });
 
   protected countries = allCountries;
   protected detectedCountry = httpResource<CountryDto>(() => {
     if (!this.internet.hasInternetConnection()) return undefined;
-    return { url: `${this.env.apiUrl()}Countries/detect`}
+    return { url: `${this.env.apiUrl()}Countries/detect` };
   });
   protected filteredCountries = computed(() => {
     const query = this.registerForm.country().value()?.toLowerCase() || '';
@@ -125,7 +123,7 @@ export class AuthScreen {
     this.internet.manuallyRetryConnection();
 
     effect(() => {
-      if(this.detectedCountry.error()) return;
+      if (this.detectedCountry.error()) return;
 
       const detected = this.detectedCountry.value();
       const allCountries = this.countries;
@@ -145,8 +143,8 @@ export class AuthScreen {
     this.registerForm.country().value.set(country.name);
     this.registerForm.selectedCountry().value.set(country);
   }
-  
-  protected clearCountrySelection(){
+
+  protected clearCountrySelection() {
     this.registerForm.country().value.set('');
     this.registerForm.selectedCountry().value.set(null);
   }
@@ -155,7 +153,7 @@ export class AuthScreen {
     const isLogin = this.isLoginMode();
     this.errorMessage.set(undefined);
 
-    if(isLogin){
+    if (isLogin) {
       this.registerForm().reset();
       this.registerModel.set({
         email: '',
@@ -163,54 +161,53 @@ export class AuthScreen {
         confirmPassword: '',
         displayName: '',
         country: null,
-        selectedCountry: null
+        selectedCountry: null,
       });
-    }
-    else{
+    } else {
       this.loginForm().reset();
       this.loginModel.set({
         email: '',
-        password: ''
-      })
+        password: '',
+      });
     }
 
     this.isLoginMode.set(!isLogin);
   }
 
   protected async submitForm(): Promise<void> {
-    if(!this.canSubmitForm()) return;
-    if(this.isSubmitingForm()) return;
+    if (!this.canSubmitForm()) return;
+    if (this.isSubmitingForm()) return;
 
     this.errorMessage.set(undefined);
     this.isSubmitingForm.set(true);
 
-    if(this.isLoginMode()) this.logIn();
+    if (this.isLoginMode()) this.logIn();
     else this.register();
   }
 
-  private async logIn(): Promise<void>{
+  private async logIn(): Promise<void> {
     const loginData: LoginDto = {
       email: this.loginForm.email().value().trim(),
-      password: this.loginForm.password().value().trim()
-    } 
+      password: this.loginForm.password().value().trim(),
+    };
 
     this.userService.login(loginData).subscribe({
       next: () => this.handleSuccess(),
-      error: (err: HttpErrorResponse) => this.handleError(err)
-    })
+      error: (err: HttpErrorResponse) => this.handleError(err),
+    });
   }
 
-  private async register(): Promise<void>{
+  private async register(): Promise<void> {
     const registerData: RegisterDto = {
       displayName: this.registerForm.displayName().value().trim(),
       email: this.registerForm.email().value().trim(),
       password: this.registerForm.password().value().trim(),
-      countryCode: this.registerForm.selectedCountry().value()?.code ?? null
-    }
+      countryCode: this.registerForm.selectedCountry().value()?.code ?? null,
+    };
 
     this.userService.register(registerData).subscribe({
       next: () => this.handleSuccess(),
-      error: (err: HttpErrorResponse) => this.handleError(err)
+      error: (err: HttpErrorResponse) => this.handleError(err),
     });
   }
 
@@ -223,36 +220,32 @@ export class AuthScreen {
     this.isSubmitingForm.set(false);
 
     //Login error
-    if(this.isLoginMode() && error.status === 401 ){
-      this.errorMessage.set("Niepoprawne hasło albo email");
+    if (this.isLoginMode() && error.status === 401) {
+      this.errorMessage.set('Niepoprawne hasło albo email');
       return;
-    }
-    else if(this.isLoginMode()){
-      this.errorMessage.set("Błąd komunikacji z serwerem");
+    } else if (this.isLoginMode()) {
+      this.errorMessage.set('Błąd komunikacji z serwerem');
       return;
     }
 
     //Register error
-    if(error.status === 400 && error.error?.errors){
+    if (error.status === 400 && error.error?.errors) {
       const backendErrors = error.error?.errors;
 
-      if(backendErrors.Country){
-        this.errorMessage.set("Podano zły kraj");
+      if (backendErrors.Country) {
+        this.errorMessage.set('Podano zły kraj');
         return;
-      }
-      else if(backendErrors.identity && Array.isArray(backendErrors.identity)){
+      } else if (backendErrors.identity && Array.isArray(backendErrors.identity)) {
         backendErrors.identity.forEach((errString: string) => {
           const msg = errString.toLowerCase();
 
-          if(msg.includes('email') && msg.includes('taken')){
-            this.errorMessage.set("Istnieje już konto z takim adresem email");
+          if (msg.includes('email') && msg.includes('taken')) {
+            this.errorMessage.set('Istnieje już konto z takim adresem email');
+            return;
+          } else if (msg.includes('display name') && msg.includes('taken')) {
+            this.errorMessage.set('Nazwa użytkownika jest zajęta');
             return;
           }
-          else if(msg.includes('display name') && msg.includes('taken')){
-            this.errorMessage.set("Nazwa użytkownika jest zajęta");
-            return;
-          }
-
         });
       }
     }
