@@ -1,7 +1,7 @@
 import { Component, output, signal, inject, computed, input } from '@angular/core';
 import { email, form, FormField, required } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { scanOutline, searchOutline, closeOutline } from 'ionicons/icons';

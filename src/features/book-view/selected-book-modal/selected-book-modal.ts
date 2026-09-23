@@ -1,11 +1,11 @@
 import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
-import { IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge} from '@ionic/angular/standalone';
+import { IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge} from '@ionic/angular';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { MemberBookStatus, getMemberBookStatusColor, getMemberBookStatusIcon, getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { addIcons } from 'ionicons';
 import { chevronDownOutline, closeOutline, trashBinOutline } from 'ionicons/icons';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
-import { SelectCustomEvent } from '@ionic/angular/standalone'
+import { SelectCustomEvent } from '@ionic/angular'
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
 import { BookCover } from "../../../shared/book-cover/book-cover";
 import { FavouriteStatus } from '../../../database/entities/enums/favourite-status';

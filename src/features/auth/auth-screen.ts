@@ -4,7 +4,7 @@ import { addIcons } from 'ionicons';
 import { checkmarkCircle, closeCircle, closeOutline, ellipseOutline } from 'ionicons/icons';
 import { debounce, email, form, FormField, minLength, pattern, required, schema, validate, validateHttp } from '@angular/forms/signals';
 import { HttpErrorResponse, httpResource } from '@angular/common/http';
-import { IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, IonList, IonLabel, IonInputPasswordToggle, IonCard} from '@ionic/angular/standalone';
+import { IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, IonList, IonLabel, IonInputPasswordToggle, IonCard} from '@ionic/angular';
 import { Environment } from '../../environments/environment.development';
 import { CountryDto } from '../../core/interfaces/api/country-dto';
 import { Location } from '@angular/common';

@@ -1,6 +1,6 @@
 import { Component, input, output, inject, signal, computed } from '@angular/core';  
 import { form, FormField, required, debounce, validateHttp } from '@angular/forms/signals'; 
-import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular/standalone'; 
+import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
 import { person, closeCircle } from 'ionicons/icons'; 
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 

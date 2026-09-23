@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
-import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton } from '@ionic/angular';
 import { BookCard } from '../book-card/book-card';
 import { addIcons } from 'ionicons';
 import { addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, gitCommit, options, pencil, text, trashOutline } from 'ionicons/icons';

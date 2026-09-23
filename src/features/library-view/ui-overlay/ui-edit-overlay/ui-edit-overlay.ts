@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, resource, signal 
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
-import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList} from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import { addOutline, arrowDown, arrowDownOutline, arrowUndo, arrowUpOutline, bookOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { AddShelfBooksModal } from '../add-shelf-books-modal/add-shelf-books-modal';
-import { AlertButton } from '@ionic/angular/standalone';
+import { AlertButton } from '@ionic/angular';
 import { HelpNoteText } from '../../../../types/library/help-note-text';
 import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';
 import { HelpNote } from '../help-note/help-note';

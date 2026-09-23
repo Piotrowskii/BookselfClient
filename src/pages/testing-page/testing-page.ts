@@ -1,8 +1,8 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { IonContent, IonInput, IonToggle } from '@ionic/angular/standalone';
+import { IonContent, IonInput, IonToggle } from '@ionic/angular';
 import { ApiConnectivityTest } from '../../features/testing/api-connectivity-test/api-connectivity-test';
 import { Environment } from '../../environments/environment.development';
-import { ToggleCustomEvent } from '@ionic/angular';
+import { ToggleCustomEvent } from '@ionic/angular/lazy';
 import { JsonPipe } from '@angular/common';
 import { SeedDatabaseTest } from '../../features/testing/seed-database-test/seed-database-test';
 import { ShowAllBooksTest } from '../../features/testing/show-all-books-test/show-all-books-test';

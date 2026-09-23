@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
-import { IonContent, ViewWillEnter, ViewDidLeave, IonIcon, IonSpinner, IonText } from "@ionic/angular/standalone";
+import { IonContent, ViewWillEnter, ViewDidLeave, IonIcon, IonSpinner, IonText } from "@ionic/angular";
 import { NgtCanvas } from "angular-three/dom";
 import { UiOverlay } from '../../features/library-view/ui-overlay/ui-overlay/ui-overlay';
 import { MainScene } from '../../features/library-view/main-scene/main-scene';

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, model, output, resource, signal } from '@angular/core';
 import { MemberBookRepository } from '../../../../database/repositories/member-book-repository';
-import { IonIcon, IonModal, IonContent, IonSearchbar, SearchbarCustomEvent, IonText } from '@ionic/angular/standalone';
+import { IonIcon, IonModal, IonContent, IonSearchbar, SearchbarCustomEvent, IonText } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, bookOutline, checkmarkCircleOutline, moveOutline } from 'ionicons/icons';
 import { CdkDrag, CdkDropList, CdkDragHandle } from '@angular/cdk/drag-drop';

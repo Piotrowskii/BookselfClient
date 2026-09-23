@@ -7,7 +7,7 @@ import {
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { provideIonicAngular } from '@ionic/angular/standalone';
+import { provideIonicAngular } from '@ionic/angular';
 import { DatabaseService } from '../core/services/database-service';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { jwtInterceptor } from '../core/interceptors/jwt-interceptor';

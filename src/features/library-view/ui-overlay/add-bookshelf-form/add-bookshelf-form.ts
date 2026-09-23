@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, resource, signal } from '@angular/core';
 import { form, max, min, required, validate, validateAsync, FormField, FormRoot } from '@angular/forms/signals';
 import { BookshelfRepository } from '../../../../database/repositories/bookshelf-repository';
-import { IonCard, IonCardTitle, IonInput, IonItem, IonRange, IonText, IonCardContent, IonButton, IonContent } from '@ionic/angular/standalone';
+import { IonCard, IonCardTitle, IonInput, IonItem, IonRange, IonText, IonCardContent, IonButton, IonContent } from '@ionic/angular';
 import { Shelf } from '../../../../database/entities/shelf.entity';
 import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 import { ShelfRepository } from '../../../../database/repositories/shelf-repository';

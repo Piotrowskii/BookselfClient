@@ -5,7 +5,7 @@ import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline} from 'ionicons/icons';
-import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular/standalone';
+import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
 import { BookFileringPopover } from '../book-filering-popover/book-filering-popover';

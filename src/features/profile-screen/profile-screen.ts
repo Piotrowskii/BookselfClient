@@ -1,7 +1,7 @@
 import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
-import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular/standalone';
+import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { personCircleOutline, logInOutline, wifiOutline, heart } from 'ionicons/icons';
 import { UserService } from '../../core/services/user-service';

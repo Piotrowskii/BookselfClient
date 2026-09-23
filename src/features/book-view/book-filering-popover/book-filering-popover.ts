@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
-import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonPopover, IonRadio, IonRadioGroup, IonText } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonIcon, IonItem, IonLabel, IonPopover, IonRadio, IonRadioGroup, IonText } from '@ionic/angular';
 import { GroupField, SortDirection, SortField } from '../../../enums/book-view/sorting';
 import { addIcons } from 'ionicons';
 import { arrowDownOutline, arrowUpOutline, optionsOutline, refreshOutline } from 'ionicons/icons';

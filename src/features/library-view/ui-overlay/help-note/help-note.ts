@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPopover } from '@ionic/angular/standalone';
+import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonPopover } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { helpCircleOutline } from 'ionicons/icons';
 import { HelpNoteTextType } from '../../../../enums/library/help-note-text-type';

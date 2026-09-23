@@ -2,7 +2,7 @@ import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserService } from '../../../core/services/user-service';
 import { UserPlaceholder } from '../../../shared/user-placeholder/user-placeholder';
-import { IonButton, IonIcon } from '@ionic/angular/standalone';
+import { IonButton, IonIcon } from '@ionic/angular';
 import { logInOutline, logOutOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
 

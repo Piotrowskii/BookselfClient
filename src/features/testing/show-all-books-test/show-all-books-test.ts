@@ -1,6 +1,6 @@
 import { Component, inject, output, ChangeDetectionStrategy } from '@angular/core';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-show-all-books-test',

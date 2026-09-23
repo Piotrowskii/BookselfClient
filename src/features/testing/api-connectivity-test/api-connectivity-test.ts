@@ -1,7 +1,7 @@
 import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Environment } from '../../../environments/environment.development';
 import { HttpClient } from '@angular/common/http';
-import { IonButton } from '@ionic/angular/standalone';
+import { IonButton } from '@ionic/angular';
 
 @Component({
   selector: 'app-api-connectivity-test',

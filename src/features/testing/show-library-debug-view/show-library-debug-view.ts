@@ -1,6 +1,6 @@
 import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Environment } from '../../../environments/environment.development';
-import { IonToggle, ToggleCustomEvent } from '@ionic/angular/standalone';
+import { IonToggle, ToggleCustomEvent } from '@ionic/angular';
 
 @Component({
   selector: 'app-show-library-debug-view',
