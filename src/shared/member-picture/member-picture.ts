@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { IonAvatar } from '@ionic/angular/standalone';
+import { IonAvatar } from '@ionic/angular';
 import { UserPlaceholder } from '../user-placeholder/user-placeholder';
 
 @Component({

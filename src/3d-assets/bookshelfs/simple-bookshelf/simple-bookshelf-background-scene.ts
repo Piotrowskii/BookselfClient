@@ -138,7 +138,7 @@ export type SimpleBookshelfBackgroundSceneGLTFGLTFResult = GLTF & {
       @let nodes = gltf.nodes;
       @let materials = gltf.materials;
 
-      <ngt-group #model [parameters]="options()" [dispose]="null" [rotation.y]="Math.PI" [scale]="11" [position.y]="-2.72" [position.z]="15" [position.x]="1.5">
+      <ngt-group #model [parameters]="options()" [dispose]="null" [rotation.y]="Math.PI" [scale]="11" [position.y]="-2.72" [position.z]="15" [position.x]="1">
         <ngt-mesh castShadow receiveShadow  [geometry]="nodes['chairDesk(Clone)'].geometry" [material]="materials.metalMedium" [position]="[1.043, 0.248, 1.058]" [rotation]="[0, 0.668, 0]" >
       <ngt-group  [position]="[0.167, 0.19, -0.16]" >
       <ngt-mesh castShadow receiveShadow   [geometry]="nodes.Mesh_chair.geometry" [material]="materials.carpet" /><ngt-mesh castShadow receiveShadow  [geometry]="nodes.Mesh_chair_1.geometry" [material]="materials.metalMedium" />

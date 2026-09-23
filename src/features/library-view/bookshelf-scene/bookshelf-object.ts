@@ -77,7 +77,7 @@ export class BookshelfObject {
   protected material = new THREE.MeshStandardMaterial({color: 0xFC7100});
 
   protected shelfWidth = computed(() => {
-    return ((this.PARAMS.SHELF_BOOK_GAP + this.PARAMS.BOOK_WIDTH) * this.bookshelf().bookWidth) - this.PARAMS.SHELF_BOOK_GAP;
+    return this.PARAMS.getShelfWidth(this.bookshelf().bookWidth);
   });
 
   protected get leftPosition(): Position3D {

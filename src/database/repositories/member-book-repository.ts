@@ -3,6 +3,7 @@ import { AppDataSource } from '../datasources/AppDataSource';
 import { MemberBook } from '../entities/member-book.entity';
 import { MemberBookStatus } from '../entities/enums/member-book-status';
 import { In, IsNull, Not, Repository } from 'typeorm';
+import { ShelfBook } from '../entities/shelf-book.entity';
 
 
 @Injectable({
@@ -17,10 +18,12 @@ export class MemberBookRepository {
     return await this.repository.save(book);
   }
 
-  public async removeWithShelfBooks(bookId: string): Promise<void>{
+  public async softRemoveWithShelfBooks(bookId: string): Promise<void>{
     const book = await this.repository.findOne({
       where: {id: bookId},
-      relations: ['shelfBooks']
+      relations: {
+        shelfBooks: true
+      }
     });
 
     if(book){
@@ -30,31 +33,52 @@ export class MemberBookRepository {
 
   get(id: string): Promise<MemberBook | null>{
     return this.repository.findOne({
-      relations: ['isbnBook'],
+      relations: {
+        isbnBook: true
+      },
       where: {id: id}
     });
   }
 
   getAll(): Promise<MemberBook[]> {
     return this.repository.find({
-      relations: ['isbnBook'],
+      relations: {
+        isbnBook: true
+      },
     });
   }
 
   getAllNotIn(ids: string[]): Promise<MemberBook[]>{
     return this.repository.find({
-      relations: ['isbnBook'],
+      relations: {
+        isbnBook: true
+      },
       order: { updatedAt: 'DESC' },
       where: { id: Not(In(ids))}
-    })
+    });
   }
 
-  getAllWithoutShelfBooks(): Promise<MemberBook[]>{
+  getAllWithShelfBooksOnOtherBookshelves(excludedBookshelfId: string): Promise<MemberBook[]>{
     return this.repository
       .createQueryBuilder('memberBook')
-      .leftJoinAndSelect('memberBook.isbnBook', 'isbnBook')
-      .leftJoin('memberBook.shelfBooks', 'shelfBook')        
-      .where('shelfBook.id IS NULL')                        
-      .getMany();
+      .andWhere(qb => {
+        const hasShelfBookQuery = qb.subQuery()
+          .select('1')
+          .from(ShelfBook, 'sb_any')
+          .where('sb_any.memberBookId = memberBook.id')
+          .getQuery();
+        return `EXISTS ${hasShelfBookQuery}`;
+      })
+      .andWhere(qb => {
+        const onExcludedBookshelfQuery = qb.subQuery()
+          .select('1')
+          .from(ShelfBook, 'sb_excluded')
+          .innerJoin('sb_excluded.shelf', 'shelf_excluded')
+          .where('sb_excluded.memberBookId = memberBook.id')
+          .andWhere(`shelf_excluded.bookshelfId = :excludedId`, {excludedId: excludedBookshelfId})
+          .getQuery();
+        return `NOT EXISTS ${onExcludedBookshelfQuery}`;
+      })
+    .getMany();
   }
 }

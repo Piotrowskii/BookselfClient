@@ -48,7 +48,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
   });
   await isbnBookRepo.save(isbnBook);
 
-  // 3. Create Bookshelf
+  // 3. Create Bookshelves
   const bookshelfId = generateGuidV7();
   const bookshelf = bookshelfRepo.create({
     id: bookshelfId,
@@ -59,6 +59,17 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     bookWidth: 15
   });
   await bookshelfRepo.save(bookshelf);
+
+  const bookshelfId2 = generateGuidV7();
+  const bookshelf2 = bookshelfRepo.create({
+    id: bookshelfId2,
+    name: "My Not Main Bookshelf",
+    updatedAt: now,
+    syncStatus: SyncStatus.NotSynced,
+    order: 2,
+    bookWidth: 20
+  });
+  await bookshelfRepo.save(bookshelf2);
 
   // 4. Create 6 Shelves
   const shelves: Shelf[] = [];
@@ -72,6 +83,19 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     }));
   }
   await shelfRepo.save(shelves);
+
+  // 4.5 Create Shelves for second bookshelf
+  const shelves2: Shelf[] = [];
+  for (let i = 1; i <= 5; i++) {
+    shelves2.push(shelfRepo.create({
+      id: generateGuidV7(),
+      order: i,
+      bookshelfId: bookshelfId2, 
+      updatedAt: now,
+      syncStatus: SyncStatus.NotSynced
+    }));
+  }
+  await shelfRepo.save(shelves2)
 
   // 5. Generate 20 MemberBooks and ShelfBooks
   const memberBooks: MemberBook[] = [];

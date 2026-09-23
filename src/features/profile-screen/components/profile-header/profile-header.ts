@@ -1,217 +1,188 @@
-import { Component, input, output, inject, signal, effect, computed } from '@angular/core'; 
-import { HttpClient } from '@angular/common/http'; 
+import { Component, input, output, inject, signal, computed } from '@angular/core';  
 import { form, FormField, required, debounce, validateHttp } from '@angular/forms/signals'; 
-import { IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular/standalone'; 
+import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
 import { person, closeCircle } from 'ionicons/icons'; 
-import { firstValueFrom } from 'rxjs';
-import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
 import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-dto'; 
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
+import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
+import { UserPlaceholder } from '../../../../shared/user-placeholder/user-placeholder';
 import { MemberService } from '../../../../core/services/member-service';
-import { httpResource } from '@angular/common/http';
-import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
+import { allCountries } from '../../../../../public/assets/country-list';
+
+interface MemberUpdateModel {
+  displayName: string;
+  description: string;
+  country: string;
+}
 
 @Component({
-  selector: 'app-profile-header',
-  imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent],
-  templateUrl: './profile-header.html'
+  selector: 'app-profile-header',
+  standalone: true,
+  imports: [IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, UserPlaceholder, IonText],
+  templateUrl: './profile-header.html'
 })
 export class ProfileHeader {
-  public member = input.required<MemberDto>();
-  public profileUpdated = output<void>();
+  public member = input.required<MemberDto>();
+  public profileUpdated = output<void>();
 
-  private http = inject(HttpClient);
-  private environment = inject(Environment);
-  private userService = inject(UserService);
-  private memberService = inject(MemberService);
+  private environment = inject(Environment);
+  private userService = inject(UserService);
+  private memberService = inject(MemberService);
 
-  protected isEditing = signal(false);
-  protected selectedCountry = signal<CountryDto | null>(null);
+  protected isEditing = signal(false);
+  protected selectedCountry = signal<CountryDto | null>(null);
+  protected formSavingError = signal<string | undefined>(undefined);
 
-  private countryInitialized = false;
+  protected editModel = signal<MemberUpdateModel>({
+    displayName: '',
+    description: '',
+    country: '',
+  });
 
-  protected selectedPhotoFile = signal<File | null>(null);
-  protected photoPreviewUrl = signal<string | null>(null);
-  protected photoRemoved = signal<boolean>(false);
+  protected editForm = form(this.editModel, (schemaPath) => {
+    required(schemaPath.displayName, { message: 'Nazwa użytkownika jest wymagana' });
 
-  protected currentPreviewUrl = computed(() => {
-    if (this.photoPreviewUrl()) return this.photoPreviewUrl();
-    if (this.photoRemoved()) return null;
-    return this.member()?.imageUrl || null;
-  });
+    validateHttp(schemaPath.displayName, {
+      debounce: 500,
+      request: ({ value }) => {
+        const displayName = value()?.trim() ?? null;
 
-  protected editModel = signal<MemberUpdateDto>({
-    displayName: '',
-    description: '',
-    countryCode: ''
-  });
-  
-  protected editForm = form(this.editModel, (schemaPath) => {
-    required(schemaPath.displayName, {message: "Nazwa użytkownika jest wymagana"});
-    debounce(schemaPath.displayName, 1000);
-    
-    validateHttp(schemaPath.displayName, {
-      request: ({value}) => {
-        const displayName = value()?.trim();
-        
-        if (displayName === this.member().displayName) return undefined;
-        
-        return `${this.environment.apiUrl()}Account/check-username?displayName=${displayName}`;
-      },
-      onSuccess: (response: boolean) => {
-        return response ? null : {kind: 'displayNameTaken', message: 'Nazwa użytkownika jest zajęta'};
-      },
-      onError: (_) => {
-        return {kind: 'displayNameTakenError', message: 'Błąd serwera podczas sprawdzania dostępności nazwy'};
-      }
-    });
-  });
+        if (displayName === null || displayName === this.member().displayName) return undefined;
 
-  protected countries = httpResource<CountryDto[]>(() => `${this.environment.apiUrl()}Countries`);
+        return this.userService.checkUsernameAvailabilityUrl(displayName);
+      },
+      onSuccess: (response: boolean) => {
+        return response ? null : {kind: 'displayNameTaken', message: 'Nazwa użytkownika jest zajęta'};
+      },
+      onError: (_) => {
+        return {kind: 'displayNameTakenError', message: 'Błąd serwera podczas sprawdzania dostępności nazwy'};
+      }
+    });
+  });
 
-  protected filteredCountries = computed(() => {
-    const search = this.editForm.countryCode().value()?.toLowerCase() || '';
-    const list = this.countries.value() || [];
-    if (this.selectedCountry()) return [];
-    if (!search) return list;
-    return list.filter(c => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search));
-  });
+  protected countries = allCountries;
 
-  constructor() {
-    addIcons({ person, closeCircle });
+  protected filteredCountries = computed(() => {
+    const search = this.editForm.country().value()?.toLowerCase() || '';
+    const list = this.countries;
+    if (this.selectedCountry()) return [];
+    if (!search) return [];
+    return list.filter(c => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search)).slice(0,5);
+  });
 
-    effect(() => {
-      const list = this.countries.value();
-      const user = this.member();
-      
-      if (this.isEditing() && list && list.length > 0 && !this.countryInitialized) {
-        
-        this.countryInitialized = true; 
+  protected selectedPhotoFile = signal<File | null>(null);
+  protected photoPreviewUrl = signal<string | null>(null);
+  protected photoRemoved = signal<boolean>(false);
 
-        if (user?.countryCode) {
-          const found = list.find(c => c.code.toLowerCase() === user.countryCode?.toLowerCase() || c.name.toLowerCase() === user.countryCode?.toLowerCase());
-          if (found) {
-            this.selectedCountry.set(found);
-            this.editForm.countryCode().value.set(found.name);
-          }
-        }
-      }
-    });
-  }
+  protected currentPreviewUrl = computed(() => {
+    if (this.photoPreviewUrl()) return this.photoPreviewUrl();
+    if (this.photoRemoved()) return null;
+    return this.member()?.imageUrl || null;
+  });
 
-  protected startEditing(): void {
-    const user = this.member();
-    this.editModel.set({
-      displayName: user.displayName || '',
-      description: user.description || '',
-      countryCode: user.countryCode || ''
-    });
-    
-    this.selectedPhotoFile.set(null);
-    this.photoPreviewUrl.set(null);
-    this.photoRemoved.set(false);
+  constructor() {
+    addIcons({ person, closeCircle });
+  }
 
-    this.selectedCountry.set(null);
-    this.countryInitialized = false;
-    this.isEditing.set(true);
-  }
+  protected startEditing(): void {
+    this.formSavingError.set(undefined);
 
-  protected cancelEditing(): void {
-    this.isEditing.set(false);
-  }
+    const user = this.member();
+    this.editModel.set({
+      displayName: user.displayName,
+      description: user.description || '',
+      country: '',
+    });
+    this.selectedCountry.set(null);
 
-  protected async saveProfile(): Promise<void> {
-    const currentFormValues = this.editModel();
-    const payload: MemberUpdateDto = {
-      displayName: currentFormValues.displayName,
-      description: currentFormValues.description,
-      countryCode: this.selectedCountry() ? this.selectedCountry()!.code : currentFormValues.countryCode
-    };
+    const countryList = this.countries;
 
-    try {
-      await firstValueFrom(this.http.put(`${this.environment.apiUrl()}Members`, payload));
+    if (countryList.length > 0) {
+      if (user?.countryCode) {
+        const found = countryList.find(c => c.code.toLowerCase() === user.countryCode?.toLowerCase());
+        if (found) {
+          this.selectedCountry.set(found);
+          this.editForm.country().value.set(found.name);
+        }
+      }
+    }
+    this.isEditing.set(true);
+  }
 
-      let updatedPhotoResponse: MemberDto | null = null;
-      
-      if (this.selectedPhotoFile()) {
-        updatedPhotoResponse = await firstValueFrom(this.memberService.uploadPhoto(this.selectedPhotoFile()));
-      } else if (this.photoRemoved()) {
-        updatedPhotoResponse = await firstValueFrom(
-          this.http.delete<MemberDto>(`${this.environment.apiUrl()}Members/photo`)
-        );
-      }
+  protected cancelEditing(): void {
+    this.isEditing.set(false);
+  }
 
-      if (updatedPhotoResponse !== null) {
-        const currentUser = this.userService.currentUser();
-        if (currentUser) {
-          this.userService.currentUser.set({
-            ...currentUser,
-            imageUrl: updatedPhotoResponse.imageUrl
-          });
-        }
-      }
+  protected saveProfile(): void {
+    if (!this.editForm().valid()) return;
+    this.formSavingError.set(undefined);
 
-      this.isEditing.set(false);
-      this.profileUpdated.emit();
-    } catch (err: any) {
-      console.error('Błąd podczas zapisywania profilu:', err.error || err);
-    }
-  }
+    const currentFormValues = this.editModel();
+    const selectedCountry = this.selectedCountry();
 
-  protected logout(): void {
-    this.userService.logout();
-  }
+    const payload: MemberUpdateDto = {
+      displayName: currentFormValues.displayName.trim(),
+      description: currentFormValues.description.trim(),
+      countryCode: selectedCountry ? selectedCountry.code : null,
+    };
 
-  protected selectAutocompleteCountry(country: CountryDto): void {
-    this.selectedCountry.set(country);
-    this.editForm.countryCode().value.set(country.name);
-  }
+    this.memberService.updateMember(payload).subscribe({
+      next: () => {
+        this.isEditing.set(false);
+        this.profileUpdated.emit();
+      },
+      error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później'),
+    });
+  }
 
-  protected clearCountrySelection(): void {
-    this.editForm.countryCode().value.set(''); 
-    this.selectedCountry.set(null); 
-  }
+  protected async onPhotoSelected(): Promise<void> {
+    try {
+      const result = await FilePicker.pickImages({
+        readData: true 
+      });
 
-  protected async onPhotoSelected(): Promise<void> {
-    try {
-      const result = await FilePicker.pickImages({
-        readData: true 
-      });
+      const picked = result.files[0];
+      if (!picked) return;
 
-      const picked = result.files[0];
-      if (!picked) return;
+      let file: File;
 
-      let file: File;
+      if (picked.webPath) {
+        const res = await fetch(picked.webPath);
+        const blob = await res.blob();
+        file = new File([blob], picked.name || 'photo.jpg', { type: picked.mimeType || 'image/jpeg' });
+      } 
+      else if (picked.data) {
+        const res = await fetch(`data:${picked.mimeType || 'image/jpeg'};base64,${picked.data}`);
+        const blob = await res.blob();
+        file = new File([blob], picked.name || 'photo.jpg', { type: picked.mimeType || 'image/jpeg' });
+      } else {
+        console.error('Plugin nie zwrócił danych pliku.');
+        return;
+      }
 
-      if (picked.webPath) {
-        const res = await fetch(picked.webPath);
-        const blob = await res.blob();
-        file = new File([blob], picked.name || 'photo.jpg', { type: picked.mimeType || 'image/jpeg' });
-      } 
-      else if (picked.data) {
-        const res = await fetch(`data:${picked.mimeType || 'image/jpeg'};base64,${picked.data}`);
-        const blob = await res.blob();
-        file = new File([blob], picked.name || 'photo.jpg', { type: picked.mimeType || 'image/jpeg' });
-      } else {
-        console.error('Plugin nie zwrócił danych pliku.');
-        return;
-      }
+      this.selectedPhotoFile.set(file);
+      this.photoRemoved.set(false);
+      this.photoPreviewUrl.set(URL.createObjectURL(file));
+    } catch (error) {
+      console.log('Anulowano wybór zdjęcia lub wystąpił błąd', error);
+    }
+  }
 
-      this.selectedPhotoFile.set(file);
-      this.photoRemoved.set(false);
-      this.photoPreviewUrl.set(URL.createObjectURL(file));
-    } catch (error) {
-      console.log('Anulowano wybór zdjęcia lub wystąpił błąd', error);
-    }
-  }
+  protected logout(): void {
+    this.userService.logout();
+  }
 
-  protected removePhoto(): void {
-    this.selectedPhotoFile.set(null);
-    this.photoPreviewUrl.set(null);
-    this.photoRemoved.set(true);
-  }
+  protected selectAutocompleteCountry(country: CountryDto): void {
+    this.selectedCountry.set(country);
+    this.editForm.country().value.set(country.name);
+  }
+
+  protected clearCountrySelection(): void {
+    this.editForm.country().value.set('');
+    this.selectedCountry.set(null);
+  }
 }

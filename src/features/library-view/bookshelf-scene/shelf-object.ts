@@ -80,28 +80,27 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
         }
       }
 
+      <!-- index sign -->
+      @if(indexText(); as indexText){
+        <ngt-group [position.y]="0" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+          <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: indexSignWidth(), height: 0.05, depth: 0.5}" [text]="indexText"></assets-simple-bookshelf-sign>
+        </ngt-group>
+      }
+
       <!-- Overflow texts and index sign-->
       @if(enableBooksXMovement() && selectedBookIndex() !== undefined){
-        @let leftOverflowText = getOverflowText(Math.abs(booksXOffset()), '←', true);
-        @let rightOverflowText = getOverflowText(shelf().shelfBooks.length - bookWidth() - Math.abs(booksXOffset()), '→', false);
-        @let signText = getSignText(selectedBookIndex()!);
-
-        <!-- index sign -->
-        <ngt-group [position.y]="0" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
-          <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (signText.length * 0.35), height: 0.05, depth: 0.5}" [text]="signText"></assets-simple-bookshelf-sign>
-        </ngt-group>
 
         <!-- Left overflow number sign -->
-        @if(leftOverflowText !== undefined){
-          <ngt-group [position.y]="0" [position.x]="-width()/2 + ((leftOverflowText.length * 0.25)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
-            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (leftOverflowText.length * 0.25), height: 0.05, depth: 0.5}" [text]="leftOverflowText"></assets-simple-bookshelf-sign>
+        @if(leftOverflowText() && !hideSideSigns()){
+          <ngt-group [position.y]="0" [position.x]="-width()/2 + (leftSignWidth()/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: leftSignWidth(), height: 0.05, depth: 0.5}" [text]="leftOverflowText()!"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 
         <!-- Right overflow number sign -->
-        @if(rightOverflowText !== undefined){
-          <ngt-group [position.y]="0" [position.x]="width()/2 - ((rightOverflowText.length * 0.26)/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
-            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: (rightOverflowText.length * 0.26), height: 0.05, depth: 0.5}" [text]="rightOverflowText"></assets-simple-bookshelf-sign>
+        @if(rightOverflowText() && !hideSideSigns()){
+          <ngt-group [position.y]="0" [position.x]="width()/2 - (rightSignWidth()/2)" [position.z]="PARAMS.SHELF_DEPTH/2 + PARAMS.SHELF_SIGN_OFFSET" [rotation.x]="PI/2/2">
+            <assets-simple-bookshelf-sign [fontSize]="0.4" [cornerSize]="0.15" [dimensions]="{width: rightSignWidth(), height: 0.05, depth: 0.5}" [text]="rightOverflowText()!"></assets-simple-bookshelf-sign>
           </ngt-group>
         }
 
@@ -160,6 +159,35 @@ export class ShelfObject {
       new THREE.Plane(new THREE.Vector3(1, 0, 0), -(posX - offset))
     ];
   }) 
+
+  protected leftOverflowText = computed<string | undefined>(() => {
+    return this.getOverflowText(Math.abs(this.booksXOffset()), '←', true);
+  });
+  protected rightOverflowText = computed<string | undefined>(() => {
+    return this.getOverflowText(this.shelf().shelfBooks.length - this.bookWidth() - Math.abs(this.booksXOffset()), '→', false);
+  });
+  protected indexText = computed<string | undefined>(() => {
+    const currentIndex = this.selectedBookIndex();
+    return currentIndex !== undefined ? this.getIndexSignText(currentIndex) : undefined;
+  });
+  protected leftSignWidth = computed<number>(() => {
+    return (this.leftOverflowText()?.length ?? 0) * 0.25;
+  });
+  protected rightSignWidth = computed<number>(() => {
+    return (this.rightOverflowText()?.length ?? 0) * 0.26;
+  });
+  protected indexSignWidth = computed<number>(() => {
+    return (this.indexText()?.length ?? 0) * 0.35;
+  });
+  protected hideSideSigns = computed<boolean>(() => {
+    const shelfWidth = this.PARAMS.getShelfWidth(this.bookWidth());
+    const spaceLeft = shelfWidth - this.indexSignWidth();
+
+    if(spaceLeft/2 < this.leftSignWidth() || spaceLeft/2 < this.rightSignWidth()) return true;
+
+    return false;
+  })
+  
 
   private isAddingShelfBook = false;
   private libraryService = inject(LibraryService);
@@ -316,7 +344,7 @@ export class ShelfObject {
     }
   }
 
-  getSignText(currentIndex: number): string{
+  getIndexSignText(currentIndex: number): string{
     return `${currentIndex+1}/${this.shelf().shelfBooks.length}`;
   }
 

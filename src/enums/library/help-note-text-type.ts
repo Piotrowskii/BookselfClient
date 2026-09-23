@@ -1,0 +1,15 @@
+export enum HelpNoteTextType{
+  Normal,
+  Medium,
+  Primary,
+  Tertiary,
+  Success,
+  Danger,
+  SemiTransparent,
+  Bold,
+  Spacer,
+  SmallSpacer,
+  FakeSpacer,
+  Inline,
+  Small,
+}

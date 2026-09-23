@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, ChangeDetectionStrategy, inject, resource, afterNextRender, effect, viewChild, ElementRef, computed} from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, ChangeDetectionStrategy, inject, resource, afterNextRender, effect, viewChild, ElementRef, computed, untracked} from '@angular/core';
 import { NgtArgs, injectStore } from 'angular-three';
 import { NgtsEnvironment, NgtsSpotLight } from 'angular-three-soba/staging';
 import { NgtsGizmoHelper, NgtsGizmoViewport  } from 'angular-three-soba/gizmos';
@@ -12,19 +12,12 @@ import { SimpleBookshelfBackgroundScene } from '../../../../3d-assets/bookshelfs
 import { Environment } from '../../../../environments/environment.development';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { SelectionType } from '../../../../enums/library/selection-type';
-
+import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 
 
 @Component({
   selector: 'library-bookshelf-scene',
-  imports: [
-    NgtArgs,
-    NgtsEnvironment,
-    NgtsGizmoHelper,
-    BookshelfObject,
-    SimpleBookshelfDecoration1,
-    SimpleBookshelfBackgroundScene,
-  ],
+  imports: [NgtArgs, NgtsEnvironment, NgtsGizmoHelper, BookshelfObject, SimpleBookshelfDecoration1, SimpleBookshelfBackgroundScene],
   templateUrl: './bookshelf-scene.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +32,11 @@ export class BookshelfScene {
   protected environment = inject(Environment);
   protected PARAMS = LIBRARY_CONSTANTS;
   protected lightTarget = new THREE.Object3D();
+  protected activeBookshelfWidth = computed(() => {
+    const bookshelf = this.bookshelfService.activeBookshelf();
+    if(!bookshelf) return undefined;
+    return this.PARAMS.getShelfWidth(bookshelf.bookWidth);
+  })
 
   constructor(){
     const camera = this.store.camera();
@@ -63,30 +61,39 @@ export class BookshelfScene {
       }
     });
 
-    this.setStartCameraPosition();
+    this.setStartCameraPosition(this.bookshelfService.activeBookshelf());
 
+    // Camera movement
     effect(() => {
       const pos = this.libraryService.selectedObjectPosition();
       const selected = this.libraryService.selectedObject();
+      const bookshelf = this.bookshelfService.activeBookshelf();
 
-      if(pos === undefined || selected === undefined){
-        this.setStartCameraPosition();
-        return;
-      }
+      untracked(() => {
+        if(pos === undefined || selected === undefined){
+          this.setStartCameraPosition(bookshelf);
+          return;
+        }
 
-      switch(selected.type){
-        case SelectionType.Book:
-          const coords = this.getCameraCoordinatesForObject(selected.object, 1, 0.35);
-          if(coords){
-            this.libraryService.cameraPosition.set(coords.position.add(new THREE.Vector3(0,1.5,0))); //small offsets for more 'cinematic' look ig
-            this.libraryService.cameraLookAt.set(coords.lookAt.add(new THREE.Vector3(0,-1.5,0)));
-          }
-          break;
-        default:
-          this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
-          this.libraryService.cameraLookAt.set(pos);
-          break;
-      }
+        switch(selected.type){
+          case SelectionType.Book:
+            const coords = this.getCameraCoordinatesForObject(selected.object, 1, 0.35);
+
+            if(coords){
+              const newCameraPosition = coords.position.add(new THREE.Vector3(0,1.5,0)); //small offsets for more 'cinematic' look ig
+              const newCameraLookAt = coords.lookAt.add(new THREE.Vector3(0,-1.5,0));
+              if(newCameraPosition.equals(this.libraryService.cameraPosition())) return;
+
+              this.libraryService.cameraPosition.set(newCameraPosition);
+              this.libraryService.cameraLookAt.set(newCameraLookAt);
+            }
+            break;
+          default:
+            this.libraryService.cameraPosition.set(new THREE.Vector3(pos.x, pos.y + 2, pos.z + this.PARAMS.CAMERA_BOOKSHELF_DISTANCE/2));
+            this.libraryService.cameraLookAt.set(pos);
+            break;
+        }
+      })
     });
   }
 
@@ -150,8 +157,7 @@ export class BookshelfScene {
 
   // If this ever get's changed to calculations based on real 3d object width and height
   // remember to exclude ScrollBoxHelper from calculations
-  setStartCameraPosition(){
-    const bookshelf = this.bookshelfService.activeBookshelf();
+  setStartCameraPosition(bookshelf: Bookshelf | null | undefined){
     const camera = this.store.camera();
     if (bookshelf === null || bookshelf === undefined || !(camera instanceof THREE.PerspectiveCamera)){
       this.libraryService.cameraPosition.set(new THREE.Vector3(0,8,12));
@@ -159,7 +165,7 @@ export class BookshelfScene {
       return;
     }
 
-    const shelfWidth = ((this.PARAMS.SHELF_BOOK_GAP + this.PARAMS.BOOK_WIDTH) * bookshelf.bookWidth) - this.PARAMS.SHELF_BOOK_GAP;
+    const shelfWidth = this.PARAMS.getShelfWidth(bookshelf.bookWidth);
 
     const vFov = THREE.MathUtils.degToRad(camera.fov);
     const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect);
@@ -167,15 +173,25 @@ export class BookshelfScene {
     const bookshelfHeight = this.PARAMS.SHELF_SPACING * bookshelf.shelves.length + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
     const bookshelfWidth = shelfWidth + (this.PARAMS.BOOKSHELF_THICKNESS * 2);
 
-    const distanceHeight = (bookshelfHeight / 2) / Math.tan(vFov / 2);
+    const uiTopPadding = 0.06;
+    const uiBottomPadding = 0.02;
+    const usableVerticalSpace = 1 - uiTopPadding - uiBottomPadding;
+
+    const requiredVisibleHeight = bookshelfHeight / usableVerticalSpace;
+
+    const distanceHeight = (requiredVisibleHeight / 2) / Math.tan(vFov / 2);
     const distanceWidth = (bookshelfWidth / 2) / Math.tan(hFov / 2);
 
-    const heightOffset = 1.2;
-    const distance = Math.max(distanceHeight, distanceWidth);
+    const heightOffset = 1.1; 
+    const finalDistance = Math.max(distanceHeight, distanceWidth) * heightOffset;
 
+    const actualVisibleHeight = 2 * finalDistance * Math.tan(vFov / 2);
 
-    this.libraryService.cameraPosition.set(new THREE.Vector3(0,bookshelfHeight/2, distance * heightOffset));
-    this.libraryService.cameraLookAt.set(new THREE.Vector3(0,bookshelfHeight/2, 0));
+    const verticalShift = actualVisibleHeight * (uiTopPadding - uiBottomPadding) / 2;
+    const targetY = (bookshelfHeight / 2) + verticalShift;
+    
+    this.libraryService.cameraPosition.set(new THREE.Vector3(0, targetY, finalDistance));
+    this.libraryService.cameraLookAt.set(new THREE.Vector3(0, targetY, 0));
   }
 
 }

@@ -1,24 +1,105 @@
 <div class="flex flex-col gap-2 fixed bottom-0 w-full pb-3 px-3">
-  @if (libraryService.selectedObject()){
+  <!-- Unselect book -->
+  @if(libraryService.selectedObject()){
     <div class="self-end">
       <ion-button class="normal-case pointer-events-auto" shape="round" (click)="unselectObject()" size="large">
         <ion-icon name="arrow-undo" slot="icon-only"></ion-icon>
       </ion-button>
     </div>
   }
-  @if (bookshelfService.selectedBook(); as book) {
+  <!-- Book card -->
+  @if(bookshelfService.selectedBook(); as book) {
     <div class="w-full self-center md:w-2/3 xl:w-2/4 2xl:w-2/5 flex items-center justify-center">
       <library-ui-book-card [book]="book.memberBook" class="min-w-full pointer-events-auto"></library-ui-book-card>
     </div>
   }
-  @else {
-    <div class="self-start">
-      <ion-button class="size-16 normal-case pointer-events-auto" color="success" shape="round" (click)="enableEditMode()">
-        <div>
-          <ion-icon name="pencil" class="size-6"></ion-icon>
-          <p class="text-md">Edytuj</p>
-        </div>
+  <!-- Add/Edit bookshelf form -->
+  @if(showBookshelfForm()){
+    <div class="fixed bg-black/50 inset-0 z-10 pointer-events-auto">
+      <div class="fixed w-[80%] md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+        <library-ui-add-bookshelf-form [bookshelfToEdit]="bookshelfToEdit()" (onBookshelfAdded)="onBookshelfAdded($event)" (onBookshelfEdited)="onBookshelfEdited()" (onClose)="showBookshelfForm.set(false)"></library-ui-add-bookshelf-form>
+      </div>
+    </div>
+  }
+
+  <!-- Add bookshelf fab -->
+  @if(!showBookshelfForm() && !bookshelfService.selectedBook()){
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="pointer-events-auto">
+      <ion-fab-button color="success" (click)="showAddBookshelfForm()">
+        <ion-icon name="add-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+
+  <!-- Show editing options -->
+  <ion-action-sheet
+    [isOpen]="showEditOptionsSheet()"
+    header="Opcje edytowania"
+    (didDismiss)="onEditingOptionsSheetSelected($event)"
+    [buttons]="editOptionsSheetButtons"
+  >
+  </ion-action-sheet>
+  
+
+  <!-- Active bookshelf -->
+  @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading()) && bookshelfService.viewMode() === ViewMode.View && bookshelfService.selectedBookId() === undefined){
+    @let bookshelf = bookshelfService.activeBookshelf();
+
+    <!-- Top bar -->
+    <div class="fixed top-3 left-0 w-full flex flex-row justify-center px-5">
+      <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" [disabled]="disablePreviousButton()" size="medium">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+      <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center px-2 gap-2">
+        <ion-card-title class="line-clamp-1 truncate flex-1">{{bookshelf?.name}}</ion-card-title>
+        <ion-button class="pointer-events-auto" size="small" color="success" shape="round" (click)="showEditOptionsSheet.set(true)">
+          <ion-icon name="options" slot="icon-only"></ion-icon>
+        </ion-button> 
+      </ion-card>
+      <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disableNextButton()" size="medium">
+        <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
       </ion-button>
     </div>
   }
+  <!-- No bookshelves -->
+  @else if(!bookshelfService.activeBookshelf() && !showBookshelfForm()) {
+    <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+      <ion-card class="p-4">
+        <ion-card-title>Witaj w swojej bibliotece</ion-card-title>
+        <ion-card-content class="px-0!">
+          <div class="flex flex-row gap-2">
+            <div class="flex flex-col">
+              <p>Dodaj swój pierwszy regał i zacznij tworzyć własną bibliotekę</p>
+              <br/>
+              <i class="text-xs!">Jeżeli w którymś momencie poczujesz się zagubiony lub nie będziesz wiedzieć, co zrobić, kliknij przycisk informacji w lewym dolnym rogu</i>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  }
 </div>
+
+<!-- Help note -->
+@if(helpNoteText(); as text){
+  <library-ui-help-note [text]="text" [side]="'top'" [triggerName]="'view-overlay-help-note'">
+  </library-ui-help-note>
+}
+
+
+<!-- Deleting bookshelf alert -->
+ <ion-alert
+  [isOpen]="showBookshelfDeletingAlert()"
+  [buttons]="bookshelfDeletingAlertButtons"
+  [message]="bookshelfDeletingAlertMessage()"
+  header="Uwaga"
+  (didDismiss)="showBookshelfDeletingAlert.set(false)"
+>
+</ion-alert>
+
+<!-- Busy deleting bookshelf indicator -->
+<ion-loading
+  [isOpen]="isBusyDeletingBookshelf()"
+  message="Usuwanie regału..."
+  spinner="circular"
+></ion-loading>

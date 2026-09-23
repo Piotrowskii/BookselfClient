@@ -1,0 +1,37 @@
+.cdk-drag-preview {
+  z-index: 9999 !important; 
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.5;
+}
+
+.cdk-drag-animating {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drop-list-dragging .cdk-drag {
+  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/* hiding ion modal when dragging book */
+ion-modal.ghost-modal {
+  pointer-events: none !important;
+  --backdrop-opacity: 0 !important;
+}
+
+ion-modal.ghost-modal::part(content) {
+  pointer-events: none !important;
+  box-shadow: none !important;
+}
+
+ion-modal.ghost-modal::part(backdrop) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  display: none !important;
+}
+
+/* Override the handle */
+ion-modal.ghost-modal::part(handle) {
+  pointer-events: none !important;
+}
