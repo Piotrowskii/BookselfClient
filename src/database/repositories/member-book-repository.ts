@@ -21,7 +21,9 @@ export class MemberBookRepository {
   public async softRemoveWithShelfBooks(bookId: string): Promise<void>{
     const book = await this.repository.findOne({
       where: {id: bookId},
-      relations: ['shelfBooks']
+      relations: {
+        shelfBooks: true
+      }
     });
 
     if(book){
@@ -31,23 +33,29 @@ export class MemberBookRepository {
 
   get(id: string): Promise<MemberBook | null>{
     return this.repository.findOne({
-      relations: ['isbnBook'],
+      relations: {
+        isbnBook: true
+      },
       where: {id: id}
     });
   }
 
   getAll(): Promise<MemberBook[]> {
     return this.repository.find({
-      relations: ['isbnBook'],
+      relations: {
+        isbnBook: true
+      },
     });
   }
 
   getAllNotIn(ids: string[]): Promise<MemberBook[]>{
     return this.repository.find({
-      relations: ['isbnBook'],
+      relations: {
+        isbnBook: true
+      },
       order: { updatedAt: 'DESC' },
       where: { id: Not(In(ids))}
-    })
+    });
   }
 
   getAllWithShelfBooksOnOtherBookshelves(excludedBookshelfId: string): Promise<MemberBook[]>{
