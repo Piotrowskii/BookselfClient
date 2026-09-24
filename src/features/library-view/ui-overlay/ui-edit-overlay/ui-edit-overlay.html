@@ -69,9 +69,8 @@
         <ion-fab-button (click)="isAddBooksOpen.set(true)" color="success">
           <div class="relative inline-flex items-center justify-center">
             <ion-icon name="book-outline" class="text-3xl"></ion-icon>
-            <ion-icon name="add-outline" class="absolute -bottom-1 -right-1 rounded-full text-lg bg-(--ion-color-success)"></ion-icon>
+            <ion-icon name="add-circle" class="absolute -bottom-1 -right-1 rounded-full text-lg bg-(--ion-color-success)"></ion-icon>
           </div>
-          
         </ion-fab-button>
       </ion-fab>
       
@@ -79,10 +78,22 @@
       <!-- Adding/removing shelves -->
       <div class="fixed right-0 top-1/2 -translate-y-1/2 flex flex-col gap-2 py-2 pr-1 pl-2 rounded-l-3xl">
         <ion-button class="normal-case pointer-events-auto size-14" color="success" shape="round" (click)="this.bookshelfService.addShelf()">
-          <ion-icon slot="icon-only" name="caret-up-outline" class="size-8"></ion-icon>
+          <div class="relative inline-flex items-center justify-center">
+            <ion-icon slot="icon-only" class="text-[40px]">
+              <!-- Phosphor icon - rows -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"></path></svg>
+            </ion-icon>
+            <ion-icon name="add-circle" slot="icon-only" class="absolute bottom-0 right-0 rounded-full text-xl bg-(--ion-color-success)"></ion-icon>
+          </div>
         </ion-button>
         <ion-button class="normal-case pointer-events-auto size-14" color="danger" shape="round" (click)="tryDeleteShelf()">
-          <ion-icon slot="icon-only" name="caret-down-outline" class="size-8"></ion-icon>
+          <div class="relative inline-flex items-center justify-center">
+            <ion-icon slot="icon-only" class="text-[40px]">
+              <!-- Phosphor icon - rows -->
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"></path></svg>
+            </ion-icon>
+            <ion-icon name="remove-circle" slot="icon-only" class="absolute bottom-0 right-0 rounded-full text-lg bg-(--ion-color-danger)"></ion-icon>
+          </div>
         </ion-button>
       </div>
     </div>

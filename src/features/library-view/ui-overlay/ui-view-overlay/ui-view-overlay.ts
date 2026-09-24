@@ -3,7 +3,7 @@ import { LibraryService } from '../../../../core/services/library-service';
 import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton } from '@ionic/angular';
 import { BookCard } from '../book-card/book-card';
 import { addIcons } from 'ionicons';
-import { addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, gitCommit, options, pencil, text, trashOutline } from 'ionicons/icons';
+import { addCircle, addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, gitCommit, options, pencil, text, trashOutline } from 'ionicons/icons';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
@@ -141,7 +141,7 @@ export class UiViewOverlay {
   });
 
   constructor(){
-    addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline, addOutline, trashOutline, text, gitCommit, options});
+    addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline, addOutline, trashOutline, text, gitCommit, options, addCircle});
   }
 
   enableEditMode() {
