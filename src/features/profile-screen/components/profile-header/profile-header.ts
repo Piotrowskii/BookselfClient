@@ -1,17 +1,18 @@
-import { Component, input, output, inject, signal, computed } from '@angular/core';  
-import { form, FormField, required, debounce, validateHttp } from '@angular/forms/signals'; 
-import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText } from '@ionic/angular'; 
+import { Component, input, output, inject, signal, computed, effect } from '@angular/core';  
+import { form, FormField, required, debounce, validateHttp, FormRoot } from '@angular/forms/signals'; 
+import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText, IonSpinner } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
-import { person, closeCircle } from 'ionicons/icons'; 
+import { person, closeCircle, pencil, arrowUndo, trash, trashOutline, trashBin } from 'ionicons/icons'; 
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
 import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-dto'; 
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
+import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
-import { httpResource } from '@angular/common/http';
-import { UserPlaceholder } from '../../../../shared/user-placeholder/user-placeholder';
 import { MemberService } from '../../../../core/services/member-service';
 import { allCountries } from '../../../../../public/assets/country-list';
+import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
+import { firstValueFrom } from 'rxjs';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -22,12 +23,12 @@ interface MemberUpdateModel {
 @Component({
   selector: 'app-profile-header',
   standalone: true,
-  imports: [IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, UserPlaceholder, IonText],
+  imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent, FormRoot, IonSpinner],
   templateUrl: './profile-header.html'
 })
 export class ProfileHeader {
   public member = input.required<MemberDto>();
-  public profileUpdated = output<void>();
+  public profileUpdated = output<MemberDto>();
 
   private environment = inject(Environment);
   private userService = inject(UserService);
@@ -62,6 +63,42 @@ export class ProfileHeader {
         return {kind: 'displayNameTakenError', message: 'Błąd serwera podczas sprawdzania dostępności nazwy'};
       }
     });
+  },{
+    submission: {
+      action: async (editForm) => {
+        const form = editForm().value();
+        this.formSavingError.set(undefined);
+
+        const selectedCountry = this.selectedCountry();
+        const newImage = this.selectedPhotoFile();
+        const shouldDeleteImage = this.wantsToDeletePhoto();
+
+        try {
+          if (shouldDeleteImage) {
+            await firstValueFrom(this.memberService.deletePhoto());
+          } else if (newImage) {
+            await firstValueFrom(this.memberService.uploadPhoto(newImage));
+          }
+        } catch (error) {
+          this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później');
+          return; 
+        }
+
+        const payload: MemberUpdateDto = {
+          displayName: form.displayName.trim(),
+          description: form.description.trim(),
+          countryCode: selectedCountry ? selectedCountry.code : null,
+        };
+
+        this.memberService.updateMember(payload).subscribe({
+          next: (memberDto) => {
+            this.isEditing.set(false);
+            this.profileUpdated.emit(memberDto);
+          },
+          error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później'),
+        });
+      }
+    }
   });
 
   protected countries = allCountries;
@@ -74,12 +111,28 @@ export class ProfileHeader {
     return list.filter(c => c.name.toLowerCase().includes(search) || c.code.toLowerCase().includes(search)).slice(0,5);
   });
 
+  protected selectedPhotoFile = signal<File | null>(null);
+  protected photoPreviewUrl = signal<string | null>(null);
+  protected wantsToDeletePhoto = signal(false);
+  protected photoSelectionError = signal<string | undefined>(undefined);
+
+  protected currentPreviewUrl = computed(() => {
+    if (this.photoPreviewUrl()) return this.photoPreviewUrl();
+    if (this.wantsToDeletePhoto()) return null;
+    return this.member().imageUrl;
+  });
+
   constructor() {
-    addIcons({ person, closeCircle });
+    addIcons({ person, closeCircle, pencil, arrowUndo, trashBin});
   }
 
   protected startEditing(): void {
     this.formSavingError.set(undefined);
+
+    this.wantsToDeletePhoto.set(false);
+    this.photoPreviewUrl.set(null);
+    this.selectedPhotoFile.set(null);
+    this.photoSelectionError.set(undefined);
 
     const user = this.member();
     this.editModel.set({
@@ -107,26 +160,52 @@ export class ProfileHeader {
     this.isEditing.set(false);
   }
 
-  protected saveProfile(): void {
-    if (!this.editForm().valid()) return;
-    this.formSavingError.set(undefined);
+  protected async selectPhoto(): Promise<void> {
+    this.photoSelectionError.set(undefined);
 
-    const currentFormValues = this.editModel();
-    const selectedCountry = this.selectedCountry();
+    try {
+      const result = await FilePicker.pickImages({
+        readData: false ,
+      });
 
-    const payload: MemberUpdateDto = {
-      displayName: currentFormValues.displayName.trim(),
-      description: currentFormValues.description.trim(),
-      countryCode: selectedCountry ? selectedCountry.code : null,
-    };
+      const picked = result.files[0];
+      if (!picked) return;
 
-    this.memberService.updateMember(payload).subscribe({
-      next: () => {
-        this.isEditing.set(false);
-        this.profileUpdated.emit();
-      },
-      error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później'),
-    });
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(picked.mimeType || '')) {
+        this.photoSelectionError.set('Zły format pliku (tylko JPG, PNG, WebP)');
+        return; 
+      }
+
+      const MAX_SIZE = 5242880;
+      if (picked.size && picked.size > MAX_SIZE) {
+        this.photoSelectionError.set('Plik jest za duży (max 5 MB)');
+        return;
+      }
+
+      if (picked.webPath) {
+        const res = await fetch(picked.webPath);
+        const blob = await res.blob();
+
+        const file = new File([blob], picked.name || 'photo.jpg', { 
+          type: picked.mimeType 
+        });
+
+        this.selectedPhotoFile.set(file);
+        this.photoPreviewUrl.set(picked.webPath);
+        this.wantsToDeletePhoto.set(false);
+      } 
+      else{
+        console.error('Plugin nie zwrócił ścieżki webPath pliku.');
+      };
+    } catch (error) {
+      console.log('Anulowano wybór zdjęcia lub wystąpił błąd', error);
+    }
+  }
+
+  protected unselectPhoto(): void {
+    this.selectedPhotoFile.set(null);
+    this.photoPreviewUrl.set(null);
   }
 
   protected logout(): void {

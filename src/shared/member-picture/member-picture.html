@@ -1,0 +1,9 @@
+@if (imageUrl()) {
+  <ion-avatar class="h-full w-full border-2 border-(--ion-color-medium) shrink-0 m-0 block">
+    <img [src]="imageUrl()" alt="Avatar" class="h-full w-full object-cover" />
+  </ion-avatar>
+} @else {
+  <div class="h-full w-full rounded-full flex items-center justify-center shrink-0">
+    <app-user-placeholder class="w-full h-full flex items-center justify-center"></app-user-placeholder>
+  </div>
+}
