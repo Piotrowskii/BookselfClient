@@ -1,11 +1,9 @@
 @if (imageUrl()) {
-  <ion-avatar [style.width]="size()" [style.height]="size()" style="border: 3px solid var(--ion-color-light); flex-shrink: 0; background: var(--ion-color-step-100);">
-    <img [src]="imageUrl()" alt="Avatar" style="width: 100%; height: 100%; object-fit: cover;" />
+  <ion-avatar class="h-full w-full border-2 border-(--ion-color-medium) shrink-0 m-0 block">
+    <img [src]="imageUrl()" alt="Avatar" class="h-full w-full object-cover" />
   </ion-avatar>
 } @else {
-  <div [style.width]="size()" [style.height]="size()" style="border: 3px solid var(--ion-color-light); background: var(--ion-color-step-100);" class="rounded-full flex items-center justify-center shrink-0">
-    <div [style.transform]="'scale(' + placeholderScale() + ')'" class="flex items-center justify-center">
-      <app-user-placeholder></app-user-placeholder>
-    </div>
+  <div class="h-full w-full rounded-full flex items-center justify-center shrink-0">
+    <app-user-placeholder class="w-full h-full flex items-center justify-center"></app-user-placeholder>
   </div>
 }
