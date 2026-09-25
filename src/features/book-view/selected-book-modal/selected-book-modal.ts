@@ -5,15 +5,15 @@ import { MemberBookStatus, getMemberBookStatusColor, getMemberBookStatusIcon, ge
 import { addIcons } from 'ionicons';
 import { chevronDownOutline, closeOutline, trashBinOutline } from 'ionicons/icons';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
-import { SelectCustomEvent } from '@ionic/angular'
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
 import { BookCover } from "../../../shared/book-cover/book-cover";
 import { FavouriteStatus } from '../../../database/entities/enums/favourite-status';
+import { BookStatusBadge } from '../../../shared/book-status-badge/book-status-badge';
 
 @Component({
   selector: 'app-selected-book-modal',
   standalone: true,
-  imports: [IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge, BookCover],
+  imports: [IonContent, IonButton, IonIcon, IonList, IonItem, IonLabel, IonText, IonModal, BookCover, BookStatusBadge],
   templateUrl: './selected-book-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./selected-book-modal.css'],
@@ -28,9 +28,8 @@ export class SelectedBookModal {
 
   protected modalBreakpoints = computed(() => {
     if(this.book().isbnBook) return {initial: 0.7, breakpoints: [0,0.7,1] } ;
-    else return {initial: 0.3, breakpoints: [0,0.3] };
+    else return {initial: 0.5, breakpoints: [0,0.5] };
   })
-  protected MemberBookStatus = MemberBookStatus;
 
   constructor(){
     addIcons({closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, trashBinOutline});
@@ -40,9 +39,8 @@ export class SelectedBookModal {
     this.onClose.emit();
   }
 
-  async onStatusChange(event: SelectCustomEvent<MemberBookStatus>) {
+  async onStatusChange(newStatus: MemberBookStatus) {
     const book = this.book();
-    const newStatus = event.detail.value;
 
     book.bookStatus = newStatus;
     await this.memberBookRepo.save(book);
@@ -69,9 +67,5 @@ export class SelectedBookModal {
     await this.memberBookRepo.softRemoveWithShelfBooks(book.id);
     this.onDbChange.emit();
     this.onClose.emit();
-  }
-
-  getMemberBookStatusLabel(status: MemberBookStatus): string {
-    return getMemberBookStatusLabel(status);
   }
 }

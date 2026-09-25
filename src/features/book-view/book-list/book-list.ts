@@ -11,6 +11,7 @@ import { SortDirection, SortField, GroupField } from '../../../enums/book-view/s
 import { BookFileringPopover } from '../book-filering-popover/book-filering-popover';
 import { UserBar } from '../user-bar/user-bar';
 import { BookCover } from '../../../shared/book-cover/book-cover';
+import { BooksService } from '../../../core/services/books-service';
 
 type GroupedBooks = {
   label: string | undefined;
@@ -26,7 +27,9 @@ type GroupedBooks = {
   styleUrls: ['./book-list.css'],
 })
 export class Booklist {
-  private readonly memberBookRepo = inject(MemberBookRepository);
+  private memberBookRepo = inject(MemberBookRepository);
+  
+  protected booksService = inject(BooksService);
 
   protected searchQuery = signal('');
   protected isFormVisible = signal(false);
@@ -34,9 +37,9 @@ export class Booklist {
   protected selectedBookId = signal<string | null>(null);
   protected selectedBook = computed<MemberBook | null>(() => {
     const bookId = this.selectedBookId();
-    if (!bookId || !this.booksResource.hasValue()) return null;
+    if (!bookId || !this.booksService.allMemberBooks.hasValue()) return null;
 
-    const books = this.booksResource.value() || [];
+    const books = this.booksService.allMemberBooks.value() || [];
     return books.find(b => b.id === bookId) || null;
   })
 
@@ -50,12 +53,8 @@ export class Booklist {
   protected SortDirection = SortDirection;
   protected GroupField = GroupField;
 
-  protected booksResource = resource({
-    loader: () => this.memberBookRepo.getAll(),
-  });
-
   protected filteredBooks = computed(() => {
-    const books = this.booksResource.value() || [];
+    const books = this.booksService.allMemberBooks.value() || [];
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return books;
 
@@ -124,7 +123,7 @@ export class Booklist {
   }
 
   onDbChange() {
-    this.booksResource.reload();
+    this.booksService.allMemberBooks.reload();
   }
 
   private getGroupLabel(book: MemberBook, group: GroupField): string {

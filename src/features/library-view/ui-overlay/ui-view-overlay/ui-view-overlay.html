@@ -10,7 +10,7 @@
   <!-- Book card -->
   @if(bookshelfService.selectedBook(); as book) {
     <div class="w-full self-center md:w-2/3 xl:w-2/4 2xl:w-2/5 flex items-center justify-center">
-      <library-ui-book-card [book]="book.memberBook" class="min-w-full pointer-events-auto"></library-ui-book-card>
+      <library-ui-book-card [book]="book.memberBook" (onDbChange)="onDbChange()" class="min-w-full pointer-events-auto"></library-ui-book-card>
     </div>
   }
   <!-- Add/Edit bookshelf form -->

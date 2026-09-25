@@ -242,4 +242,8 @@ export class UiViewOverlay {
 
     return `znajduje się ${additionalText}${count} książek`;
   }
+
+  onDbChange(){
+    this.bookshelfService.selectedBookshelf.reload();
+  }
 }

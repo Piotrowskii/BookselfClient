@@ -12,6 +12,7 @@
           [class.w-24]="!smallVersion()"
           [class.w-20]="smallVersion()"
           [favouriteStatus]="book().favouriteStatus"
+          (onFavouritePress)="changeBookFavouriteStatus()"
           ></shared-book-cover>
       }
 
@@ -35,7 +36,9 @@
           </div>
 
           @if(!book().hasCover){
-            <ion-icon [name]="favouriteIcon()" class="size-7" [color]="favouriteColor()"></ion-icon>
+            <ion-button fill="clear" class="bg-white/10! backdrop-blur-sm! rounded-full!" shape="round" (click)="changeBookFavouriteStatus()">
+              <ion-icon [name]="favouriteIcon()" class="size-7" [color]="favouriteColor()" slot="icon-only"></ion-icon>
+            </ion-button>
           }
         </div>
 
@@ -73,13 +76,7 @@
             </div>
           }
 
-          <ion-badge
-            [color]="book().bookStatusColor"
-            class="flex items-center gap-1 p-1.5 text-md rounded font-medium"
-          >
-            <ion-icon [name]="book().bookStatusIcon"></ion-icon>
-            <span class="text-center w-full">{{ book().bookStatusLabel }}</span>
-          </ion-badge>
+          <shared-book-status-badge [book]="book()" (onStatusChange)="onStatusChange($event)"></shared-book-status-badge>
 
 
         </div>
@@ -98,3 +95,4 @@
 
   </ion-card-content>
 </ion-card>
+

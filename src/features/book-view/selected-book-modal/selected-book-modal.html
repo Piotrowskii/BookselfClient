@@ -26,23 +26,8 @@
 
 
             <!-- Status badge and remove button -->
-            <div class="flex flex-row mt-auto justify-between w-full flex-wrap items-center">
-              <div>
-                <ion-badge [color]="book().bookStatusColor" class="flex items-stretch rounded-lg overflow-hidden">
-    
-                  <div class="flex items-center gap-1.5 px-2.5 py-1">
-                    <ion-icon [name]="book().bookStatusIcon"></ion-icon>
-                    <span class="text-sm">{{ book().bookStatusLabel }}</span>
-                  </div>
-
-                  <div class="w-px bg-current opacity-30"></div>
-
-                  <ion-button fill="clear" class="flex items-center justify-center text-current" (click)="statusSelect.open()">
-                    <ion-icon name="chevron-down-outline" class="size-3"></ion-icon>
-                  </ion-button>
-                
-                </ion-badge>
-              </div>
+            <div class="flex flex-row mt-auto justify-between w-full flex-wrap items-center gap-2">
+              <shared-book-status-badge [book]="book()" (onStatusChange)="onStatusChange($event)" class="flex-1"></shared-book-status-badge>
               <div class="shrink-0">
                 <ion-button shape="round" color="danger" (click)="onDelete()">
                   <ion-icon slot="icon-only" name="trash-bin-outline"></ion-icon>
@@ -53,20 +38,6 @@
           </div>
         </div>
 
-
-        <!-- Status change pop up-->
-        <ion-select
-          #statusSelect
-          class="hidden"
-          [value]="book().bookStatus"
-          (ionChange)="onStatusChange($event)"
-        >
-          <ion-select-option [value]="MemberBookStatus.Unread">{{ getMemberBookStatusLabel(MemberBookStatus.Unread) }}</ion-select-option>
-          <ion-select-option [value]="MemberBookStatus.Reading">{{ getMemberBookStatusLabel(MemberBookStatus.Reading) }}</ion-select-option>
-          <ion-select-option [value]="MemberBookStatus.Read">{{ getMemberBookStatusLabel(MemberBookStatus.Read) }}</ion-select-option>
-          <ion-select-option [value]="MemberBookStatus.Abandoned">{{ getMemberBookStatusLabel(MemberBookStatus.Abandoned) }}</ion-select-option>
-          <ion-select-option [value]="MemberBookStatus.Removed">{{ getMemberBookStatusLabel(MemberBookStatus.Removed) }}</ion-select-option>
-        </ion-select>
 
         <!-- IsbnBook details -->
         @if (book().isbnBook; as isbnBook) {
