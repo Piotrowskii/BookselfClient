@@ -139,4 +139,80 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
   // Save all books and their relationships
   await memberBookRepo.save(memberBooks);
   await shelfBookRepo.save(shelfBooks);
+
+
+  // 6. Create a large bookshelf for performance testing
+  const performanceBookshelfId = generateGuidV7();
+
+  const performanceBookshelf = bookshelfRepo.create({
+    id: performanceBookshelfId,
+    name: "Performance Test Bookshelf",
+    updatedAt: now,
+    syncStatus: SyncStatus.NotSynced,
+    order: 3,
+    bookWidth: 15,
+  });
+
+  await bookshelfRepo.save(performanceBookshelf);
+
+  // 7. Create 8 shelves
+  const performanceShelves: Shelf[] = [];
+
+  for (let i = 1; i <= 8; i++) {
+    performanceShelves.push(
+      shelfRepo.create({
+        id: generateGuidV7(),
+        order: i,
+        bookshelfId: performanceBookshelfId,
+        updatedAt: now,
+        syncStatus: SyncStatus.NotSynced,
+      })
+    );
+  }
+
+  await shelfRepo.save(performanceShelves);
+
+  // 8. Create 100 books for each shelf
+  const performanceMemberBooks: MemberBook[] = [];
+  const performanceShelfBooks: ShelfBook[] = [];
+
+  for (let shelfIndex = 0; shelfIndex < performanceShelves.length; shelfIndex++) {
+    const shelf = performanceShelves[shelfIndex];
+
+    for (let bookIndex = 1; bookIndex <= 100; bookIndex++) {
+      const bookId = generateGuidV7();
+      const shelfBookId = generateGuidV7();
+
+      performanceMemberBooks.push(
+        memberBookRepo.create({
+          id: bookId,
+          title: `Performance Book ${shelfIndex + 1}-${bookIndex}`,
+          authors: [`Author ${((bookIndex - 1) % 10) + 1}`],
+          bookStatus: Math.floor(Math.random() * 5) as MemberBookStatus,
+          favouriteStatus: FavouriteStatus.None,
+          addedAt: now,
+          updatedAt: now,
+          syncStatus: SyncStatus.NotSynced,
+          isbn: null,
+        })
+      );
+
+      performanceShelfBooks.push(
+        shelfBookRepo.create({
+          id: shelfBookId,
+          order: bookIndex,
+          memberBookId: bookId,
+          shelfId: shelf.id,
+          updatedAt: now,
+          syncStatus: SyncStatus.NotSynced,
+        })
+      );
+    }
+  }
+
+  // Save all 800 books
+  await memberBookRepo.save(performanceMemberBooks);
+
+  // Save all 800 shelf-book relationships
+  await shelfBookRepo.save(performanceShelfBooks);
 }

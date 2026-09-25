@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, effect, ElementRef, input, viewChild } from "@angular/core";
-import {  NgtArgs } from "angular-three";
+import { NgtArgs, NgtSelect } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { bookPagesMaterial } from "./simple-bookshelf-materials";
 import { NgtsText } from 'angular-three-soba/abstractions';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 
 // TODO: in future consider moving this to book-object.ts
@@ -15,6 +16,8 @@ const SHARED_POINTER_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffffff, c
 const SHARED_PAGES_PROP_MATERIAL = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, roughness: 0.9 });
 const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
+const bookGeometryCache = new Map();
+
 @Component({
   selector: 'assets-simple-bookshelf-book',
   template: `
@@ -26,34 +29,45 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
           [rotation.x]="PI" 
           [position.z]="0.1"
           [material]="pointerMaterial()"
+          [geometry]=""
         >
           <ngt-cone-geometry *args="[0.15, 0.3, 6]" />
         </ngt-mesh>
       }
 
+      <!-- Book -->
+      <ngt-mesh
+        [castShadow]="true"
+        [receiveShadow]="true"
+        [visible]="visible()"
+        [material]="coverMaterial()"
+        [geometry]="mergedBookGeometry()"
+      >
+      </ngt-mesh>
+
       <!-- pages -->
-      <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="pagesMaterial()"
+      <!-- <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="pagesMaterial()"
         [position.z]="-this.coverThickness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
         [geometry]="sharedBoxGeometry"
         [scale.x]="dimensions().width - this.coverThickness()*2"
         [scale.y]="dimensions().height - (dimensions().height * (1 - pagesSize))"
         [scale.z]="dimensions().depth - this.coverThickness() - (dimensions().depth * (1 - pagesSize))"
       >
-      </ngt-mesh>
+      </ngt-mesh> -->
 
       <!-- Back cover -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
+      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
         [position.z]="dimensions().depth/2 - this.coverThickness()/2"
         [geometry]="sharedBoxGeometry"
         [scale.x]="dimensions().width - this.coverThickness()*2"
         [scale.y]="dimensions().height"
         [scale.z]="coverThickness()"
       >
-      </ngt-mesh>
+      </ngt-mesh> -->
 
 
       <!-- Left Side -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
+      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
         [position.x]="-dimensions().width/2 + coverThickness()/2"
         [position.z]="-coverThickness()/2"
         [geometry]="sharedBoxGeometry"
@@ -61,10 +75,10 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
         [scale.y]="dimensions().height"
         [scale.z]="dimensions().depth - coverThickness()"
       >
-      </ngt-mesh>
+      </ngt-mesh> -->
 
       <!-- Right Side -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
+      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
         [position.x]="dimensions().width/2 - coverThickness()/2"
         [position.z]="-coverThickness()/2"
         [geometry]="sharedBoxGeometry"
@@ -72,10 +86,10 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
         [scale.y]="dimensions().height"
         [scale.z]="dimensions().depth - coverThickness()"
       >
-      </ngt-mesh>
+      </ngt-mesh> -->
 
       <!-- Right Side Corner -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
+      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
         [position.x]="dimensions().width/2 - coverThickness()/2"
         [position.z]="dimensions().depth/2 - coverThickness()/2"
         [position.y]="0"
@@ -87,10 +101,10 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
         [scale.y]="coverThickness()"
         [scale.z]="dimensions().height"
       >
-      </ngt-mesh>
+      </ngt-mesh> -->
 
       <!-- Left Side Corner -->
-      <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
+      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
         [position.x]="-dimensions().width/2 + coverThickness()/2"
         [position.z]="dimensions().depth/2 - coverThickness()/2"
         [position.y]="0"
@@ -101,7 +115,7 @@ const SHARED_POINTER_PROP_MATERIAL = new THREE.MeshBasicMaterial({ color: 0xffff
         [scale.y]="coverThickness()"
         [scale.z]="dimensions().height"
       >
-      </ngt-mesh>
+      </ngt-mesh> -->
 
       <!-- Title -->
       @if(!isProp()){
@@ -217,5 +231,96 @@ export class SimpleBookshelfBook extends BookshelfPart {
       SHARED_POINTER_MATERIAL.needsUpdate = true;
     }
     return SHARED_POINTER_MATERIAL;
+  })
+
+  protected bookMaterials = computed(() => {
+    this.coverMaterial(),
+    this.pagesMaterial()
+  })
+
+  protected mergedBookGeometry = computed(() => {
+    const dim = this.dimensions();
+    const cThick = this.coverThickness();
+    const pagesSize = this.pagesSize;
+
+    const cacheKey = `(${dim.width}_${dim.height}_${dim.depth}_${cThick})`;
+
+    if (bookGeometryCache.has(cacheKey)) {
+      return bookGeometryCache.get(cacheKey)!;
+    }
+
+    const parts: THREE.BufferGeometry[] = [];
+
+    const addPart = ( baseGeom: THREE.BufferGeometry, matIndex: number, scale: number[], pos: number[], rot?: number[]) => {
+      let g = baseGeom.clone();
+
+      // 1. Remove UVs to prevent attribute mismatches
+      if (g.hasAttribute('uv')) g.deleteAttribute('uv');
+      if (g.hasAttribute('uv1')) g.deleteAttribute('uv1');
+
+      // 2. FIX: Force all geometries to be non-indexed so they can merge safely
+      if (g.index !== null) {
+        g = g.toNonIndexed();
+      }
+
+      g.scale(scale[0], scale[1], scale[2]);
+      if (rot) {
+        if (rot[0]) g.rotateX(rot[0]);
+        if (rot[1]) g.rotateY(rot[1]);
+        if (rot[2]) g.rotateZ(rot[2]);
+      }
+      g.translate(pos[0], pos[1], pos[2]);
+
+      g.clearGroups();
+      g.addGroup(0, Infinity, matIndex); 
+      parts.push(g);
+    };
+
+    // Pages
+    addPart(this.sharedBoxGeometry, 1,
+      [dim.width - cThick * 2, dim.height - (dim.height * (1 - pagesSize)), dim.depth - cThick - (dim.depth * (1 - pagesSize))],
+      [0, 0, -cThick / 2 + ((dim.depth * (1 - pagesSize)) / 2)]
+    );
+
+    // Back Cover
+    addPart(this.sharedBoxGeometry, 0,
+      [dim.width - cThick * 2, dim.height, cThick],
+      [0, 0, dim.depth / 2 - cThick / 2]
+    );
+
+    // Left Side
+    addPart(this.sharedBoxGeometry, 0,
+      [cThick, dim.height, dim.depth - cThick],
+      [-dim.width / 2 + cThick / 2, 0, -cThick / 2]
+    );
+
+    // Right Side
+    addPart(this.sharedBoxGeometry, 0,
+      [cThick, dim.height, dim.depth - cThick],
+      [dim.width / 2 - cThick / 2, 0, -cThick / 2]
+    );
+
+    // Right Side Corner
+    addPart(this.sharedBevelGeometry, 0,
+      [cThick, cThick, dim.height],
+      [dim.width / 2 - cThick / 2, 0, dim.depth / 2 - cThick / 2],
+      [Math.PI / 2, -Math.PI /2 , Math.PI]
+    );
+
+    // Left Side Corner
+    addPart(this.sharedBevelGeometry, 0,
+      [cThick, cThick, dim.height],
+      [-dim.width / 2 + cThick / 2, 0, dim.depth / 2 - cThick / 2],
+      [Math.PI / 2, -Math.PI / 2, 0]
+    );
+
+    const mergedGeometry = mergeGeometries(parts, true); 
+    parts.forEach(p => p.dispose());
+
+    mergedGeometry.computeBoundingSphere();
+    mergedGeometry.computeBoundingBox();
+
+    bookGeometryCache.set(cacheKey, mergedGeometry);
+    return mergedGeometry;
   })
 }

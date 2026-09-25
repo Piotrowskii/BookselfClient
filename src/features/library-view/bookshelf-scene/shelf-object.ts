@@ -64,19 +64,20 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       }
 
       <!-- ShelfBooks -->
-      @for(shelfBook of sortedBooks(); track shelfBook.id; let i = $index){
+      @for(item of visibleBooks(); track item.book.id){
+        @let i = item.index;
         @let bookPostionZ = getBookPositionZ(i);
         @let bookPositionX = this.enableBooksXMovement() ? bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset() : bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP));
 
         <library-book-object 
           [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ}"
-          [shelfBook]="shelfBook"
+          [shelfBook]="item.book"
           [clippingPlanes]="bookClippingPlanes()"
           >
         </library-book-object>
         
         @if(environment.libraryDebugView()){
-          <library-book-text-info-helper [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="shelfBook"></library-book-text-info-helper>
+          <library-book-text-info-helper [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="item.book"></library-book-text-info-helper>
         }
       }
 
@@ -131,6 +132,17 @@ export class ShelfObject {
   protected shelfAssetGroup = viewChild.required<ElementRef<THREE.Group>>('shelfAssetGroup');
   protected sortedBooks = computed(() => {
     return [...this.shelf().shelfBooks].sort((a,b) => a.order - b.order);
+  })
+  protected visibleBooks = computed(() => {
+    const allBooks = this.sortedBooks();
+    const offset = this.Math.abs(this.booksXOffset());
+    const capacity = this.bookWidth();
+    const buffer = 6;
+
+    const startIndex = Math.max(0, Math.floor(offset) - buffer);
+    const endIndex = Math.min(allBooks.length, Math.ceil(offset + capacity) + buffer);
+
+    return allBooks.map((book, index) => ({ book, index })).slice(startIndex, endIndex);
   })
   protected selectedBookIndex: Signal<number | undefined> = computed(() => {
     const selected = this.bookshelfService.selectedBook();

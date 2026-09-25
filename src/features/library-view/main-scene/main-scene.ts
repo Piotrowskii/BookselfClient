@@ -7,10 +7,11 @@ import { BookshelfScene } from '../bookshelf-scene/bookshelf-scene/bookshelf-sce
 import { Environment } from '../../../environments/environment.development';
 import { NgtsGizmoHelper, NgtsGizmoViewport } from 'angular-three-soba/gizmos';
 import { LibraryLightHelper } from '../helpers/library-light-helper';
+import { LibraryFpsMonitor } from '../helpers/fps-monitor';
 
 @Component({
   selector: 'library-main-scene',
-  imports: [BookshelfScene, NgtsCameraControls, NgtsGizmoViewport, LibraryLightHelper, NgtsGizmoHelper ],
+  imports: [BookshelfScene, NgtsCameraControls, NgtsGizmoViewport, LibraryLightHelper, NgtsGizmoHelper, LibraryFpsMonitor ],
   templateUrl: './main-scene.html',
   styleUrl: './main-scene.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +42,8 @@ export class MainScene {
         look.x, look.y, look.z,
         true
       );
+
+      console.log('DPR:', this.store.viewport().dpr);
     })
 
     beforeRender(() => {

@@ -12,8 +12,13 @@ import { IonToggle, ToggleCustomEvent } from '@ionic/angular';
 export class ShowLibraryDebugView {
   protected environment = inject(Environment);
 
-  onToggle(event: ToggleCustomEvent) {
+  onLibraryDebugToggle(event: ToggleCustomEvent) {
     this.environment.libraryDebugView.set(event.detail.checked);
     localStorage.setItem("libraryDebugView", this.environment.libraryDebugView() ? "true" : "false");
+  }
+
+  onLibraryFpsToggle(event: ToggleCustomEvent) {
+    this.environment.libraryFpsMonitor.set(event.detail.checked);
+    localStorage.setItem("libraryFpsMonitor", this.environment.libraryFpsMonitor() ? "true" : "false");
   }
 }

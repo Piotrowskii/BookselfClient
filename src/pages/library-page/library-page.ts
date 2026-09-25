@@ -7,6 +7,7 @@ import { progress } from 'angular-three-soba/loaders';
 import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
 import { BookshelfService } from '../../core/services/bookshelf-service';
+import { NgtsAdaptiveDpr, NgtsAdaptiveEvents } from 'angular-three-soba/performances';
 
 @Component({
   selector: 'app-library-page',
