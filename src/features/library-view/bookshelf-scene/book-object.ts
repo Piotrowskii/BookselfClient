@@ -40,6 +40,7 @@ const availableColors = [
         [title]="shelfBook().memberBook.bookTitle"
         [clippingPlanes]="clippingPlanes()"
         [coverColor]="coverColor()"
+        [showTitle]="showTitle()"
       >
       </assets-simple-bookshelf-book>
     </ngt-mesh>
@@ -53,6 +54,7 @@ const availableColors = [
 export class BookObject {
   public shelfBook = input.required<ShelfBook>();
   public position = input.required<Position3D>();
+  public showTitle = input<boolean>(false);
   public clippingPlanes = input.required<THREE.Plane[]>();
 
   //public onBookSelection = output<ShelfBook>();

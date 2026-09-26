@@ -150,7 +150,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     updatedAt: now,
     syncStatus: SyncStatus.NotSynced,
     order: 3,
-    bookWidth: 15,
+    bookWidth: 25,
   });
 
   await bookshelfRepo.save(performanceBookshelf);

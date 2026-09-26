@@ -30,6 +30,7 @@ export class MainScene {
       this.applySoftShadows();
       this.setInitialCameraSettings();
       this.turnOnClipping();
+      this.setPrecisionToMedium();
     });
 
     effect(() => {
@@ -44,6 +45,9 @@ export class MainScene {
       );
 
       console.log('DPR:', this.store.viewport().dpr);
+      console.log('precision:', this.store.gl().capabilities.precision);
+      const camera = this.store.camera() as THREE.PerspectiveCamera;
+      console.log('fov:', camera.fov);
     })
 
     beforeRender(() => {
@@ -84,5 +88,10 @@ export class MainScene {
   turnOnClipping() {
     const gl = this.store.gl();
     gl.localClippingEnabled = true;
+  }
+
+  setPrecisionToMedium(){
+    const gl = this.store.gl();
+    gl.capabilities.precision = 'mediump';
   }
 }

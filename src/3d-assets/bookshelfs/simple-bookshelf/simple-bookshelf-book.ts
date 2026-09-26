@@ -4,6 +4,7 @@ import { BookshelfPart } from "../bookshelf-part-model";
 import { bookPagesMaterial } from "./simple-bookshelf-materials";
 import { NgtsText } from 'angular-three-soba/abstractions';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { NgtsHTML } from 'angular-three-soba/misc';
 import * as THREE from 'three';
 
 // TODO: in future consider moving this to book-object.ts
@@ -23,13 +24,13 @@ const bookGeometryCache = new Map();
   template: `
     <ngt-group #bookGroup>
       
+      <!-- Pointer -->
       @if(isSelected()){
         <ngt-mesh 
           [position.y]="(dimensions().height / 2) + 0.2"
           [rotation.x]="PI" 
           [position.z]="0.1"
           [material]="pointerMaterial()"
-          [geometry]=""
         >
           <ngt-cone-geometry *args="[0.15, 0.3, 6]" />
         </ngt-mesh>
@@ -40,85 +41,14 @@ const bookGeometryCache = new Map();
         [castShadow]="true"
         [receiveShadow]="true"
         [visible]="visible()"
-        [material]="coverMaterial()"
+        [material]="bookMaterials()"
         [geometry]="mergedBookGeometry()"
       >
       </ngt-mesh>
 
-      <!-- pages -->
-      <!-- <ngt-mesh [castShadow]="true" [visible]="visible()" [material]="pagesMaterial()"
-        [position.z]="-this.coverThickness()/2 + ((dimensions().depth * (1 - pagesSize))/2)"
-        [geometry]="sharedBoxGeometry"
-        [scale.x]="dimensions().width - this.coverThickness()*2"
-        [scale.y]="dimensions().height - (dimensions().height * (1 - pagesSize))"
-        [scale.z]="dimensions().depth - this.coverThickness() - (dimensions().depth * (1 - pagesSize))"
-      >
-      </ngt-mesh> -->
-
-      <!-- Back cover -->
-      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
-        [position.z]="dimensions().depth/2 - this.coverThickness()/2"
-        [geometry]="sharedBoxGeometry"
-        [scale.x]="dimensions().width - this.coverThickness()*2"
-        [scale.y]="dimensions().height"
-        [scale.z]="coverThickness()"
-      >
-      </ngt-mesh> -->
-
-
-      <!-- Left Side -->
-      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
-        [position.x]="-dimensions().width/2 + coverThickness()/2"
-        [position.z]="-coverThickness()/2"
-        [geometry]="sharedBoxGeometry"
-        [scale.x]="coverThickness()"
-        [scale.y]="dimensions().height"
-        [scale.z]="dimensions().depth - coverThickness()"
-      >
-      </ngt-mesh> -->
-
-      <!-- Right Side -->
-      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
-        [position.x]="dimensions().width/2 - coverThickness()/2"
-        [position.z]="-coverThickness()/2"
-        [geometry]="sharedBoxGeometry"
-        [scale.x]="coverThickness()"
-        [scale.y]="dimensions().height"
-        [scale.z]="dimensions().depth - coverThickness()"
-      >
-      </ngt-mesh> -->
-
-      <!-- Right Side Corner -->
-      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
-        [position.x]="dimensions().width/2 - coverThickness()/2"
-        [position.z]="dimensions().depth/2 - coverThickness()/2"
-        [position.y]="0"
-        [rotation.y]="PI"
-        [rotation.z]="PI/2"
-        [rotation.x]="PI/2"
-        [geometry]="sharedBevelGeometry"
-        [scale.x]="coverThickness()"
-        [scale.y]="coverThickness()"
-        [scale.z]="dimensions().height"
-      >
-      </ngt-mesh> -->
-
-      <!-- Left Side Corner -->
-      <!-- <ngt-mesh castShadow receiveShadow [visible]="visible()" [material]="coverMaterial()" 
-        [position.x]="-dimensions().width/2 + coverThickness()/2"
-        [position.z]="dimensions().depth/2 - coverThickness()/2"
-        [position.y]="0"
-        [rotation.y]="PI"
-        [rotation.x]="PI/2"
-        [geometry]="sharedBevelGeometry"
-        [scale.x]="coverThickness()"
-        [scale.y]="coverThickness()"
-        [scale.z]="dimensions().height"
-      >
-      </ngt-mesh> -->
 
       <!-- Title -->
-      @if(!isProp()){
+      @if(!isProp() && showTitle()){
         <ngt-group [rotation]="[0,0,PI/2]" [position]="[0, 0, (dimensions().depth / 2) + 0.01]" [scale]="1">
           <ngts-text [text]="displayedTitle()"
             [options]="{fontSize: 0.18, outlineWidth: 0.03, maxWidth: dimensions().height, 
@@ -140,14 +70,28 @@ const bookGeometryCache = new Map();
     </ngt-group>
   `,
   styles: `
+    .spine-text {
+      font-family: 'Open Sans', sans-serif;
+      font-size: 1px;
+      font-weight: 400;
+      color: #f4f1ea;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      transform: translate(-50%, -50%);
+      text-shadow: 1px 1px 1px #000000, -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000;
+      pointer-events: none;
+      user-select: none;
+    }
   `,
-  imports: [NgtArgs, NgtsText],
+  imports: [NgtArgs, NgtsText, NgtsHTML],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SimpleBookshelfBook extends BookshelfPart {
   public isSelected = input<boolean>(false);
   public title = input<string>("Tytuł");
+  public showTitle = input<boolean>(false);
   public isProp = input<boolean>(false);
   public coverColor = input<number>(0);
   public clippingPlanes = input<THREE.Plane[]>([]);
@@ -234,8 +178,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
   })
 
   protected bookMaterials = computed(() => {
-    this.coverMaterial(),
-    this.pagesMaterial()
+    return [this.coverMaterial(), this.pagesMaterial()]
   })
 
   protected mergedBookGeometry = computed(() => {
@@ -250,15 +193,12 @@ export class SimpleBookshelfBook extends BookshelfPart {
     }
 
     const parts: THREE.BufferGeometry[] = [];
+    const matIndexes: number[] = [];
 
     const addPart = ( baseGeom: THREE.BufferGeometry, matIndex: number, scale: number[], pos: number[], rot?: number[]) => {
       let g = baseGeom.clone();
 
-      // 1. Remove UVs to prevent attribute mismatches
-      if (g.hasAttribute('uv')) g.deleteAttribute('uv');
-      if (g.hasAttribute('uv1')) g.deleteAttribute('uv1');
-
-      // 2. FIX: Force all geometries to be non-indexed so they can merge safely
+      // Make them non indexed, otherwise it complains when merging
       if (g.index !== null) {
         g = g.toNonIndexed();
       }
@@ -271,8 +211,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
       }
       g.translate(pos[0], pos[1], pos[2]);
 
-      g.clearGroups();
-      g.addGroup(0, Infinity, matIndex); 
+      matIndexes.push(matIndex);
       parts.push(g);
     };
 
@@ -316,6 +255,11 @@ export class SimpleBookshelfBook extends BookshelfPart {
 
     const mergedGeometry = mergeGeometries(parts, true); 
     parts.forEach(p => p.dispose());
+
+    // assignign materials at the end
+    mergedGeometry.groups.forEach((group, index) => {
+      group.materialIndex = matIndexes[index];
+    });
 
     mergedGeometry.computeBoundingSphere();
     mergedGeometry.computeBoundingBox();

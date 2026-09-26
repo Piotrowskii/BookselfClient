@@ -73,6 +73,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
           [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ}"
           [shelfBook]="item.book"
           [clippingPlanes]="bookClippingPlanes()"
+          [showTitle]="selectedBookIndex() !== undefined"
           >
         </library-book-object>
         
