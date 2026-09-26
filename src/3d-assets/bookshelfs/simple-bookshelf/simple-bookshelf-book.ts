@@ -27,6 +27,8 @@ const bookGeometryCache = new Map();
       <!-- Pointer -->
       @if(isSelected()){
         <ngt-mesh 
+          [castShadow]="false"
+          [receiveShadow]="false"
           [position.y]="(dimensions().height / 2) + 0.2"
           [rotation.x]="PI" 
           [position.z]="0.1"
@@ -38,8 +40,8 @@ const bookGeometryCache = new Map();
 
       <!-- Book -->
       <ngt-mesh
-        [castShadow]="true"
-        [receiveShadow]="true"
+        [castShadow]="false"
+        [receiveShadow]="false"
         [visible]="visible()"
         [material]="bookMaterials()"
         [geometry]="mergedBookGeometry()"
@@ -70,19 +72,6 @@ const bookGeometryCache = new Map();
     </ngt-group>
   `,
   styles: `
-    .spine-text {
-      font-family: 'Open Sans', sans-serif;
-      font-size: 1px;
-      font-weight: 400;
-      color: #f4f1ea;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      transform: translate(-50%, -50%);
-      text-shadow: 1px 1px 1px #000000, -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000;
-      pointer-events: none;
-      user-select: none;
-    }
   `,
   imports: [NgtArgs, NgtsText, NgtsHTML],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -107,7 +96,7 @@ export class SimpleBookshelfBook extends BookshelfPart {
   });
   protected pagesSize = 0.95; //% of the whole book dimensions
   protected displayedTitle = computed(() => {
-    const maxChars = 23;
+    const maxChars = 20;
     const t = this.title();
     return t.length > maxChars ? t.substring(0, maxChars - 3) + '..' : t;
   })

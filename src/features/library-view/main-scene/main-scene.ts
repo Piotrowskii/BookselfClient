@@ -43,11 +43,6 @@ export class MainScene {
         look.x, look.y, look.z,
         true
       );
-
-      console.log('DPR:', this.store.viewport().dpr);
-      console.log('precision:', this.store.gl().capabilities.precision);
-      const camera = this.store.camera() as THREE.PerspectiveCamera;
-      console.log('fov:', camera.fov);
     })
 
     beforeRender(() => {

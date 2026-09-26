@@ -70,17 +70,17 @@ export class BookObject {
   protected isSelected = computed(() => {
     return this.bookshelfService.selectedBook()?.id === this.shelfBook().id;
   });
+
+  protected baseSeed = computed(() => {
+    return this.shelfBook().memberBook.isbnBook?.isbn ?? this.shelfBook().memberBook.title;
+  });
   protected coverColor = computed(() => {
-    const seed = this.shelfBook().memberBook.isbnBook?.isbn ?? this.shelfBook().memberBook.title;
-    const rng = seedrandom(seed);
-
-
+    const rng = seedrandom(this.baseSeed() + '_color');
+    return availableColors[Math.floor(rng() * availableColors.length)];
     // const hue = Math.floor(rng() * 360);
     // const saturation = 50 + Math.floor(rng() * 31); // 45–75%
     // const lightness = 15 + Math.floor(rng() * 16); 
-
     // return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-    return availableColors[Math.floor(rng() * availableColors.length)];
   });
 
   constructor(){

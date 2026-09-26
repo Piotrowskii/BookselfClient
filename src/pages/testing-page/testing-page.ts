@@ -7,10 +7,11 @@ import { JsonPipe } from '@angular/common';
 import { SeedDatabaseTest } from '../../features/testing/seed-database-test/seed-database-test';
 import { ShowAllBooksTest } from '../../features/testing/show-all-books-test/show-all-books-test';
 import { ShowLibraryDebugView } from '../../features/testing/show-library-debug-view/show-library-debug-view';
+import { AddPerformanceTestBookshelf } from '../../features/testing/add-performance-test-bookshelf/add-performance-test-bookshelf';
 
 @Component({
   selector: 'app-testing-page',
-  imports: [IonContent, ApiConnectivityTest, IonInput, IonToggle, JsonPipe, SeedDatabaseTest, ShowAllBooksTest, ShowLibraryDebugView],
+  imports: [IonContent, ApiConnectivityTest, IonInput, IonToggle, JsonPipe, SeedDatabaseTest, ShowAllBooksTest, ShowLibraryDebugView, AddPerformanceTestBookshelf],
   templateUrl: './testing-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './testing-page.css',
