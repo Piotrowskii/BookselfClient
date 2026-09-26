@@ -2,7 +2,7 @@
     <div class="relative w-full h-full">
     
         <!-- TODO: When upgared to angular v22 use boundary and catch errors -->
-        <ngt-canvas [shadows]="true" [frameloop]="frameloop()" class="w-full h-full three-canvas" [dpr]="[1.5,1.5]" [gl]="{antialias: true}">
+        <ngt-canvas [shadows]="true" [frameloop]="frameloop()" class="w-full h-full three-canvas" [dpr]="[dpr,dpr]" [gl]="{antialias: true, precision: 'mediump'}">
             <ng-template canvasContent let-canvas let-host="host">
                 <library-main-scene></library-main-scene>
             </ng-template>

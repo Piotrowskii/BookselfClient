@@ -30,7 +30,6 @@ export class MainScene {
       this.applySoftShadows();
       this.setInitialCameraSettings();
       this.turnOnClipping();
-      this.setPrecisionToMedium();
     });
 
     effect(() => {
@@ -83,10 +82,5 @@ export class MainScene {
   turnOnClipping() {
     const gl = this.store.gl();
     gl.localClippingEnabled = true;
-  }
-
-  setPrecisionToMedium(){
-    const gl = this.store.gl();
-    gl.capabilities.precision = 'mediump';
   }
 }
