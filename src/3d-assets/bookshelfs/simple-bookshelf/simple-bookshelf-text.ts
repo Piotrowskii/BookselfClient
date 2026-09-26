@@ -14,15 +14,8 @@ const SHARED_TEXT_SHADOW_MATERIAL = new THREE.MeshStandardMaterial({ color: 0x00
       <ngt-group [position.z]="0.01">
         <ngts-text [text]="displayText"
           [options]="textOptions()"
-          
           >
         </ngts-text>
-      </ngt-group>
-      <ngt-group [position.x]="0.01" [position.y]="-0.01">
-        <ngts-text [text]="displayText"
-          [options]="shadowOptions()"
-          >
-      </ngts-text>
       </ngt-group>
     </ngt-group>
   `,
@@ -44,20 +37,13 @@ export class SimpleBookshelfText{
       overflowWrap: 'normal',
       font: 'assets/fonts/chakra-petch/ChakraPetch-Bold.ttf',
       whiteSpace: 'nowrap',
-      material: SHARED_TEXT_MATERIAL
+      material: SHARED_TEXT_MATERIAL,
+      outlineColor: 0x000000,
+      outlineWidth: '2%',
+      outlineOffsetX: 0.01, 
+      outlineOffsetY: -0.01,
+      outlineOpacity: 1
     };
   })
-
-  protected shadowOptions = computed<Partial<NgtsTextOptions>>(() => {
-    return {
-      fontSize: this.fontSize(), 
-      clipRect: this.clipRect(), 
-      overflowWrap: 'normal',
-      font: 'assets/fonts/chakra-petch/ChakraPetch-Bold.ttf',
-      whiteSpace: 'nowrap',
-      material: SHARED_TEXT_SHADOW_MATERIAL
-    };
-  })
-
 
 }

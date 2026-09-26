@@ -1,4 +1,11 @@
-<div class="flex flex-row gap-10 items-center">
- <h2>Enable library debug view</h2>
- <ion-toggle [checked]="environment.libraryDebugView()" (ionChange)="onToggle($event)" ></ion-toggle>
+<div class="flex flex-col">
+  <div class="flex flex-row gap-10 items-center">
+    <h2>Enable library debug view</h2>
+    <ion-toggle [checked]="environment.libraryDebugView()" (ionChange)="onLibraryDebugToggle($event)" ></ion-toggle>
+  </div>
+  <div class="flex flex-row gap-10 items-center">
+    <h2>Enable library fps monitor</h2>
+    <ion-toggle [checked]="environment.libraryFpsMonitor()" (ionChange)="onLibraryFpsToggle($event)" ></ion-toggle>
+  </div>
+
 </div>

@@ -7,6 +7,7 @@ import { progress } from 'angular-three-soba/loaders';
 import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
 import { BookshelfService } from '../../core/services/bookshelf-service';
+import { NgtsAdaptiveDpr, NgtsAdaptiveEvents } from 'angular-three-soba/performances';
 
 @Component({
   selector: 'app-library-page',
@@ -16,11 +17,13 @@ import { BookshelfService } from '../../core/services/bookshelf-service';
   styleUrl: './library-page.css',
 })
 export class LibraryPage {
+  private loadingState = progress();
+  private bookshelfService = inject(BookshelfService);
+
   protected onDemandRendering = signal(false);
   protected frameloop = computed(() => (this.onDemandRendering() ? 'demand' : 'always'));
   protected isLoaded = signal(false);
-  private loadingState = progress();
-  private bookshelfService = inject(BookshelfService);
+  protected dpr = Math.min(window.devicePixelRatio, 1.5)
 
   constructor() {
     addIcons({ library });

@@ -7,6 +7,7 @@ import { SimpleBookshelfBook } from "../../../3d-assets/bookshelfs/simple-booksh
 import { SelectionType } from "../../../enums/library/selection-type";
 import * as THREE from 'three';
 import { BookshelfService } from "../../../core/services/bookshelf-service";
+import { beforeRender } from 'angular-three';
 import seedrandom from "seedrandom";
 
 // materialUi 900 colors
@@ -39,6 +40,7 @@ const availableColors = [
         [title]="shelfBook().memberBook.bookTitle"
         [clippingPlanes]="clippingPlanes()"
         [coverColor]="coverColor()"
+        [showTitle]="showTitle()"
       >
       </assets-simple-bookshelf-book>
     </ngt-mesh>
@@ -52,12 +54,12 @@ const availableColors = [
 export class BookObject {
   public shelfBook = input.required<ShelfBook>();
   public position = input.required<Position3D>();
+  public showTitle = input<boolean>(false);
   public clippingPlanes = input.required<THREE.Plane[]>();
 
   //public onBookSelection = output<ShelfBook>();
 
   private mesh = viewChild.required<ElementRef<THREE.Mesh>>("bookMesh");
-  private animationFrameId: number | undefined;
   //to instantly set initial position
   private isInitialized = false;
   private wantsToSelect = false;
@@ -68,63 +70,44 @@ export class BookObject {
   protected isSelected = computed(() => {
     return this.bookshelfService.selectedBook()?.id === this.shelfBook().id;
   });
+
+  protected baseSeed = computed(() => {
+    return this.shelfBook().memberBook.isbnBook?.isbn ?? this.shelfBook().memberBook.title;
+  });
   protected coverColor = computed(() => {
-    const seed = this.shelfBook().memberBook.isbnBook?.isbn ?? this.shelfBook().memberBook.title;
-    const rng = seedrandom(seed);
-
-
+    const rng = seedrandom(this.baseSeed() + '_color');
+    return availableColors[Math.floor(rng() * availableColors.length)];
     // const hue = Math.floor(rng() * 360);
     // const saturation = 50 + Math.floor(rng() * 31); // 45–75%
     // const lightness = 15 + Math.floor(rng() * 16); 
-
     // return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-    return availableColors[Math.floor(rng() * availableColors.length)];
   });
 
   constructor(){
-    effect(() => {
-      const post = this.position();
-      this.animatePositionChange();
+    beforeRender(({delta}) => {
+      this.updateBookPosition(delta);
     })
   }
 
-  private animatePositionChange(){
+  private updateBookPosition(delta: number): void {
+    if (!this.mesh()) return;
+    
     const targetPos = this.position();
     const mesh = this.mesh().nativeElement;
-
-    if(!this.isInitialized){
+    
+    if (!this.isInitialized) {
       mesh.position.set(targetPos.x, targetPos.y, targetPos.z);
       this.isInitialized = true;
       return;
     }
 
-    let lastTime = performance.now();
-
-    if(this.animationFrameId !== undefined){
-      cancelAnimationFrame(this.animationFrameId);
+    const speed = this.PARAMS.BOOK_ANIMATION_SPEED * delta;
+    
+    if (mesh.position.distanceToSquared(new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z)) > 0.0001) {
+      mesh.position.x = THREE.MathUtils.lerp(mesh.position.x, targetPos.x, speed);
+      mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, targetPos.y, speed);
+      mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, targetPos.z, speed);
     }
-
-    const animateToPosition = ((time: number) => {
-      const delta = (time - lastTime) / 1000;
-      lastTime = time;
-
-      const speed = this.PARAMS.BOOK_ANIMATION_SPEED * delta;
-      const current = mesh.position;
-
-      current.x = THREE.MathUtils.lerp(current.x , targetPos.x, speed);
-      current.y = THREE.MathUtils.lerp(current.y , targetPos.y, speed);
-      current.z = THREE.MathUtils.lerp(current.z , targetPos.z, speed);
-
-      const distance = current.distanceTo(new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z));
-
-      if (distance < 0.01){
-        current.set(targetPos.x, targetPos.y, targetPos.z);
-      }
-
-      this.animationFrameId = requestAnimationFrame(animateToPosition);
-    });
-
-    this.animationFrameId = requestAnimationFrame(animateToPosition);
   }
 
   protected onPointerUp(event: NgtThreeEvent<MouseEvent>){
