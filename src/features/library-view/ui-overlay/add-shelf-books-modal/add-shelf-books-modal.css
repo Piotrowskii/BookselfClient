@@ -35,3 +35,7 @@ ion-modal.ghost-modal::part(backdrop) {
 ion-modal.ghost-modal::part(handle) {
   pointer-events: none !important;
 }
+
+ion-searchbar {
+  --background: var(--ion-background-color-step-50);
+}

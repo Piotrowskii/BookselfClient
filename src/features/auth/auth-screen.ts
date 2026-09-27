@@ -32,6 +32,7 @@ export interface RegisterModel {
   selector: 'app-auth-screen',
   imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel, IonInputPasswordToggle],
   templateUrl: './auth-screen.html',
+  styleUrl: './auth-screen.css'
 })
 export class AuthScreen {
   private location = inject(Location);
@@ -95,9 +96,9 @@ export class AuthScreen {
 
   protected canSubmitForm = computed<boolean>(() => {
     if (this.isLoginMode()) {
-      return this.loginForm().valid() && this.internet.hasInternetConnection();
+      return this.loginForm().valid();
     } else {
-      return this.registerForm().valid() && this.internet.hasInternetConnection();
+      return this.registerForm().valid();
     }
   });
 
@@ -145,6 +146,7 @@ export class AuthScreen {
   }
 
   protected clearCountrySelection() {
+    console.log("clicking");
     this.registerForm.country().value.set('');
     this.registerForm.selectedCountry().value.set(null);
   }
@@ -219,11 +221,17 @@ export class AuthScreen {
   private handleError(error: HttpErrorResponse): void {
     this.isSubmitingForm.set(false);
 
+    
     //Login error
     if (this.isLoginMode() && error.status === 401) {
       this.errorMessage.set('Niepoprawne hasło albo email');
       return;
-    } else if (this.isLoginMode()) {
+    } 
+    if(this.isLoginMode() && this.internet.internetConnectionError()){
+      this.errorMessage.set(this.internet.internetConnectionError());
+      return;
+    }
+    else if (this.isLoginMode()) {
       this.errorMessage.set('Błąd komunikacji z serwerem');
       return;
     }
@@ -248,6 +256,10 @@ export class AuthScreen {
           }
         });
       }
+    }
+    else if(this.internet.internetConnectionError()){
+      this.errorMessage.set(this.internet.internetConnectionError());
+      return;
     }
     else{
       this.errorMessage.set("Błąd komunikacji z serwerem");
