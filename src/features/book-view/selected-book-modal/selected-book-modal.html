@@ -43,25 +43,25 @@
         @if (book().isbnBook; as isbnBook) {
           <ion-list class="w-full rounded">
           @if (isbnBook.publisher) {
-            <ion-item>
+            <ion-item class="bottom-line">
               <ion-label>
-                <p>Wydawca</p>
+                <p class="font-bold">Wydawca</p>
                 <h2>{{ isbnBook.publisher }}</h2>
               </ion-label>
             </ion-item>
           }
           @if (isbnBook.yearPublished) {
-            <ion-item>
+            <ion-item class="bottom-line">
               <ion-label>
-                <p>Rok wydania</p>
+                <p class="font-bold">Rok wydania</p>
                 <h2>{{ isbnBook.yearPublished }}</h2>
               </ion-label>
             </ion-item>
           }
           @if (isbnBook.language) {
-            <ion-item>
+            <ion-item class="bottom-line">
               <ion-label>
-                <p>Język</p>
+                <p class="font-bold">Język</p>
                 <h2>{{ isbnBook.language }}</h2>
               </ion-label>
             </ion-item>
@@ -69,7 +69,7 @@
           @if (isbnBook.description) {
             <ion-item>
               <ion-label>
-                <p>Opis</p>
+                <p class="font-bold">Opis</p>
                 <h2>{{ isbnBook.description }}</h2>
               </ion-label>
             </ion-item>

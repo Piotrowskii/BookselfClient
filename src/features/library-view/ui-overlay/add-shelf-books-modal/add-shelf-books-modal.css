@@ -39,3 +39,7 @@ ion-modal.ghost-modal::part(handle) {
 ion-searchbar {
   --background: var(--ion-background-color-step-50);
 }
+
+ion-modal {
+  --border-radius: 0 0 0 0;
+}
