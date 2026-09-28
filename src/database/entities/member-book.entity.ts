@@ -88,20 +88,15 @@ export class MemberBook extends SyncEntity{
   get bookStatusColor(): string{
     switch (this.bookStatus) {
       case MemberBookStatus.Unread:
-        return 'medium';
-
+        return 'status-unread';
       case MemberBookStatus.Reading:
-        return 'primary';
-
+        return 'status-reading';
       case MemberBookStatus.Read:
-        return 'success';
-
+        return 'status-read';
       case MemberBookStatus.Abandoned:
-        return 'warning';
-
+        return 'status-abandoned';
       case MemberBookStatus.Removed:
-        return 'danger';
-
+        return 'status-removed';
       default:
         return 'medium';
     }

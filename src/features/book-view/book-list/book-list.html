@@ -1,19 +1,21 @@
 <div class="flex flex-col h-full">
 
-  <app-user-bar></app-user-bar>
+  <div class="bg-(--ion-background-color-step-50) border-b-2 border-(--ion-background-color-step-100)">
+    <app-user-bar></app-user-bar>
 
-  <!-- Top bar -->
-  <div class="grow-0 flex items-center gap-1 px-2">
-    <!-- Search bar -->
-    <ion-searchbar
-      placeholder="Szukaj po tytule lub autorze..."
-      (ionInput)="onSearch($event)"
-      [debounce]="250"
-      class="flex-1"
-    ></ion-searchbar>
+    <!-- Top bar -->
+    <div class="grow-0 flex items-center gap-1 px-2">
+      <!-- Search bar -->
+      <ion-searchbar
+        placeholder="Szukaj po tytule lub autorze..."
+        (ionInput)="onSearch($event)"
+        [debounce]="250"
+        class="flex-1"
+      ></ion-searchbar>
 
-    <!-- Sorting -->    
-    <app-book-filering-popover [(sortBy)]="sortBy" [(sortDirection)]="sortDirection" [(groupBy)]="groupBy"></app-book-filering-popover>
+      <!-- Sorting -->    
+      <app-book-filering-popover [(sortBy)]="sortBy" [(sortDirection)]="sortDirection" [(groupBy)]="groupBy"></app-book-filering-popover>
+    </div>
   </div>
 
   <!-- Book list -->
@@ -58,14 +60,14 @@
 
           <!-- Labels -->
           @if(group.label; as label){
-            <ion-item-divider sticky="true" class="pl-2 py-0! border-b-2 border-(--ion-color-tertiary) -top-px" color="light">
+            <ion-item-divider sticky="true" class="pl-2 py-0! border-b-2 border-(--ion-color-tertiary) -top-px bg-(--ion-background-color-step-50) text-(--ion-text-color)">
               <ion-label class="font-bold text-gray-600">{{ label }}</ion-label>
             </ion-item-divider>
           }
           
           <!-- Books -->
           @for(book of group.books; track book.id){
-            <ion-item button (click)="goToBookDetails(book)" detail="true" class="overflow-visible">
+            <ion-item button (click)="goToBookDetails(book)" detail="true" class="overflow-visible bottom-line">
 
               <!-- Cover With favourite Icon -->
               <shared-book-cover [url]="book.isbnBook?.coverUrl" [showTopLeftFavouriteStatus]="true" [favouriteStatus]="book.favouriteStatus" class="w-1/5 py-2"></shared-book-cover>
@@ -85,6 +87,7 @@
                 </div>
               </ion-label>
             </ion-item>
+
           } 
         }
         
@@ -93,7 +96,7 @@
 
     <!-- Show add book form Fab-->
     @if (!isFormVisible()) {
-      <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="m-4">
+      <ion-fab vertical="bottom" horizontal="end" slot="fixed" class="m-1">
         <ion-fab-button (click)="isFormVisible.set(true)">
           <ion-icon name="add"></ion-icon>
         </ion-fab-button>

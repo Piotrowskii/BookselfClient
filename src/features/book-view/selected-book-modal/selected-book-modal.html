@@ -18,7 +18,7 @@
           <!-- Title, authors, status button -->
           <div class="flex flex-col items-start justify-start flex-1 min-w-0">
             <ion-text color="primary" class="line-clamp-3">
-              <p class="text-2xl">{{ book().bookTitle }}</p>
+              <p class="text-xl font-bold">{{ book().bookTitle }}</p>
             </ion-text>
             <ion-text color="medium" class="line-clamp-3">
               <p>{{ book().bookAuthors?.join(', ') || 'Nieznany autor' }}</p>
@@ -41,40 +41,40 @@
 
         <!-- IsbnBook details -->
         @if (book().isbnBook; as isbnBook) {
-          <ion-list class="w-full rounded">
+          <div class="w-full flex flex-col gap-2 bg-(--ion-background-color-step-50) py-2 rounded-2xl overflow-hidden">
           @if (isbnBook.publisher) {
-            <ion-item>
+            <ion-item lines="none">
               <ion-label>
-                <p>Wydawca</p>
+                <p class="font-bold">Wydawca</p>
                 <h2>{{ isbnBook.publisher }}</h2>
               </ion-label>
             </ion-item>
           }
           @if (isbnBook.yearPublished) {
-            <ion-item>
+            <ion-item lines="none">
               <ion-label>
-                <p>Rok wydania</p>
+                <p class="font-bold">Rok wydania</p>
                 <h2>{{ isbnBook.yearPublished }}</h2>
               </ion-label>
             </ion-item>
           }
           @if (isbnBook.language) {
-            <ion-item>
+            <ion-item lines="none">
               <ion-label>
-                <p>Język</p>
+                <p class="font-bold">Język</p>
                 <h2>{{ isbnBook.language }}</h2>
               </ion-label>
             </ion-item>
           }
           @if (isbnBook.description) {
-            <ion-item>
+            <ion-item lines="none">
               <ion-label>
-                <p>Opis</p>
+                <p class="font-bold">Opis</p>
                 <h2>{{ isbnBook.description }}</h2>
               </ion-label>
             </ion-item>
           }
-          </ion-list>
+          </div>
         }
       </div>
     </ion-content>

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
-import { scanOutline, searchOutline, closeOutline } from 'ionicons/icons';
+import { scanOutline, searchOutline, closeOutline, informationCircleOutline } from 'ionicons/icons';
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
 import { IsbnApiService, IsbnBookDetailsDto } from '../../../core/services/isbn-api-service';
@@ -27,7 +27,7 @@ interface NewBookFormData {
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, BookPlaceholder, FormField],
+  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
@@ -57,7 +57,7 @@ export class AddBookForm {
   protected MemberBookStatus = MemberBookStatus;
 
   constructor() {
-    addIcons({ scanOutline, searchOutline, closeOutline });
+    addIcons({ scanOutline, searchOutline, closeOutline, informationCircleOutline });
   }
 
   protected cancel() {

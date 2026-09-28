@@ -21,90 +21,96 @@
       @if (isIsbnLinked()) {
         <div class="flex justify-center mb-4 mt-2">
           <div class="h-48 w-32 shadow-md rounded overflow-hidden">
-            @if (bookForm.isbnData().value()?.coverUrl; as coverUrl;) {
-              <img [src]="coverUrl" alt="Okładka książki" class="w-full h-full object-cover" />
-            } @else {
-              <app-book-placeholder class="w-full h-full block"></app-book-placeholder>
-            }
+            <shared-book-cover [url]="bookForm.isbnData().value()?.coverUrl"></shared-book-cover>
           </div>
         </div>
       }
 
       <ion-list class="pointer-events-auto">
 
-        <!-- Title -->
-        <ion-item>
-          <ion-input
-            type="text"
-            label="Tytuł"
-            labelPlacement="floating"
-            placeholder="Wprowadź tytuł"
-            [formField]="bookForm.title"
-            [disabled]="isIsbnLinked()"
-          >
-          </ion-input>
-        </ion-item>
-        @if (bookForm.title().invalid() && bookForm.title().touched()) {
-          <div class="p-1 pl-4">
-            <ion-text color="danger">
-              <p class="text-xs">{{ bookForm.title().errors()[0]?.message }}</p>
-            </ion-text>
-          </div>
-        }
+        <div class="flex flex-col gap-2 px-2">
 
-        <!-- Author -->
-        <ion-item>
-          <ion-input
-            label="Autor" 
-            labelPlacement="floating"
-            placeholder="Wprowadź autora"
-            [formField]="bookForm.author"
-            [disabled]="isIsbnLinked()"
-          >
-          </ion-input>
-        </ion-item>
-        @if (bookForm.author().invalid() && bookForm.author().touched()) {
-          <div class="p-1 pl-4">
-            <ion-text color="danger">
-              <p class="text-xs">{{ bookForm.author().errors()[0]?.message }}</p>
-            </ion-text>
+          <!-- Title -->
+          <div>
+            <ion-input
+              type="text"
+              label="Tytuł"
+              labelPlacement="floating"
+              placeholder="Wprowadź tytuł"
+              [formField]="bookForm.title"
+              [disabled]="isIsbnLinked()"
+              fill="solid"
+              shape="round"
+            >
+            </ion-input>
+            
+            @if (bookForm.title().invalid() && bookForm.title().touched()) {
+              <div class="p-1">
+                <ion-text color="danger">
+                  <p class="text-xs">{{ bookForm.title().errors()[0]?.message }}</p>
+                </ion-text>
+              </div>
+            }
           </div>
-        }
 
-        <!-- Isbn -->
-        <ion-item>
+          <!-- Author -->
+          <div>
+            <ion-input
+              label="Autor" 
+              labelPlacement="floating"
+              placeholder="Wprowadź autora"
+              [formField]="bookForm.author"
+              [disabled]="isIsbnLinked()"
+              fill="solid"
+              shape="round"
+            >
+            </ion-input>
+            
+            @if (bookForm.author().invalid() && bookForm.author().touched()) {
+              <div class="p-1">
+                <ion-text color="danger">
+                  <p class="text-xs">{{ bookForm.author().errors()[0]?.message }}</p>
+                </ion-text>
+              </div>
+            }
+          </div>
+
+          <!-- Isbn -->
           <ion-input
             label="ISBN"
             labelPlacement="floating"
             placeholder="Wprowadź lub zeskanuj kod"
             [formField]="bookForm.isbn"
             [readonly]="isIsbnLinked()"
+            fill="solid"
+            shape="round"
           >
+            
+            @if (!isIsbnLinked()) {
+              <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
+                <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+              </ion-button>
+              <ion-button slot="end" fill="clear" (click)="scanBarcode()">
+                <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+              </ion-button>
+            }
+
+            @if (isIsbnLinked()) {
+              <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
+                <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+              </ion-button>
+            }
+        
           </ion-input>
 
-          @if (!isIsbnLinked()) {
-            <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
-              <ion-icon slot="icon-only" name="search-outline"></ion-icon>
-            </ion-button>
-            <ion-button slot="end" fill="clear" (click)="scanBarcode()">
-              <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
-            </ion-button>
-          }
-
-          @if (isIsbnLinked()) {
-            <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
-              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-            </ion-button>
-          }
-        </ion-item>
-
-        <!-- Status -->
-        <ion-item>
+          <!-- Status -->
           <ion-select
             label="Status"
             labelPlacement="floating"
             [value]="bookForm.status().value()"
             (ionChange)="bookForm.status().value.set($event.detail.value)"
+            fill="solid"
+            shape="round"
           >
             <ion-select-option [value]="MemberBookStatus.Unread">{{ getMemberBookStatusLabel(MemberBookStatus.Unread) }}</ion-select-option>
             <ion-select-option [value]="MemberBookStatus.Reading">{{ getMemberBookStatusLabel(MemberBookStatus.Reading) }}</ion-select-option>
@@ -112,51 +118,60 @@
             <ion-select-option [value]="MemberBookStatus.Abandoned">{{ getMemberBookStatusLabel(MemberBookStatus.Abandoned) }}</ion-select-option>
             <ion-select-option [value]="MemberBookStatus.Removed">{{ getMemberBookStatusLabel(MemberBookStatus.Removed) }}</ion-select-option>
           </ion-select>
-        </ion-item>
+
+        </div>
 
         <!-- isbnInfo -->
         @if (bookForm.isbnData().value(); as isbnData) {
-          @if (isbnData.publisher; as publisher) {
-            <ion-item>
-              <ion-input
-                label="Wydawca"
-                labelPlacement="floating"
-                [value]="publisher"
-                [disabled]="true"
-              ></ion-input>
+          <div class="mt-4">
+
+            <ion-item lines="none" [disabled]="true">
+              <ion-icon name="information-circle-outline" size="large"></ion-icon>
+              <p class="font-bold ml-2">Dodatkowe informacje</p>
             </ion-item>
-          }
-          @if (isbnData.yearPublished; as yearPublished) {
-            <ion-item>
-              <ion-input
-                label="Rok wydania"
-                labelPlacement="floating"
-                [value]="yearPublished"
-                [disabled]="true"
-              ></ion-input>
-            </ion-item>
-          }
-          @if (isbnData.language; as language) {
-            <ion-item>
-              <ion-input
-                label="Język"
-                labelPlacement="floating"
-                [value]="language"
-                [disabled]="true"
-              ></ion-input>
-            </ion-item>
-          }
-          @if (isbnData.description; as description) {
-            <ion-item>
-              <ion-textarea
-                label="Opis"
-                labelPlacement="floating"
-                [value]="description"
-                [disabled]="true"
-                [autoGrow]="true"
-              ></ion-textarea>
-            </ion-item>
-          }
+
+            @if (isbnData.publisher; as publisher) {
+              <ion-item>
+                <ion-input
+                  label="Wydawca"
+                  labelPlacement="floating"
+                  [value]="publisher"
+                  [disabled]="true"
+                ></ion-input>
+              </ion-item>
+            }
+            @if (isbnData.yearPublished; as yearPublished) {
+              <ion-item>
+                <ion-input
+                  label="Rok wydania"
+                  labelPlacement="floating"
+                  [value]="yearPublished"
+                  [disabled]="true"
+                ></ion-input>
+              </ion-item>
+            }
+            @if (isbnData.language; as language) {
+              <ion-item>
+                <ion-input
+                  label="Język"
+                  labelPlacement="floating"
+                  [value]="language"
+                  [disabled]="true"
+                ></ion-input>
+              </ion-item>
+            }
+            @if (isbnData.description; as description) {
+              <ion-item>
+                <ion-textarea
+                  label="Opis"
+                  labelPlacement="floating"
+                  [value]="description"
+                  [disabled]="true"
+                  [autoGrow]="true"
+                ></ion-textarea>
+              </ion-item>
+            }
+          </div>
         }
       </ion-list>
     </ion-content>

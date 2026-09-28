@@ -33,8 +33,8 @@ export class BookCard {
   protected favouriteColor = computed(() => {
     switch(this.book().favouriteStatus){
       case FavouriteStatus.None: return 'light';
-      case FavouriteStatus.Favourite: return 'danger';
-      case FavouriteStatus.SuperFavourite: return 'tertiary';
+      case FavouriteStatus.Favourite: return 'favourite';
+      case FavouriteStatus.SuperFavourite: return 'super-favourite';
     }
   });
   protected favouriteIcon = computed(() => {

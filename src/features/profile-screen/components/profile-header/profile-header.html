@@ -24,7 +24,7 @@
     }
 
     <div class="flex w-full mt-4 gap-3">
-      <ion-button expand="block" class="flex-1" (click)="startEditing()">Edytuj</ion-button>
+      <ion-button expand="block" class="flex-1" color="success" (click)="startEditing()">Edytuj</ion-button>
       <ion-button expand="block" color="danger" class="flex-1" (click)="logout()">Wyloguj</ion-button>
     </div>
   }
@@ -59,9 +59,8 @@
               </div>
 
               <div class="flex flex-col w-full">
-                <ion-item class="rounded-xl h-fit w-full" style="background: var(--ion-item-background);" lines="none">
-                  <ion-input label="Nazwa użytkownika" labelPlacement="stacked" type="text" [formField]="editForm.displayName"></ion-input>
-                </ion-item>
+                <ion-input label="Nazwa użytkownika" labelPlacement="stacked" type="text" fill="solid" shape="round" [formField]="editForm.displayName"></ion-input>
+                
 
                 @if (editForm.displayName().invalid() && editForm.displayName().dirty()) {
                   <div class="pt-1 pl-2">
@@ -92,21 +91,21 @@
           </div>
 
           <!-- Countries -->
-          <ion-item class="rounded-xl relative" style="background: var(--ion-item-background);" lines="none">
-            <ion-input label="Kraj" labelPlacement="stacked" type="text" [formField]="editForm.country" [disabled]="selectedCountry() !== null">
+          
+            <ion-input label="Kraj" labelPlacement="stacked" type="text" fill="solid" shape="round"  [formField]="editForm.country" [readonly]="selectedCountry() !== null">
               @if (selectedCountry(); as country) {
                 <div slot="start" class="flex items-center mr-2 pt-1">
                   <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm shadow-sm" [alt]="country.name"/>
                 </div>
               }
-            </ion-input>
             
-            @if (selectedCountry()) {
-              <ion-button fill="clear" slot="end" (click)="clearCountrySelection()" style="pointer-events: auto;">
-                <ion-icon name="close-circle" slot="icon-only" color="medium" class="size-5"></ion-icon>
-              </ion-button>
-            }
-          </ion-item>
+              @if (selectedCountry()) {
+                <ion-button fill="clear" slot="end" (click)="clearCountrySelection()" style="pointer-events: auto;">
+                  <ion-icon name="close-circle" slot="icon-only" color="medium" class="size-5"></ion-icon>
+                </ion-button>
+              }
+            </ion-input>
+          
 
           @if (filteredCountries().length > 0) {
             <ion-list class="rounded-lg shadow-sm border mt-1 mb-2 overflow-hidden" style="background: var(--ion-item-background); border-color: var(--ion-color-step-200);" >
@@ -120,9 +119,8 @@
           }
 
           <!-- Description -->
-          <ion-item class="rounded-xl" style="background: var(--ion-item-background);" lines="none">
-            <ion-textarea label="Opis" labelPlacement="stacked" [maxlength]="300" placeholder="Napisz coś ciekawego o sobie..." [formField]="editForm.description" [autoGrow]="true"></ion-textarea>
-          </ion-item>
+          <ion-textarea label="Opis" fill="solid" shape="round"  labelPlacement="stacked" [maxlength]="300" placeholder="Napisz coś ciekawego o sobie..." [formField]="editForm.description" [autoGrow]="true"></ion-textarea>
+          
 
           <!-- Saving eror message -->
           @if(formSavingError(); as msg){
