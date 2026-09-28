@@ -115,6 +115,22 @@ ion-modal {
   --border-color: var(--ion-background-color-step-100);
 }
 
+
+/* Ios fixes */
+.ios ion-input {
+  --background: var(--ion-background-color-step-100);       
+  --border-radius: 20px;       
+  --padding-start: 16px;       
+  --padding-end: 16px;       
+}
+
+.ios ion-textarea {
+  --background: var(--ion-background-color-step-100);       
+  --border-radius: 20px;       
+  --padding-start: 16px;       
+  --padding-end: 16px;       
+}
+
 /* Poor man's  Daisyui retro - light mode*/
 /* primary colors, and background ones edited */
 @media not (prefers-color-scheme: dark) {

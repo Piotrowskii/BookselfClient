@@ -28,19 +28,19 @@
         
         <div class="h-0.5 w-full bg-(--ion-color-primary)"></div>
 
-        <ion-item button (click)="changeSort(SortField.AddedAt)" lines="none" class="bottom-line">
+        <ion-item button (click)="changeSort(SortField.AddedAt)" lines="none" class="bottom-line" detail="false">
           <ion-label>Data dodania</ion-label>
           @if (sortBy() === SortField.AddedAt) {
             <ion-icon slot="end" color="primary" [name]="sortDirection() === SortDirection.Asc ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
           }
         </ion-item>
-        <ion-item button (click)="changeSort(SortField.UpdatedAt)" lines="none" class="bottom-line">
+        <ion-item button (click)="changeSort(SortField.UpdatedAt)" lines="none" class="bottom-line" detail="false">
           <ion-label>Ostatnia edycja</ion-label>
           @if (sortBy() === SortField.UpdatedAt) {
             <ion-icon slot="end" color="primary" [name]=" sortDirection() === SortDirection.Asc ? 'arrow-up-outline' : 'arrow-down-outline' "></ion-icon>
           }
         </ion-item>
-        <ion-item button (click)="changeSort(SortField.IsFavourite)" lines="none">
+        <ion-item button (click)="changeSort(SortField.IsFavourite)" lines="none" detail="false">
           <ion-label>Ulubione</ion-label>
           @if (sortBy() === SortField.IsFavourite) {
             <ion-icon slot="end" color="primary" [name]="sortDirection() === SortDirection.Asc ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
