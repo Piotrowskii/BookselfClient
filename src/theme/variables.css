@@ -248,21 +248,22 @@ ion-modal {
 }
 
 /* Poor man's Daisyui Dracula - dark mode */
+/* Switched primary and secondary colors */
 @media (prefers-color-scheme: dark) {
   :root {
-    --ion-color-primary: #ff79c6;
-    --ion-color-primary-rgb: 255,121,198;
+    --ion-color-primary: #bd93f9;
+    --ion-color-primary-rgb: 189,147,249;
     --ion-color-primary-contrast: #000000;
     --ion-color-primary-contrast-rgb: 0,0,0;
-    --ion-color-primary-shade: #e06aae;
-    --ion-color-primary-tint: #ff86cc;
+    --ion-color-primary-shade: #a681db;
+    --ion-color-primary-tint: #c49efa;
 
-    --ion-color-secondary: #bd93f9;
-    --ion-color-secondary-rgb: 189,147,249;
+    --ion-color-secondary: #ff79c6;
+    --ion-color-secondary-rgb: 255,121,198;
     --ion-color-secondary-contrast: #000000;
     --ion-color-secondary-contrast-rgb: 0,0,0;
-    --ion-color-secondary-shade: #a681db;
-    --ion-color-secondary-tint: #c49efa;
+    --ion-color-secondary-shade: #e06aae;
+    --ion-color-secondary-tint: #ff86cc;
 
     --ion-color-tertiary: #ffb86c;
     --ion-color-tertiary-rgb: 255,184,108;
