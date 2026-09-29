@@ -66,11 +66,12 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       <!-- ShelfBooks -->
       @for(item of visibleBooks(); track item.book.id){
         @let i = item.index;
-        @let bookPostionZ = getBookPositionZ(i);
+        @let bookScale = PARAMS.getShelfBookScale(PARAMS.getShelfBookSeed(item.book));
+        @let bookPostionZ = getBookPositionZ(i, bookScale);
         @let bookPositionX = this.enableBooksXMovement() ? bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP)) + booksPositionXOffset() : bookStartPositionX + (i*(PARAMS.BOOK_WIDTH + PARAMS.SHELF_BOOK_GAP));
 
         <library-book-object 
-          [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ}"
+          [position]="{x: bookPositionX, y: getBookPositionY(bookScale), z: bookPostionZ}"
           [shelfBook]="item.book"
           [clippingPlanes]="bookClippingPlanes()"
           [showTitle]="selectedBookIndex() !== undefined"
@@ -78,7 +79,7 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
         </library-book-object>
         
         @if(environment.libraryDebugView()){
-          <library-book-text-info-helper [position]="{x: bookPositionX, y: bookPositionY, z: bookPostionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="item.book"></library-book-text-info-helper>
+          <library-book-text-info-helper [position]="{x: bookPositionX, y: getBookPositionY(bookScale), z: bookPostionZ + PARAMS.BOOK_DEPTH/2 + 0.5}"[shelfBook]="item.book"></library-book-text-info-helper>
         }
       }
 
@@ -138,10 +139,10 @@ export class ShelfObject {
     const allBooks = this.sortedBooks();
     const offset = this.Math.abs(this.booksXOffset());
     const capacity = this.bookWidth();
-    const buffer = 6;
+    const buffer = 5;
 
-    const startIndex = Math.max(0, Math.floor(offset) - buffer);
-    const endIndex = Math.min(allBooks.length, Math.ceil(offset + capacity) + buffer);
+    const startIndex = Math.max(0, offset - buffer);
+    const endIndex = Math.min(allBooks.length, offset + capacity + buffer);
 
     return allBooks.map((book, index) => ({ book, index })).slice(startIndex, endIndex);
   })
@@ -165,7 +166,7 @@ export class ShelfObject {
   })
   protected bookClippingPlanes = computed<THREE.Plane[]>(() => {
     const posX = this.shelfAssetGroup().nativeElement.getWorldPosition(new THREE.Vector3()).x;
-    const offset = this.width() / 2;
+    const offset = this.width() / 2 - 0.01;
 
     return [
       new THREE.Plane(new THREE.Vector3(-1, 0, 0), posX + offset),
@@ -210,8 +211,8 @@ export class ShelfObject {
     return -this.width() / 2 + this.PARAMS.BOOK_WIDTH / 2;
   }
 
-  get bookPositionY() {
-    return (this.PARAMS.SHELF_HEIGHT/2) + (this.PARAMS.BOOK_HEIGHT/2);
+  getBookPositionY(scale: Dimensions3D) {
+    return ((this.PARAMS.SHELF_HEIGHT * scale.height)/2) + ((this.PARAMS.BOOK_HEIGHT * scale.height)/2);
   }
 
   get scrollBoxPositionY(){
@@ -250,13 +251,14 @@ export class ShelfObject {
     })
   }
 
-  protected getBookPositionZ(index: number): number{
+  protected getBookPositionZ(index: number, bookScale: Dimensions3D): number{
     const isAtTheEnd = (index === Math.abs(this.booksXOffset())) || ((index + 1) + this.booksXOffset() === this.bookWidth());
     const isLastOrFirstBook = index === 0 || index === this.shelf().shelfBooks.length - 1;
+    const bookDepth = this.PARAMS.BOOK_DEPTH * bookScale.depth;
 
     //Editing book order
     if(index === this.selectedBookIndex() && this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
-      return this.PARAMS.BOOK_DEPTH;
+      return bookDepth;
     }
     //Book is selected
     else if(index === this.selectedBookIndex()){
@@ -264,10 +266,10 @@ export class ShelfObject {
     }
     //Book is a the end of overflowing shelf
     else if(this.enableBooksXMovement() && isAtTheEnd && !isLastOrFirstBook){
-      return -this.PARAMS.BOOK_DEPTH_GAP/2 - this.PARAMS.SHELF_EDGEBOOK_FONT_GAP;
+      return -this.PARAMS.BOOK_DEPTH_GAP/2 - this.PARAMS.SHELF_EDGEBOOK_FRONT_GAP;
     }
     else{
-      return -this.PARAMS.BOOK_DEPTH_GAP/2;
+      return -this.PARAMS.BOOK_DEPTH_GAP/2 - (this.PARAMS.BOOK_DEPTH - bookDepth)/2;
     }
   }
 
