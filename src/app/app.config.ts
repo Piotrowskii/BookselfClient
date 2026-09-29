@@ -15,6 +15,7 @@ import { BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Capacitor } from '@capacitor/core';
 import { InternetService } from '../core/services/internet-service';
 import { UserService } from '../core/services/user-service';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -28,6 +29,7 @@ export const appConfig: ApplicationConfig = {
       const userService = inject(UserService);
 
       await userService.init();
+      await ScreenOrientation.lock({ orientation: 'portrait' });
 
       if (Capacitor.getPlatform() === 'android') {
         const available = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
