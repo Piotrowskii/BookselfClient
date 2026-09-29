@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, CUSTOM_ELEMENTS_SCHEMA, e
 import { NgtArgs, NgtSelect } from "angular-three";
 import { BookshelfPart } from "../bookshelf-part-model";
 import { bookPagesMaterial } from "./simple-bookshelf-materials";
-import { NgtsText } from 'angular-three-soba/abstractions';
+import { NgtsText, NgtsTextOptions } from 'angular-three-soba/abstractions';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { NgtsHTML } from 'angular-three-soba/misc';
 import * as THREE from 'three';
@@ -52,19 +52,8 @@ const bookGeometryCache = new Map();
       <!-- Title -->
       @if(!isProp() && showTitle()){
         <ngt-group [rotation]="[0,0,PI/2]" [position]="[0, 0, (dimensions().depth / 2) + 0.01]" [scale]="1">
-          <ngts-text [text]="displayedTitle()"
-            [options]="{fontSize: 0.18, outlineWidth: 0.03, maxWidth: dimensions().height, 
-              material: pagesMaterial(),
-              overflowWrap: 'normal',
-              clipRect: [-dimensions().height/2, -dimensions().width/2, dimensions().height/2, dimensions().width/2], 
-              whiteSpace: 'nowrap',
-              outlineColor: '#000000',
-              outlineOpacity: 1,
-              font: 'assets/fonts/open-sans/OpenSans-Regular.ttf',
-              outlineBlur: 0.01,
-              outlineOffsetX: 0.01,
-              outlineOffsetY: -0.00,
-            }"
+          <ngts-text [text]="displayedTitle()" [matrixAutoUpdate]="false" [frustumCulled]="false"
+            [options]="textOptions()"
             >
           </ngts-text>
         </ngt-group>
@@ -96,17 +85,20 @@ export class SimpleBookshelfBook extends BookshelfPart {
   });
   protected pagesSize = 0.95; //% of the whole book dimensions
   protected displayedTitle = computed(() => {
-    const maxChars = 20;
+    const maxChars = 19;
     const t = this.title();
     return t.length > maxChars ? t.substring(0, maxChars - 3) + '..' : t;
   })
-  protected testMat = computed(() => {
-    return new THREE.MeshStandardMaterial({
-      color: 0x1e3a5f,
-      clipShadows: true,
-      clippingPlanes: this.clippingPlanes(),
-      roughness: 0.7,
-    });
+  protected textOptions = computed<Partial<NgtsTextOptions>>(() => {
+    return {fontSize: 0.18, 
+      material: this.pagesMaterial(),
+      overflowWrap: 'normal',
+      clipRect: [-this.dimensions().height/2, -this.dimensions().width/2, this.dimensions().height/2 - 0.1, this.dimensions().width/2], 
+      whiteSpace: 'nowrap',
+      font: 'assets/fonts/open-sans/OpenSans-Regular.ttf',
+      sdfGlyphSize: 32,
+      color: '#ffffff'
+    }
   })
   protected coverMaterial = computed(() => {
     const color = this.coverColor();

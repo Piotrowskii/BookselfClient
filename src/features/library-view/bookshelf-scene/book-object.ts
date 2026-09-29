@@ -35,7 +35,7 @@ const availableColors = [
       (pointercancel)="onPointerLeave($event)"
     >
       <assets-simple-bookshelf-book 
-        [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT, depth: PARAMS.BOOK_DEPTH}"
+        [dimensions]="{width: PARAMS.BOOK_WIDTH, height: PARAMS.BOOK_HEIGHT * bookScale().height, depth: PARAMS.BOOK_DEPTH * bookScale().depth}"
         [isSelected]="isSelected()"
         [title]="shelfBook().memberBook.bookTitle"
         [clippingPlanes]="clippingPlanes()"
@@ -70,9 +70,12 @@ export class BookObject {
   protected isSelected = computed(() => {
     return this.bookshelfService.selectedBook()?.id === this.shelfBook().id;
   });
+  protected bookScale = computed(() => {
+    return this.PARAMS.getShelfBookScale(this.baseSeed());
+  })
 
   protected baseSeed = computed(() => {
-    return this.shelfBook().memberBook.isbnBook?.isbn ?? this.shelfBook().memberBook.title;
+    return this.PARAMS.getShelfBookSeed(this.shelfBook());
   });
   protected coverColor = computed(() => {
     const rng = seedrandom(this.baseSeed() + '_color');
