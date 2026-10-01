@@ -131,6 +131,11 @@ ion-modal {
   --padding-end: 16px;       
 }
 
+.ionic-toast{
+  --background: var(--ion-background-color-step-250);
+  --color: var(--ion-text-color);
+}
+
 /* Poor man's  Daisyui retro - light mode*/
 /* primary colors, and background ones edited */
 @media not (prefers-color-scheme: dark) {
