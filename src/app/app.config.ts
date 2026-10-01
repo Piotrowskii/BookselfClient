@@ -29,7 +29,8 @@ export const appConfig: ApplicationConfig = {
       const userService = inject(UserService);
 
       await userService.init();
-      await ScreenOrientation.lock({ orientation: 'portrait' });
+
+      if (Capacitor.getPlatform() !== 'web') await ScreenOrientation.lock({ orientation: 'portrait' });
 
       if (Capacitor.getPlatform() === 'android') {
         const available = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
