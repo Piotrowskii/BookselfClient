@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
-import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton } from '@ionic/angular';
+import { IonButton, IonIcon, IonCard, IonCardTitle, IonCardContent, IonFab, IonFabButton, IonFabList, IonActionSheet, ActionSheetButton, IonAlert, IonLoading, AlertButton, Platform } from '@ionic/angular';
 import { BookCard } from '../book-card/book-card';
 import { addIcons } from 'ionicons';
 import { addCircle, addOutline, arrowBackOutline, arrowForwardOutline, arrowUndo, gitCommit, options, pencil, text, trashOutline } from 'ionicons/icons';
@@ -140,8 +140,24 @@ export class UiViewOverlay {
     return undefined;
   });
 
-  constructor(){
+  constructor(private platform: Platform, private destroyRef: DestroyRef){
     addIcons({arrowUndo, pencil, arrowBackOutline, arrowForwardOutline, addOutline, trashOutline, text, gitCommit, options, addCircle});
+    const backButtonSub = this.platform.backButton.subscribeWithPriority(20, (processNextHandler) => {
+      if(this.showBookshelfForm()){
+        this.showBookshelfForm.set(false);
+        return;
+      }
+
+      if(this.bookshelfService.selectedBookId()){
+        this.unselectObject();
+        return;
+      }
+      processNextHandler();
+    })
+
+    destroyRef.onDestroy(() => {
+      backButtonSub.unsubscribe();
+    })
   }
 
   enableEditMode() {
