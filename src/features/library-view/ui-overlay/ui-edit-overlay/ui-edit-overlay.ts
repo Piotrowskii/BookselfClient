@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, resource, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, resource, signal, DestroyRef } from '@angular/core';
 import { LibraryService } from '../../../../core/services/library-service';
 import { ViewMode } from '../../../../enums/library/view-mode';
 import { SelectionType } from '../../../../enums/library/selection-type';
-import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList} from '@ionic/angular';
+import { IonButton, IonIcon, IonModal, IonContent, IonSpinner, IonAlert, IonCard, IonCardTitle, IonFab, IonFabButton, IonFabList, Platform} from '@ionic/angular';
 import {addIcons} from 'ionicons';
 import { addCircle, arrowDownOutline, arrowUndo, arrowUpOutline, bookOutline, caretDownOutline, caretUpOutline, checkmarkOutline, closeOutline, ellipsisVerticalOutline, removeCircle, removeCircleOutline, removeOutline, returnUpBackOutline, saveOutline, swapHorizontalOutline, trashBinOutline } from 'ionicons/icons';
 import { BookCard } from "../book-card/book-card";
@@ -92,8 +92,30 @@ export class UiEditOverlay {
     return undefined;
   });
 
-  constructor(){
+  constructor(private platform: Platform, private destroyRef: DestroyRef){
     addIcons({saveOutline, closeOutline, bookOutline, trashBinOutline, ellipsisVerticalOutline, swapHorizontalOutline, checkmarkOutline, arrowUndo, arrowUpOutline, arrowDownOutline, caretUpOutline, caretDownOutline, addCircle, removeCircle});
+    const backButtonSub = this.platform.backButton.subscribeWithPriority(20, (processNextHandler) => {
+      if(this.bookshelfService.viewMode() === ViewMode.EditBookOrder){
+        this.bookshelfService.cancelBookOrderChange();
+        return;
+      }
+
+      if(this.bookshelfService.selectedBookId()){
+        this.cancelBookSelection();
+        return;
+      }
+
+      if(this.bookshelfService.viewMode() === ViewMode.Edit){
+        this.quitAndDiscardAllChanges();
+        return;
+      }
+      
+      processNextHandler();
+    });
+
+    destroyRef.onDestroy(() => {
+      backButtonSub.unsubscribe();
+    })
   }
 
   quitAndDiscardAllChanges() {
