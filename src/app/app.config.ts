@@ -22,7 +22,9 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([jwtInterceptor])),
     provideRouter(routes),
-    provideIonicAngular({}),
+    provideIonicAngular({
+      experimentalCloseWatcher: true
+    }),
     provideAppInitializer(async () => {
       const db = inject(DatabaseService);
       const internet = inject(InternetService); //for initialization
