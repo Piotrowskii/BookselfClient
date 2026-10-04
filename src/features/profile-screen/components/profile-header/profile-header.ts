@@ -10,6 +10,7 @@ import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
 import { MemberService } from '../../../../core/services/member-service';
+import { SyncService } from '../../../../core/services/sync-service';
 import { allCountries } from '../../../../../public/assets/country-list';
 import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
 import { firstValueFrom } from 'rxjs';
@@ -22,7 +23,6 @@ interface MemberUpdateModel {
 
 @Component({
   selector: 'app-profile-header',
-  standalone: true,
   imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent, FormRoot, IonSpinner],
   templateUrl: './profile-header.html'
 })
@@ -33,10 +33,13 @@ export class ProfileHeader {
   private environment = inject(Environment);
   private userService = inject(UserService);
   private memberService = inject(MemberService);
+  private syncService = inject(SyncService);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
   protected formSavingError = signal<string | undefined>(undefined);
+
+  protected hasUnsyncedChanges = this.syncService.hasUnsyncedChanges
 
   protected editModel = signal<MemberUpdateModel>({
     displayName: '',
@@ -220,5 +223,13 @@ export class ProfileHeader {
   protected clearCountrySelection(): void {
     this.editForm.country().value.set('');
     this.selectedCountry.set(null);
+  }
+
+  protected checkChanges(): void {
+    this.syncService.checkLocalChanges();
+  }
+
+  protected syncChanges(): void {
+    this.syncService.synchronizeWithServer();
   }
 }
