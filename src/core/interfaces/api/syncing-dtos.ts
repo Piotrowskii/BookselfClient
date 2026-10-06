@@ -1,5 +1,6 @@
 import { FavouriteStatus } from "../../../database/entities/enums/favourite-status";
 import { MemberBookStatus } from "../../../database/entities/enums/member-book-status";
+import { IsbnBookDetailsDto } from "./isbn-book-details-dto";
 
 export interface SyncRequestDto {
   lastRowVersion: number;

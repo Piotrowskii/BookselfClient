@@ -1,13 +1,13 @@
 import { Component, output, signal, inject, computed, input } from '@angular/core';
 import { email, form, FormField, required } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText, IonSpinner} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { scanOutline, searchOutline, closeOutline, informationCircleOutline } from 'ionicons/icons';
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
-import { IsbnApiService, IsbnBookDetailsDto } from '../../../core/services/isbn-api-service';
+import { IsbnApiService } from '../../../core/services/isbn-api-service';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { IsbnBook } from '../../../database/entities/isbn-book.entity';
@@ -15,19 +15,24 @@ import { MemberBookRepository } from '../../../database/repositories/member-book
 import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
 import { FavouriteStatus } from '../../../database/entities/enums/favourite-status';
 import { BookCover } from '../../../shared/book-cover/book-cover';
+import { IsbnBookDetailsDto } from '../../../core/interfaces/api/isbn-book-details-dto';
+import { catchError, from, of, switchMap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 
 interface NewBookFormData {
   title: string,
   author: string,
   status: MemberBookStatus,
   isbn: string,
-  isbnData: IsbnBookDetailsDto | null
+  isbnData: IsbnBook | null
 } 
+
+type isbnBookSearchMessage = [string, 'primary' | 'warning' | 'danger'];
 
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField],
+  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField, IonText, IonSpinner],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
@@ -53,6 +58,7 @@ export class AddBookForm {
   protected isIsbnLinked = computed(() => {
     return this.bookForm.isbnData().value() !== null;
   });
+  protected isbnBookSearchMessage = signal<isbnBookSearchMessage | undefined>(['uuuuu cos wyjebalo', 'primary']);
 
   protected MemberBookStatus = MemberBookStatus;
 
@@ -87,21 +93,68 @@ export class AddBookForm {
   }
 
   protected fetchBookDetailsByIsbn(isbn: string) {
-    this.isbnApiService.getBookByIsbn(isbn).subscribe({
-      next: (bookData) => {
+    this.isbnBookSearchMessage.set(['Szukanie ksiązki w lokalnej bazie...', 'primary']);
 
-        this.bookForm.title().value.set(bookData.title);
-        
-
-        if (bookData.authors.length > 0) {
-          this.bookForm.author().value.set(bookData.authors.join(', '));
+    from(this.isbnApiService.getBookFromLocalDb(isbn)).pipe(
+      switchMap(localBook => {
+        if (localBook) {
+          return of(localBook);
         }
 
-        this.bookForm.isbnData().value.set(bookData);
+        this.isbnBookSearchMessage.set(['Szukanie ksiązki w bazie serwera...', 'primary']);
+
+        return this.isbnApiService.getBookFromServerDb(isbn).pipe(
+          switchMap(serverBook => {
+            if (serverBook) {
+              return of(serverBook);
+            }
+            
+            this.isbnBookSearchMessage.set(['Szukanie ksiązki w zewnętrznych bazach danych...', 'primary']);
+            return this.isbnApiService.getBookFromExternalApis(isbn);
+          }),
+          catchError(() => {
+            this.isbnBookSearchMessage.set(['Szukanie ksiązki w zewnętrznych bazach danych...', 'primary']);
+            return this.isbnApiService.getBookFromExternalApis(isbn);
+          })
+        );
+      })
+    ).subscribe({
+      next: (bookData: IsbnBook | IsbnBookDetailsDto) => { 
+        this.isbnBookSearchMessage.set(undefined);
+
+        let finalBook: IsbnBook;
+
+        if(bookData instanceof IsbnBook) finalBook = bookData;
+        else{
+          finalBook = IsbnBook.create({
+            isbn: bookData.isbn,
+            title: bookData.title,
+            description: bookData.description,
+            publisher: bookData.publisher,
+            yearPublished: bookData.yearPublished,
+            language: bookData.language,
+            coverUrl: bookData.coverUrl,
+            authors: bookData.authors,
+            bookSources: bookData.bookSources
+          })
+        }
+
+        this.bookForm.title().value.set(finalBook.title);
+        
+        if (finalBook.authors && finalBook.authors.length > 0) {
+          this.bookForm.author().value.set(finalBook.authors.join(', '));
+        }
+
+        this.bookForm.isbnData().value.set(finalBook);
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse | any) => {
         console.error('Błąd podczas pobierania danych książki:', err);
-        alert('Nie udało się znaleźć książki o podanym ISBN.');
+        
+        if (err instanceof HttpErrorResponse && err.status === 404) {
+          this.isbnBookSearchMessage.set(['Nie znaleziono tej książki', 'warning']);
+        } else {
+          this.isbnBookSearchMessage.set(['Wystąpił błąd podczas pobierania danych książki', 'danger']);
+        }
       },
     });
   }
@@ -131,18 +184,7 @@ export class AddBookForm {
     const isbnData = this.bookForm.isbnData().value();
 
     if (isbnData !== null) {
-      const newIsbnBook = IsbnBook.create({
-        isbn: isbnData.isbn,
-        title: isbnData.title,
-        description: isbnData.description,
-        publisher: isbnData.publisher,
-        yearPublished: isbnData.yearPublished,
-        language: isbnData.language,
-        coverUrl: isbnData.coverUrl,
-        authors: isbnData.authors
-      })
-
-      await this.isbnBookRepo.save(newIsbnBook);
+      await this.isbnBookRepo.save(isbnData);
     }
 
     const newMemberBook = MemberBook.create({

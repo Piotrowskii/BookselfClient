@@ -4,17 +4,8 @@ import { Observable, from, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { Environment } from '../../environments/environment.development';
 import { IsbnBookRepository } from '../../database/repositories/isbn-book-repository';
-
-export interface IsbnBookDetailsDto {
-  isbn: string;
-  title: string;
-  description: string | null;
-  publisher: string | null;
-  yearPublished: number | null;
-  language: string | null;
-  coverUrl: string | null;
-  authors: string[];
-}
+import { IsbnBook } from '../../database/entities/isbn-book.entity';
+import { IsbnBookDetailsDto } from '../interfaces/api/isbn-book-details-dto';
 
 @Injectable({
   providedIn: 'root',
@@ -31,4 +22,22 @@ export class IsbnApiService {
       }),
     );
   }
+
+  public async getBookFromLocalDb(isbn: string): Promise<IsbnBook | null>{
+    return await this.isbnRepository.findByIsbn(isbn);
+  }
+
+  public getBookFromServerDb(isbn: string): Observable<IsbnBookDetailsDto>{
+    return this.http.get<IsbnBookDetailsDto>(`${this.environment.apiUrl()}Books/local/${isbn}`);
+  }
+
+  public getBookFromExternalApis(isbn: string): Observable<IsbnBookDetailsDto>{
+    return this.http.get<IsbnBookDetailsDto>(`${this.environment.apiUrl()}Books/external/${isbn}`);
+  }
+
+  public checkForBookUpdates(isbn: string): Observable<IsbnBookDetailsDto>{
+    return this.http.get<IsbnBookDetailsDto>(`${this.environment.apiUrl()}Books/update/${isbn}`);
+  }
+
+
 }

@@ -76,32 +76,41 @@
           </div>
 
           <!-- Isbn -->
-          <ion-input
-            label="ISBN"
-            labelPlacement="floating"
-            placeholder="Wprowadź lub zeskanuj kod"
-            [formField]="bookForm.isbn"
-            [readonly]="isIsbnLinked()"
-            fill="solid"
-            shape="round"
-          >
-            
-            @if (!isIsbnLinked()) {
-              <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
-                <ion-icon slot="icon-only" name="search-outline"></ion-icon>
-              </ion-button>
-              <ion-button slot="end" fill="clear" (click)="scanBarcode()">
-                <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
-              </ion-button>
-            }
+          <div>
+            <ion-input
+              label="ISBN"
+              labelPlacement="floating"
+              placeholder="Wprowadź lub zeskanuj kod"
+              [formField]="bookForm.isbn"
+              [readonly]="isIsbnLinked()"
+              fill="solid"
+              shape="round"
+            >
+              
+              @if (!isIsbnLinked()) {
+                <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
+                  <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+                </ion-button>
+                <ion-button slot="end" fill="clear" (click)="scanBarcode()">
+                  <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+                </ion-button>
+              }
 
-            @if (isIsbnLinked()) {
-              <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
-                <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-              </ion-button>
+              @if (isIsbnLinked()) {
+                <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
+                  <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+                </ion-button>
+              }
+          
+            </ion-input>
+
+            @if(isbnBookSearchMessage(); as msg){
+              <ion-text [color]="msg[1]">
+                <p>{{msg[0]}}</p>
+              </ion-text>
             }
-        
-          </ion-input>
+          </div>
+          
 
           <!-- Status -->
           <ion-select
