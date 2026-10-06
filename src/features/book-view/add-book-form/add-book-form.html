@@ -10,7 +10,7 @@
         <ion-title>Dodaj książkę</ion-title>
 
         <ion-buttons slot="end">
-          <ion-button color="primary" (click)="saveBook()" [disabled]="bookForm().invalid()">Zapisz</ion-button>
+          <ion-button color="primary" (click)="submitBookForm()" [disabled]="bookForm().invalid()">Zapisz</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -105,9 +105,14 @@
             </ion-input>
 
             @if(isbnBookSearchMessage(); as msg){
-              <ion-text [color]="msg[1]">
-                <p>{{msg[0]}}</p>
-              </ion-text>
+              <div class="flex flex-row items-center">
+                <ion-text [color]="msg.color">
+                  <p class="text-xs p-1">{{msg.message}}</p>
+                </ion-text>
+                @if(msg.showSpinner){
+                  <ion-spinner [color]="msg.color" class="size-4 ml-2" ></ion-spinner>
+                }
+              </div>
             }
           </div>
           
