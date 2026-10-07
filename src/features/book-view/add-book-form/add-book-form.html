@@ -10,7 +10,7 @@
         <ion-title>Dodaj książkę</ion-title>
 
         <ion-buttons slot="end">
-          <ion-button color="primary" (click)="submitBookForm()" [disabled]="bookForm().invalid()">Zapisz</ion-button>
+          <ion-button color="primary" (click)="submitBookForm()" [disabled]="bookForm().invalid() || bookForm().submitting()">Zapisz</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>

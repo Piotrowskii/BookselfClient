@@ -1,9 +1,9 @@
 import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
-import { IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge} from '@ionic/angular';
+import { IonContent, IonButton, IonIcon, IonList, IonItem, IonSelect, IonSelectOption, IonLabel, IonText, IonModal, IonBadge, IonPopover } from '@ionic/angular';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { MemberBookStatus, getMemberBookStatusColor, getMemberBookStatusIcon, getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { addIcons } from 'ionicons';
-import { chevronDownOutline, closeOutline, trashBinOutline } from 'ionicons/icons';
+import { chevronDownOutline, closeOutline, ellipsisVertical, trashBinOutline } from 'ionicons/icons';
 import { MemberBookRepository } from '../../../database/repositories/member-book-repository';
 import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, } from 'ionicons/icons';
 import { BookCover } from "../../../shared/book-cover/book-cover";
@@ -13,7 +13,7 @@ import { BookStatusBadge } from '../../../shared/book-status-badge/book-status-b
 @Component({
   selector: 'app-selected-book-modal',
   standalone: true,
-  imports: [IonContent, IonButton, IonIcon, IonList, IonItem, IonLabel, IonText, IonModal, BookCover, BookStatusBadge],
+  imports: [IonContent, IonButton, IonIcon, IonItem, IonLabel, IonText, IonModal, BookCover, BookStatusBadge, IonPopover],
   templateUrl: './selected-book-modal.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./selected-book-modal.css'],
@@ -32,7 +32,7 @@ export class SelectedBookModal {
   })
 
   constructor(){
-    addIcons({closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, trashBinOutline});
+    addIcons({closeOutline, chevronDownOutline, book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, trashBinOutline, ellipsisVertical});
   }
 
   onModalClose() {

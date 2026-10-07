@@ -8,7 +8,7 @@
 
     <!-- Cover, title, favourite and authors -->
     <ion-content>
-      <div class="p-4 pt-10 flex flex-col w-full">
+      <div class="p-3 pt-10 flex flex-col w-full">
         
         <div class="flex flex-row items-stretch gap-4 mb-4">
 
@@ -17,22 +17,46 @@
 
           <!-- Title, authors, status button -->
           <div class="flex flex-col items-start justify-start flex-1 min-w-0">
-            <ion-text color="primary" class="line-clamp-3">
-              <p class="text-xl font-bold">{{ book().bookTitle }}</p>
-            </ion-text>
-            <ion-text color="medium" class="line-clamp-3">
-              <p>{{ book().bookAuthors?.join(', ') || 'Nieznany autor' }}</p>
-            </ion-text>
+            <div class="block w-full">
+
+              <!-- Delete and update book popover -->
+              <ion-button class="float-right" fill="clear" color="medium" id="selected-book-modal-popover">
+                <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+              </ion-button>
+              <ion-popover trigger="selected-book-modal-popover">
+                <ng-template>
+                  <ion-content>
+                    <ion-item button lines="none" class="bottom-line" detail="false">
+                      <ion-label>Usuń</ion-label>
+                      <ion-icon slot="end" color="primary" name="trash-bin-outline"></ion-icon>
+                    </ion-item>
+                    <!-- TODO: close this with modal closure -->
+                    @if (book().isbnBook) {
+                      <ion-item button  lines="none" detail="false">
+                        <ion-label>Data dodania</ion-label>
+                        <ion-icon slot="end" color="primary" name="ellipsis-vertical"></ion-icon>
+                      </ion-item>
+                    }
+                  </ion-content>
+                </ng-template>
+              </ion-popover>
+
+              <!-- Book title -->
+              <ion-text color="primary" class="line-clamp-3">
+              <p class="text-lg font-bold">{{ book().bookTitle }}</p>
+              </ion-text>
+
+              <!-- Authors -->
+              <ion-text color="medium" class="line-clamp-2">
+                <p>{{ book().bookAuthors?.join(', ') || 'Nieznany autor' }}</p>
+              </ion-text>
+            </div>
+            
 
 
             <!-- Status badge and remove button -->
             <div class="flex flex-row mt-auto justify-between w-full flex-wrap items-center gap-2">
               <shared-book-status-badge [book]="book()" (onStatusChange)="onStatusChange($event)" class="flex-1"></shared-book-status-badge>
-              <div class="shrink-0">
-                <ion-button shape="round" color="danger" (click)="onDelete()">
-                  <ion-icon slot="icon-only" name="trash-bin-outline"></ion-icon>
-                </ion-button>
-              </div>
             </div>
             
           </div>

@@ -1,10 +1,12 @@
 import { FavouriteStatus } from "../../../database/entities/enums/favourite-status";
 import { MemberBookStatus } from "../../../database/entities/enums/member-book-status";
+import { BookSourceLanguage } from "../../enums/api/book-source-language";
 import { IsbnBookDetailsDto } from "./isbn-book-details-dto";
 
 export interface SyncRequestDto {
   lastRowVersion: number;
   changes: SyncPayloadDto;
+  preferredLanguage: BookSourceLanguage | null; 
 }
 
 export interface SyncResponseDto {

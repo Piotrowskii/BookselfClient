@@ -4,6 +4,7 @@ import { MemberUpdateDto } from '../interfaces/api/member-update-dto';
 import { HttpClient } from '@angular/common/http';
 import { MemberDto } from '../interfaces/api/member-dto';
 import { Observable } from 'rxjs';
+import { UserService } from './user-service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,9 +12,10 @@ import { Observable } from 'rxjs';
 export class MemberService {
   private environment = inject(Environment);
   private http = inject(HttpClient);
+  private userService = inject(UserService);
 
   public getMemberUrl(id: string): string {
-    return `${this.environment.apiUrl()}Members/${id}`;
+    return this.apiUrlWithPreferedLanguage(`Members/${id}`);
   }
 
   public getMemberProfileUrl(id: string): string {
@@ -33,5 +35,11 @@ export class MemberService {
 
   public updateMember(updateDto: MemberUpdateDto): Observable<MemberDto>{
     return this.http.put<MemberDto>(`${this.environment.apiUrl()}Members`,updateDto, { withCredentials: true } )
+  }
+
+  private apiUrlWithPreferedLanguage(url: string){
+    const preferedBookSource = this.userService.preferedBookSource();
+    const baseUrl = this.environment.apiUrl() + url;
+    return preferedBookSource !== undefined ? baseUrl + `?language=${preferedBookSource}` : baseUrl;
   }
 }
