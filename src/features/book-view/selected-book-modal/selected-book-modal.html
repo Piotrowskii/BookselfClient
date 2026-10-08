@@ -20,23 +20,30 @@
             <div class="block w-full">
 
               <!-- Delete and update book popover -->
-              <ion-button class="float-right" fill="clear" color="medium" id="selected-book-modal-popover">
+              <ion-button class="float-right" fill="clear" color="medium" (click)="openOptionsPopover($event)">
                 <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
               </ion-button>
-              <ion-popover trigger="selected-book-modal-popover">
+
+              <ion-popover #optionsPopover (didDismiss)="closeOptionsPopover()" [isOpen]="isOptionsPopoverOpen()" [event]="optionsPopoverEvent()" >
                 <ng-template>
                   <ion-content>
-                    <ion-item button lines="none" class="bottom-line" detail="false">
-                      <ion-label>Usuń</ion-label>
-                      <ion-icon slot="end" color="primary" name="trash-bin-outline"></ion-icon>
+
+                    <ion-item button lines="none" [disabled]="isUpdatingBookInfo()" (click)="updateBookInfo()" class="bottom-line" detail="false">
+                      @if (book().isbnBook) {
+                        <ion-label>Zaktualizuj informacje</ion-label>
+                        @if(isUpdatingBookInfo()){<ion-spinner slot="end" color="primary" class="size-6"></ion-spinner>}
+                        @else{<ion-icon slot="end" color="primary" name="cloud-download-outline" color="primary"></ion-icon>}
+                      }
+                      @else {
+                        <ion-label>Edytuj</ion-label>
+                        <ion-icon slot="end" color="primary" name="pencil" color="success"></ion-icon>
+                      }
                     </ion-item>
-                    <!-- TODO: close this with modal closure -->
-                    @if (book().isbnBook) {
-                      <ion-item button  lines="none" detail="false">
-                        <ion-label>Data dodania</ion-label>
-                        <ion-icon slot="end" color="primary" name="ellipsis-vertical"></ion-icon>
-                      </ion-item>
-                    }
+                    <ion-item button (click)="onDelete()" lines="none" detail="false">
+                      <ion-label color="danger">Usuń</ion-label>
+                      <ion-icon slot="end" color="primary" name="trash-outline" color="danger"></ion-icon>
+                    </ion-item>
+
                   </ion-content>
                 </ng-template>
               </ion-popover>

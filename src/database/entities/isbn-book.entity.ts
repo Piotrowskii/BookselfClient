@@ -2,6 +2,7 @@ import { Entity, PrimaryColumn, Column, OneToMany } from 'typeorm';
 import { MemberBook } from './member-book.entity';
 import { immerable } from 'immer';
 import { BookSource } from './enums/book-source';
+import { IsbnBookDetailsDto } from '../../core/interfaces/api/isbn-book-details-dto';
 
 type IsbnBookProps = {
   isbn: string;
@@ -13,6 +14,7 @@ type IsbnBookProps = {
   coverUrl: string | null;
   authors: string[];
   bookSources: BookSource[];
+  updatedAt: Date;
 };
 
 @Entity('IsbnBooks')
@@ -46,10 +48,13 @@ export class IsbnBook {
   @Column({type: 'simple-json', nullable: false, default: '[]',})
   bookSources!: BookSource[];
 
+  @Column({type: 'datetime', nullable: false})
+  updatedAt!: Date;
+
   @OneToMany(() => MemberBook, mb => mb.isbnBook)
   memberBooks!: MemberBook[];
 
-  static create(props: IsbnBookProps): IsbnBook{
+  static create(props: IsbnBookProps | IsbnBookDetailsDto): IsbnBook{
     const entity = new IsbnBook();
 
     entity.isbn = props.isbn;
@@ -62,6 +67,7 @@ export class IsbnBook {
     entity.authors = props.authors;
     entity.memberBooks = [];
     entity.bookSources = props.bookSources;
+    entity.updatedAt = props.updatedAt;
 
     return entity;
   }

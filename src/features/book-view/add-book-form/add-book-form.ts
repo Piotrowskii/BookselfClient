@@ -168,17 +168,7 @@ export class AddBookForm {
 
         if(bookData instanceof IsbnBook) finalBook = bookData;
         else{
-          finalBook = IsbnBook.create({
-            isbn: bookData.isbn,
-            title: bookData.title,
-            description: bookData.description,
-            publisher: bookData.publisher,
-            yearPublished: bookData.yearPublished,
-            language: bookData.language,
-            coverUrl: bookData.coverUrl,
-            authors: bookData.authors,
-            bookSources: bookData.bookSources
-          })
+          finalBook = IsbnBook.create(bookData);
         }
 
         this.bookForm.title().value.set(finalBook.title);
@@ -189,12 +179,16 @@ export class AddBookForm {
 
         this.bookForm.isbnData().value.set(finalBook);
       },
-      error: (err: HttpErrorResponse | any) => {
+      error: (err: HttpErrorResponse) => {
         console.error('Błąd podczas pobierania danych książki:', err);
         
-        if (err instanceof HttpErrorResponse && err.status === 404) {
+        if (err.status === 404) {
           this.isbnBookSearchMessage.set({message: 'Nie znaleziono tej książki', color: 'warning', showSpinner: false});
-        } else {
+        } 
+        else if(err.status === 429){
+          this.isbnBookSearchMessage.set({message: "Wysłano zbyt wiele zapytań. Odczekaj chwilę i spróbuj ponownie", color: 'warning', showSpinner: false});
+        }
+        else {
           this.isbnBookSearchMessage.set({message: 'Wystąpił błąd podczas pobierania danych książki', color: 'danger', showSpinner: false});
         }
       },

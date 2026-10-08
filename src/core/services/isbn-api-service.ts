@@ -37,8 +37,8 @@ export class IsbnApiService {
     return this.http.get<IsbnBookDetailsDto>(this.apiUrlWithPreferedLanguage(`Books/external/${isbn}`));
   }
 
-  public checkForBookUpdates(isbn: string): Observable<IsbnBookDetailsDto>{
-    return this.http.get<IsbnBookDetailsDto>(this.apiUrlWithPreferedLanguage(`Books/update/${isbn}`));
+  public checkForBookUpdates(isbn: string, updatedAt: Date): Observable<IsbnBookDetailsDto | null>{
+    return this.http.post<IsbnBookDetailsDto>(this.apiUrlWithPreferedLanguage(`Books/update/${isbn}`) + `&updatedAt=${updatedAt.toISOString()}`, null);
   }
 
   private apiUrlWithPreferedLanguage(url: string){

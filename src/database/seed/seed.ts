@@ -38,7 +38,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
   // 2. Create the ISBN Book
   const isbnBook = isbnBookRepo.create({
     isbn: "978-3-16-148410-0",
-    title: "d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d dd d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d  d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d d ",
+    title: "Mastering Entity Framework",
     description:
       "A comprehensive guide to Entity Framework, covering data modeling, migrations, LINQ, and performance optimization.",
     publisher: "TechPress Publishing",
@@ -46,7 +46,8 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     language: "English",
     coverUrl: "https://picsum.photos/200/300",
     authors: ["Jane Doe"],
-    bookSources: [BookSource.EIsbn, BookSource.PolishNationalLibrary]
+    bookSources: [BookSource.EIsbn, BookSource.PolishNationalLibrary],
+    updatedAt: now
   });
   await isbnBookRepo.save(isbnBook);
 

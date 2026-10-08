@@ -10,4 +10,5 @@ export interface IsbnBookDetailsDto {
   coverUrl: string | null;
   authors: string[];
   bookSources: BookSource[];
+  updatedAt: Date;
 }
