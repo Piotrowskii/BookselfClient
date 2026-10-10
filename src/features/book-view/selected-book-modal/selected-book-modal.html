@@ -8,7 +8,7 @@
 
     <!-- Cover, title, favourite and authors -->
     <ion-content>
-      <div class="p-4 pt-10 flex flex-col w-full">
+      <div class="p-3 pt-10 flex flex-col w-full">
         
         <div class="flex flex-row items-stretch gap-4 mb-4">
 
@@ -17,22 +17,53 @@
 
           <!-- Title, authors, status button -->
           <div class="flex flex-col items-start justify-start flex-1 min-w-0">
-            <ion-text color="primary" class="line-clamp-3">
-              <p class="text-xl font-bold">{{ book().bookTitle }}</p>
-            </ion-text>
-            <ion-text color="medium" class="line-clamp-3">
-              <p>{{ book().bookAuthors?.join(', ') || 'Nieznany autor' }}</p>
-            </ion-text>
+            <div class="block w-full">
+
+              <!-- Delete and update book popover -->
+              <ion-button class="float-right" fill="clear" color="medium" (click)="openOptionsPopover($event)">
+                <ion-icon slot="icon-only" name="ellipsis-vertical"></ion-icon>
+              </ion-button>
+
+              <ion-popover #optionsPopover (didDismiss)="closeOptionsPopover()" [isOpen]="isOptionsPopoverOpen()" [event]="optionsPopoverEvent()" >
+                <ng-template>
+                  <ion-content>
+
+                    <ion-item button lines="none" [disabled]="isUpdatingBookInfo()" (click)="book().isbnBook ? updateBookInfo() : openEditForm()" class="bottom-line" detail="false">
+                      @if (book().isbnBook) {
+                        <ion-label>Zaktualizuj informacje</ion-label>
+                        @if(isUpdatingBookInfo()){<ion-spinner slot="end" color="primary" class="size-6"></ion-spinner>}
+                        @else{<ion-icon slot="end" color="primary" name="cloud-download-outline" color="primary"></ion-icon>}
+                      }
+                      @else {
+                        <ion-label>Edytuj informacje</ion-label>
+                        <ion-icon slot="end" color="primary" name="pencil" color="success"></ion-icon>
+                      }
+                    </ion-item>
+                    <ion-item button (click)="onDelete()" lines="none" detail="false">
+                      <ion-label color="danger">Usuń</ion-label>
+                      <ion-icon slot="end" color="primary" name="trash-outline" color="danger"></ion-icon>
+                    </ion-item>
+
+                  </ion-content>
+                </ng-template>
+              </ion-popover>
+
+              <!-- Book title -->
+              <ion-text color="primary" class="line-clamp-3">
+              <p class="text-lg font-bold">{{ book().bookTitle }}</p>
+              </ion-text>
+
+              <!-- Authors -->
+              <ion-text color="medium" class="line-clamp-2">
+                <p>{{ book().bookAuthors?.join(', ') || 'Nieznany autor' }}</p>
+              </ion-text>
+            </div>
+            
 
 
             <!-- Status badge and remove button -->
             <div class="flex flex-row mt-auto justify-between w-full flex-wrap items-center gap-2">
               <shared-book-status-badge [book]="book()" (onStatusChange)="onStatusChange($event)" class="flex-1"></shared-book-status-badge>
-              <div class="shrink-0">
-                <ion-button shape="round" color="danger" (click)="onDelete()">
-                  <ion-icon slot="icon-only" name="trash-bin-outline"></ion-icon>
-                </ion-button>
-              </div>
             </div>
             
           </div>
@@ -80,3 +111,13 @@
     </ion-content>
   </ng-template>
 </ion-modal>
+
+@if(showEditForm()){
+  <ion-modal [isOpen]="showEditForm()" (didDismiss)="showEditForm.set(false)" class="edit-modal">
+    <ng-template>
+      <ion-content class="edit-ion-content">
+        <app-edit-member-book-form [book]="book()" (onClose)="showEditForm.set(false)" (onMemberBookEdited)="onDbChange.emit()"></app-edit-member-book-form>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+}

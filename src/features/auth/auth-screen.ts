@@ -13,6 +13,8 @@ import { LoginDto } from '../../core/interfaces/api/login-dto';
 import { RegisterDto } from '../../core/interfaces/api/register-dto';
 import { UserService } from '../../core/services/user-service';
 import { allCountries } from '../../../public/assets/country-list';
+import { IonInputHelpers } from '../../helpers/ion-input-helpers';
+import { MaskitoDirective } from '@maskito/angular';
 
 export interface LoginModel {
   email: string;
@@ -30,7 +32,7 @@ export interface RegisterModel {
 
 @Component({
   selector: 'app-auth-screen',
-  imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel, IonInputPasswordToggle],
+  imports: [ IonContent, IonItem, IonInput, IonButton, IonText, IonIcon, FormField, IonList, IonLabel, IonInputPasswordToggle, MaskitoDirective],
   templateUrl: './auth-screen.html',
   styleUrl: './auth-screen.css'
 })
@@ -102,6 +104,7 @@ export class AuthScreen {
     }
   });
 
+  protected InputHelpers = IonInputHelpers;
   protected countries = allCountries;
   protected detectedCountry = httpResource<CountryDto>(() => {
     if (!this.internet.hasInternetConnection()) return undefined;

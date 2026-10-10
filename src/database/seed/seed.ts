@@ -9,6 +9,7 @@ import { SyncStatus } from '../entities/enums/sync-status';
 import { MemberBookStatus } from '../entities/enums/member-book-status';
 import { v7 as uuidv7} from 'uuid';
 import { FavouriteStatus } from '../entities/enums/favourite-status';
+import { BookSource } from '../entities/enums/book-source';
 
 const generateGuidV7 = () => uuidv7();
 
@@ -45,6 +46,8 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     language: "English",
     coverUrl: "https://picsum.photos/200/300",
     authors: ["Jane Doe"],
+    bookSources: [BookSource.EIsbn, BookSource.PolishNationalLibrary],
+    updatedAt: now
   });
   await isbnBookRepo.save(isbnBook);
 

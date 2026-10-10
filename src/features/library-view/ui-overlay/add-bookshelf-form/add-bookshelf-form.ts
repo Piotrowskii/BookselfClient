@@ -5,6 +5,8 @@ import { IonCard, IonCardTitle, IonInput, IonItem, IonRange, IonText, IonCardCon
 import { Shelf } from '../../../../database/entities/shelf.entity';
 import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 import { ShelfRepository } from '../../../../database/repositories/shelf-repository';
+import { IonInputHelpers } from '../../../../helpers/ion-input-helpers';
+import { MaskitoDirective } from '@maskito/angular';
 
 export interface AddBookshelfModel {
   name: string;
@@ -14,7 +16,7 @@ export interface AddBookshelfModel {
 
 @Component({
   selector: 'library-ui-add-bookshelf-form',
-  imports: [IonCard, IonInput, FormField, IonButton, IonText, IonRange, IonCardTitle, IonCardContent, FormRoot],
+  imports: [IonCard, IonInput, FormField, IonButton, IonText, IonRange, IonCardTitle, IonCardContent, FormRoot, MaskitoDirective],
   templateUrl: './add-bookshelf-form.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './add-bookshelf-form.css',
@@ -50,6 +52,7 @@ export class AddBookshelfForm {
     }
   }) 
 
+  protected InputHelpers = IonInputHelpers;
   protected addForm = form(this.addBookshelfModel, (schemaPath) => {
     required(schemaPath.name, {message: "Nazwa jest wymagana"});
     required(schemaPath.bookWidth);

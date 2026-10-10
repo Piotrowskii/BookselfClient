@@ -18,4 +18,8 @@ export class IsbnBookRepository {
   public async save(isbnBook: IsbnBook): Promise<IsbnBook> {
     return await this.repository.save(isbnBook);
   }
+
+  public merge(entity: IsbnBook, updateData: Partial<IsbnBook>): IsbnBook{
+    return this.repository.merge(entity, updateData);
+  }
 }

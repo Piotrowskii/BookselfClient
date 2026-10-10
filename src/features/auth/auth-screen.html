@@ -33,8 +33,11 @@
           
             <ion-input
               labelPlacement="floating"
-              type="email"
+              type="text" 
+              inputmode="email"
               [formField]="loginForm.email"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
               fill="solid"
               shape="round"
             >
@@ -58,6 +61,8 @@
             labelPlacement="floating"
             type="password"
             [formField]="loginForm.password"
+            [maskito]="InputHelpers.noLeadingSpaceMask" 
+            [maskitoElement]="InputHelpers.maskPredicate"
             fill="solid"
             shape="round"
           >
@@ -84,6 +89,8 @@
             labelPlacement="floating"
             type="text"
             [formField]="registerForm.displayName"
+            [maskito]="InputHelpers.noLeadingSpaceMask" 
+            [maskitoElement]="InputHelpers.maskPredicate"
             fill="solid"
             shape="round"
           >
@@ -112,8 +119,11 @@
         <div class="flex flex-col">
           <ion-input
             labelPlacement="floating"
-            type="email"
+            type="text" 
+            inputmode="email"
             [formField]="registerForm.email"
+            [maskito]="InputHelpers.noLeadingSpaceMask" 
+            [maskitoElement]="InputHelpers.maskPredicate"
             fill="solid"
             shape="round"
           >
@@ -134,6 +144,8 @@
           labelPlacement="floating"
           type="password"
           [formField]="registerForm.password"
+          [maskito]="InputHelpers.noLeadingSpaceMask" 
+          [maskitoElement]="InputHelpers.maskPredicate"
           fill="solid"
           shape="round"
         >
@@ -167,6 +179,8 @@
             labelPlacement="floating"
             type="password"
             [formField]="registerForm.confirmPassword"
+            [maskito]="InputHelpers.noLeadingSpaceMask" 
+            [maskitoElement]="InputHelpers.maskPredicate"
             fill="solid"
             shape="round"
           >
@@ -192,6 +206,8 @@
             labelPlacement="floating"
             type="text"
             [formField]="registerForm.country"  
+            [maskito]="InputHelpers.noLeadingSpaceMask" 
+            [maskitoElement]="InputHelpers.maskPredicate"
             [readonly]="registerForm.selectedCountry().value() !== null"
             fill="solid"
             shape="round"
