@@ -39,6 +39,8 @@
               placeholder="Wprowadź tytuł"
               [formField]="bookForm.title"
               [disabled]="isIsbnLinked()"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
               fill="solid"
               shape="round"
             >
@@ -61,6 +63,8 @@
               placeholder="Wprowadź autora"
               [formField]="bookForm.author"
               [disabled]="isIsbnLinked()"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
               fill="solid"
               shape="round"
             >
@@ -83,6 +87,8 @@
               placeholder="Wprowadź lub zeskanuj kod"
               [formField]="bookForm.isbn"
               [readonly]="isIsbnLinked()"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
               fill="solid"
               shape="round"
             >

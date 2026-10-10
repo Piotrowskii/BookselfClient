@@ -14,6 +14,8 @@
               fill="solid" 
               shape="round" 
               [formField]="addForm.name"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
             >
               <div slot="label">Nazwa <ion-text color="danger">*</ion-text></div>
             </ion-input>

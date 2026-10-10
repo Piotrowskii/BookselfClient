@@ -25,10 +25,13 @@ export class ToastService {
     this.currentToast = toast;
     await toast.present();
   
-    if(awaitDismissing){
+    toast.onDidDismiss().then(() => {
       if (this.currentToast === toast) {
         this.currentToast = undefined;
       }
+    });
+
+    if(awaitDismissing){
       await toast.onDidDismiss();
     }
   }

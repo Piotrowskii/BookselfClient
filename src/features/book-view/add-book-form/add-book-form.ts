@@ -19,6 +19,8 @@ import { IsbnBookDetailsDto } from '../../../core/interfaces/api/isbn-book-detai
 import { catchError, from, of, switchMap } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '../../../core/services/toast-service';
+import { IonInputHelpers } from '../../../helpers/ion-input-helpers';
+import { MaskitoDirective } from '@maskito/angular';
 
 interface NewBookFormData {
   title: string,
@@ -37,7 +39,7 @@ type isbnBookSearchMessage = {
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField, IonText, IonSpinner],
+  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField, IonText, MaskitoDirective,IonSpinner],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
@@ -98,6 +100,7 @@ export class AddBookForm {
   });
   protected isbnBookSearchMessage = signal<isbnBookSearchMessage | undefined>(undefined);
 
+  protected InputHelpers = IonInputHelpers
   protected MemberBookStatus = MemberBookStatus;
 
   constructor(private toastCtrl: ToastController) {
