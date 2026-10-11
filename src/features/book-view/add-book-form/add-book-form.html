@@ -10,7 +10,7 @@
         <ion-title>Dodaj książkę</ion-title>
 
         <ion-buttons slot="end">
-          <ion-button color="primary" (click)="saveBook()" [disabled]="bookForm().invalid()">Zapisz</ion-button>
+          <ion-button color="primary" (click)="submitBookForm()" [disabled]="bookForm().invalid() || bookForm().submitting()">Zapisz</ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -39,6 +39,8 @@
               placeholder="Wprowadź tytuł"
               [formField]="bookForm.title"
               [disabled]="isIsbnLinked()"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
               fill="solid"
               shape="round"
             >
@@ -61,6 +63,8 @@
               placeholder="Wprowadź autora"
               [formField]="bookForm.author"
               [disabled]="isIsbnLinked()"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
               fill="solid"
               shape="round"
             >
@@ -76,32 +80,48 @@
           </div>
 
           <!-- Isbn -->
-          <ion-input
-            label="ISBN"
-            labelPlacement="floating"
-            placeholder="Wprowadź lub zeskanuj kod"
-            [formField]="bookForm.isbn"
-            [readonly]="isIsbnLinked()"
-            fill="solid"
-            shape="round"
-          >
-            
-            @if (!isIsbnLinked()) {
-              <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
-                <ion-icon slot="icon-only" name="search-outline"></ion-icon>
-              </ion-button>
-              <ion-button slot="end" fill="clear" (click)="scanBarcode()">
-                <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
-              </ion-button>
-            }
+          <div>
+            <ion-input
+              label="ISBN"
+              labelPlacement="floating"
+              placeholder="Wprowadź lub zeskanuj kod"
+              [formField]="bookForm.isbn"
+              [readonly]="isIsbnLinked()"
+              [maskito]="InputHelpers.noLeadingSpaceMask" 
+              [maskitoElement]="InputHelpers.maskPredicate"
+              fill="solid"
+              shape="round"
+            >
+              
+              @if (!isIsbnLinked()) {
+                <ion-button slot="end" fill="clear" (click)="checkIsbnManually()">
+                  <ion-icon slot="icon-only" name="search-outline"></ion-icon>
+                </ion-button>
+                <ion-button slot="end" fill="clear" (click)="scanBarcode()">
+                  <ion-icon slot="icon-only" name="scan-outline"></ion-icon>
+                </ion-button>
+              }
 
-            @if (isIsbnLinked()) {
-              <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
-                <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-              </ion-button>
+              @if (isIsbnLinked()) {
+                <ion-button slot="end" fill="clear" color="danger" (click)="removeIsbnLink()">
+                  <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+                </ion-button>
+              }
+          
+            </ion-input>
+
+            @if(isbnBookSearchMessage(); as msg){
+              <div class="flex flex-row items-center">
+                <ion-text [color]="msg.color">
+                  <p class="text-xs p-1">{{msg.message}}</p>
+                </ion-text>
+                @if(msg.showSpinner){
+                  <ion-spinner [color]="msg.color" class="size-4 ml-2" ></ion-spinner>
+                }
+              </div>
             }
-        
-          </ion-input>
+          </div>
+          
 
           <!-- Status -->
           <ion-select

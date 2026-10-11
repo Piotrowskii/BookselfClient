@@ -2,6 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, signal, ChangeDetectionStrategy, Des
 import { IonApp, IonRouterOutlet, Platform, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { App as CapApp } from '@capacitor/app';
+import { ToastService } from '../core/services/toast-service';
 
 @Component({
   selector: 'app-root',
@@ -14,8 +15,9 @@ import { App as CapApp } from '@capacitor/app';
 export class App {
   private ionRouterOutlet = viewChild.required<IonRouterOutlet>('ionRouterOutlet');
   private wantsToQuitApp = false;
+  private toastService = inject(ToastService);
 
-  constructor(private platform: Platform, private destroyRef: DestroyRef, private router: Router, private toastCtrl: ToastController){
+  constructor(private platform: Platform, private destroyRef: DestroyRef, private router: Router){
     let backButtonSub = this.platform.backButton.subscribeWithPriority(1, (processNextHandler) => {
       const routerOutlet = this.ionRouterOutlet();
 
@@ -45,18 +47,7 @@ export class App {
 
     this.wantsToQuitApp = true;
     
-    const toast = await this.toastCtrl.create({
-      message: 'Cofnij ponownie, aby zamknąć aplikację',
-      duration: 4000,
-      cssClass: 'ionic-toast',
-      position: 'bottom',
-      positionAnchor: 'bottom-nav-bar',
-      swipeGesture: 'vertical'
-    })
-
-    await toast.present();
-
-    await toast.onDidDismiss();
+    await this.toastService.showToast('Cofnij ponownie, aby zamknąć aplikację', true, 4000, true)
 
     this.wantsToQuitApp = false;
   }

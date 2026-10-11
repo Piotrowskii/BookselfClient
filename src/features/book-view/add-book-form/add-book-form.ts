@@ -1,13 +1,13 @@
 import { Component, output, signal, inject, computed, input } from '@angular/core';
-import { email, form, FormField, required } from '@angular/forms/signals';
+import { email, form, FormField, FormRoot, required, submit } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText} from '@ionic/angular';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText, IonSpinner, ToastController} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { getMemberBookStatusLabel } from '../../../database/entities/enums/member-book-status';
 import { scanOutline, searchOutline, closeOutline, informationCircleOutline } from 'ionicons/icons';
 import { BarcodeScanner, BarcodeFormat } from '@capacitor-mlkit/barcode-scanning';
 import { MemberBookStatus } from '../../../database/entities/enums/member-book-status';
-import { IsbnApiService, IsbnBookDetailsDto } from '../../../core/services/isbn-api-service';
+import { IsbnApiService } from '../../../core/services/isbn-api-service';
 import { BookPlaceholder } from '../../../shared/book-placeholder/book-placeholder';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { IsbnBook } from '../../../database/entities/isbn-book.entity';
@@ -15,19 +15,31 @@ import { MemberBookRepository } from '../../../database/repositories/member-book
 import { IsbnBookRepository } from '../../../database/repositories/isbn-book-repository';
 import { FavouriteStatus } from '../../../database/entities/enums/favourite-status';
 import { BookCover } from '../../../shared/book-cover/book-cover';
+import { IsbnBookDetailsDto } from '../../../core/interfaces/api/isbn-book-details-dto';
+import { catchError, from, of, switchMap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ToastService } from '../../../core/services/toast-service';
+import { IonInputHelpers } from '../../../helpers/ion-input-helpers';
+import { MaskitoDirective } from '@maskito/angular';
 
 interface NewBookFormData {
   title: string,
   author: string,
   status: MemberBookStatus,
   isbn: string,
-  isbnData: IsbnBookDetailsDto | null
+  isbnData: IsbnBook | null
 } 
+
+type isbnBookSearchMessage = {
+  message: string,
+  color: 'primary' | 'danger' | 'warning',
+  showSpinner: boolean
+}
 
 @Component({
   selector: 'app-add-book-form',
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField],
+  imports: [IonHeader, IonToolbar, IonTitle, BookCover, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonText, IonList, IonIcon, FormsModule, IonTextarea, IonModal, FormField, IonText, MaskitoDirective,IonSpinner],
   templateUrl: './add-book-form.html',
 })
 export class AddBookForm {
@@ -36,6 +48,7 @@ export class AddBookForm {
   public isOpen = input.required<boolean>();
 
   private isbnApiService = inject(IsbnApiService);
+  private toastService = inject(ToastService);
   private memberBookRepo = inject(MemberBookRepository);
   private isbnBookRepo = inject(IsbnBookRepository);
   private newBookModel = signal<NewBookFormData>({
@@ -49,19 +62,57 @@ export class AddBookForm {
   protected bookForm = form(this.newBookModel, (schemaPath) => {
     required(schemaPath.title, { message: 'Tytuł jest wymagany' });
     required(schemaPath.author, { message: 'Autor jest wymagany' });
+  },{
+    submission: {
+      action: async (bookForm) => {
+        const form = bookForm().value();
+        const isbnData = this.bookForm.isbnData().value();
+
+        if (isbnData !== null) {
+          if(await this.memberBookRepo.alreadyExistsByIsbn(isbnData.isbn)){
+            await this.toastService.showToast("Ta książka jest już na Twojej liście");
+            return;
+          }
+          await this.isbnBookRepo.save(isbnData);
+        }
+
+        if(await this.memberBookRepo.alreadyExistsByTitle(this.bookForm.title().value().trim())){
+          await this.toastService.showToast("Książka o tym tytule jest już w Twojej liście");
+          return;
+        }
+
+        const newMemberBook = MemberBook.create({
+          favouriteStatus: FavouriteStatus.None,
+          title: isbnData?.title ?? this.bookForm.title().value().trim(),
+          authors: isbnData?.authors ?? [this.bookForm.author().value().trim()],
+          bookStatus: this.bookForm.status().value(),
+          isbn: isbnData?.isbn ?? null,
+        });
+
+        await this.memberBookRepo.save(newMemberBook);
+        this.dbChange.emit();
+        this.closeForm.emit();
+      }
+    }
   });
   protected isIsbnLinked = computed(() => {
     return this.bookForm.isbnData().value() !== null;
   });
+  protected isbnBookSearchMessage = signal<isbnBookSearchMessage | undefined>(undefined);
 
+  protected InputHelpers = IonInputHelpers
   protected MemberBookStatus = MemberBookStatus;
 
-  constructor() {
+  constructor(private toastCtrl: ToastController) {
     addIcons({ scanOutline, searchOutline, closeOutline, informationCircleOutline });
   }
 
   protected cancel() {
     this.closeForm.emit();
+  }
+
+  protected submitBookForm(){
+    submit(this.bookForm)
   }
 
   protected async scanBarcode() {
@@ -87,21 +138,62 @@ export class AddBookForm {
   }
 
   protected fetchBookDetailsByIsbn(isbn: string) {
-    this.isbnApiService.getBookByIsbn(isbn).subscribe({
-      next: (bookData) => {
+    this.isbnBookSearchMessage.set({message: 'Szukanie ksiązki w lokalnej bazie...', color: 'primary', showSpinner: true});
 
-        this.bookForm.title().value.set(bookData.title);
-        
-
-        if (bookData.authors.length > 0) {
-          this.bookForm.author().value.set(bookData.authors.join(', '));
+    from(this.isbnApiService.getBookFromLocalDb(isbn)).pipe(
+      switchMap(localBook => {
+        if (localBook) {
+          return of(localBook);
         }
 
-        this.bookForm.isbnData().value.set(bookData);
+        this.isbnBookSearchMessage.set({message: 'Szukanie ksiązki w bazie serwera...', color: 'primary', showSpinner: true});
+
+        return this.isbnApiService.getBookFromServerDb(isbn).pipe(
+          switchMap(serverBook => {
+            if (serverBook) {
+              return of(serverBook);
+            }
+            
+            this.isbnBookSearchMessage.set({message: 'Szukanie ksiązki w zewnętrznych bazach danych...', color: 'primary', showSpinner: true});
+            return this.isbnApiService.getBookFromExternalApis(isbn);
+          }),
+          catchError(() => {
+            this.isbnBookSearchMessage.set({message: 'Szukanie ksiązki w zewnętrznych bazach danych...', color: 'primary', showSpinner: true});
+            return this.isbnApiService.getBookFromExternalApis(isbn);
+          })
+        );
+      })
+    ).subscribe({
+      next: (bookData: IsbnBook | IsbnBookDetailsDto) => { 
+        this.isbnBookSearchMessage.set(undefined);
+
+        let finalBook: IsbnBook;
+
+        if(bookData instanceof IsbnBook) finalBook = bookData;
+        else{
+          finalBook = IsbnBook.create(bookData);
+        }
+
+        this.bookForm.title().value.set(finalBook.title);
+        
+        if (finalBook.authors && finalBook.authors.length > 0) {
+          this.bookForm.author().value.set(finalBook.authors.join(', '));
+        }
+
+        this.bookForm.isbnData().value.set(finalBook);
       },
-      error: (err) => {
+      error: (err: HttpErrorResponse) => {
         console.error('Błąd podczas pobierania danych książki:', err);
-        alert('Nie udało się znaleźć książki o podanym ISBN.');
+        
+        if (err.status === 404) {
+          this.isbnBookSearchMessage.set({message: 'Nie znaleziono tej książki', color: 'warning', showSpinner: false});
+        } 
+        else if(err.status === 429){
+          this.isbnBookSearchMessage.set({message: "Wysłano zbyt wiele zapytań. Odczekaj chwilę i spróbuj ponownie", color: 'warning', showSpinner: false});
+        }
+        else {
+          this.isbnBookSearchMessage.set({message: 'Wystąpił błąd podczas pobierania danych książki', color: 'danger', showSpinner: false});
+        }
       },
     });
   }
@@ -123,39 +215,6 @@ export class AddBookForm {
     });
 
     this.bookForm().reset();
-  }
-
-  protected async saveBook() {
-    if (this.bookForm().invalid()) return;
-
-    const isbnData = this.bookForm.isbnData().value();
-
-    if (isbnData !== null) {
-      const newIsbnBook = IsbnBook.create({
-        isbn: isbnData.isbn,
-        title: isbnData.title,
-        description: isbnData.description,
-        publisher: isbnData.publisher,
-        yearPublished: isbnData.yearPublished,
-        language: isbnData.language,
-        coverUrl: isbnData.coverUrl,
-        authors: isbnData.authors
-      })
-
-      await this.isbnBookRepo.save(newIsbnBook);
-    }
-
-    const newMemberBook = MemberBook.create({
-      favouriteStatus: FavouriteStatus.None,
-      title: isbnData?.title ?? this.bookForm.title().value().trim(),
-      authors: isbnData?.authors ?? [this.bookForm.author().value().trim()],
-      bookStatus: this.bookForm.status().value(),
-      isbn: isbnData?.isbn ?? null,
-    });
-
-    await this.memberBookRepo.save(newMemberBook);
-    this.dbChange.emit();
-    this.closeForm.emit();
   }
 
   getMemberBookStatusLabel(status: MemberBookStatus): string {

@@ -8,12 +8,14 @@ import { LoginDto } from '../interfaces/api/login-dto';
 import { RegisterDto } from '../interfaces/api/register-dto';
 import { UserDto } from '../interfaces/api/user-dto';
 import { RefreshTokenDto } from '../interfaces/api/refresh-token-dto';
+import { BookSourceLanguage } from '../enums/api/book-source-language';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
   public currentUser = signal<UserDto | null>(null);
+  public preferedBookSource = signal<BookSourceLanguage | undefined>(BookSourceLanguage.Polish);
 
   private http = inject(HttpClient);
   private environment = inject(Environment);

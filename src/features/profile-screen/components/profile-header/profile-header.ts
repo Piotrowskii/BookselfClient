@@ -14,6 +14,8 @@ import { SyncService } from '../../../../core/services/sync-service';
 import { allCountries } from '../../../../../public/assets/country-list';
 import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
 import { firstValueFrom } from 'rxjs';
+import { IonInputHelpers } from '../../../../helpers/ion-input-helpers';
+import { MaskitoDirective } from '@maskito/angular';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -46,7 +48,8 @@ export class ProfileHeader {
     description: '',
     country: '',
   });
-
+  
+  protected InputHelpers = IonInputHelpers;
   protected editForm = form(this.editModel, (schemaPath) => {
     required(schemaPath.displayName, { message: 'Nazwa użytkownika jest wymagana' });
 

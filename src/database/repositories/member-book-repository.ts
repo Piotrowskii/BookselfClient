@@ -81,4 +81,12 @@ export class MemberBookRepository {
       })
     .getMany();
   }
+
+  alreadyExistsByIsbn(isbn: string): Promise<boolean>{
+    return this.repository.existsBy({isbn});
+  }
+
+  alreadyExistsByTitle(title: string): Promise<boolean>{
+    return this.repository.existsBy({title: title.toLowerCase()});
+  }
 }

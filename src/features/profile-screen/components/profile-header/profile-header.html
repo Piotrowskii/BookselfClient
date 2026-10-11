@@ -74,7 +74,7 @@
               </div>
 
               <div class="flex flex-col w-full">
-                <ion-input label="Nazwa użytkownika" labelPlacement="stacked" type="text" fill="solid" shape="round" [formField]="editForm.displayName"></ion-input>
+                <ion-input label="Nazwa użytkownika" labelPlacement="stacked" type="text" fill="solid" shape="round" [formField]="editForm.displayName" [maskito]="InputHelpers.noLeadingSpaceMask" [maskitoElement]="InputHelpers.maskPredicate"></ion-input>
                 
 
                 @if (editForm.displayName().invalid() && editForm.displayName().dirty()) {
@@ -107,7 +107,7 @@
 
           <!-- Countries -->
           
-            <ion-input label="Kraj" labelPlacement="stacked" type="text" fill="solid" shape="round"  [formField]="editForm.country" [readonly]="selectedCountry() !== null">
+            <ion-input label="Kraj" labelPlacement="stacked" type="text" fill="solid" shape="round"  [formField]="editForm.country" [maskito]="InputHelpers.noLeadingSpaceMask" [maskitoElement]="InputHelpers.maskPredicate" [readonly]="selectedCountry() !== null">
               @if (selectedCountry(); as country) {
                 <div slot="start" class="flex items-center mr-2 pt-1">
                   <img [src]="'/assets/flags/' + country.code.toUpperCase() + '.svg'" class="w-6 h-4 object-cover rounded-sm shadow-sm" [alt]="country.name"/>
@@ -134,7 +134,7 @@
           }
 
           <!-- Description -->
-          <ion-textarea label="Opis" fill="solid" shape="round"  labelPlacement="stacked" [maxlength]="300" placeholder="Napisz coś ciekawego o sobie..." [formField]="editForm.description" [autoGrow]="true"></ion-textarea>
+          <ion-textarea label="Opis" fill="solid" shape="round"  labelPlacement="stacked" [maxlength]="300" placeholder="Napisz coś ciekawego o sobie..." [formField]="editForm.description" [autoGrow]="true" [maskito]="InputHelpers.noLeadingSpaceMask" [maskitoElement]="InputHelpers.maskPredicate"></ion-textarea>
           
 
           <!-- Saving eror message -->

@@ -16,6 +16,7 @@ export interface MemberProfileDto {
 export interface BookProfileSummaryDto {
   id: string; 
   title: string;
+  isbn: string | null;
   authors: string[];
   coverUrl: string | null;
   addedAt: string;

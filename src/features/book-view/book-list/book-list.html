@@ -67,15 +67,15 @@
           
           <!-- Books -->
           @for(book of group.books; track book.id){
-            <ion-item button (click)="goToBookDetails(book)" detail="true" class="overflow-visible bottom-line">
+            <ion-item button (click)="goToBookDetails(book)" detail="true" class="bottom-line">
 
               <!-- Cover With favourite Icon -->
-              <shared-book-cover [url]="book.isbnBook?.coverUrl" [showTopLeftFavouriteStatus]="true" [favouriteStatus]="book.favouriteStatus" class="w-1/5 py-2"></shared-book-cover>
+              <shared-book-cover slot="start" [url]="book.isbnBook?.coverUrl" [showTopLeftFavouriteStatus]="true" [favouriteStatus]="book.favouriteStatus" class="w-1/5 py-2 shrink-0"></shared-book-cover>
 
               <!-- Title, status and authors -->
-              <ion-label class="ion-text-wrap py-4 px-2">
-                <h2 class="text-base font-bold">{{ book.bookTitle }}</h2>
-                <p class="text-sm text-gray-400 mt-1">
+              <ion-label class="py-4 px-2">
+                <h2 class="text-base font-bold truncate">{{ book.bookTitle }}</h2>
+                <p class="text-sm text-gray-400 mt-1 truncate">
                   {{ book.bookAuthors?.join(', ') || 'Nieznany autor' }}
                 </p>
 

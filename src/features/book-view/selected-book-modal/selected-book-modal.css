@@ -1,3 +1,15 @@
 ion-item{
  --background: var(--ion-background-color-step-50);
 }
+
+.edit-modal{
+  --width: 85dvw;
+  --height: fit-content;
+  --background: transparent;
+  --border-width: 0;
+}
+
+.edit-ion-content{
+  --background: transparent;
+  --border: none;
+}
