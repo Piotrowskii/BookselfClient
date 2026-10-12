@@ -10,11 +10,13 @@ import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
 import { MemberService } from '../../../../core/services/member-service';
+import { SyncService } from '../../../../core/services/sync-service';
 import { allCountries } from '../../../../../public/assets/country-list';
 import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
 import { firstValueFrom } from 'rxjs';
 import { IonInputHelpers } from '../../../../helpers/ion-input-helpers';
 import { MaskitoDirective } from '@maskito/angular';
+import { SyncRepository } from '../../../../database/repositories/sync-repository';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -24,7 +26,6 @@ interface MemberUpdateModel {
 
 @Component({
   selector: 'app-profile-header',
-  standalone: true,
   imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent, FormRoot, IonSpinner, MaskitoDirective],
   templateUrl: './profile-header.html'
 })
@@ -35,6 +36,8 @@ export class ProfileHeader {
   private environment = inject(Environment);
   private userService = inject(UserService);
   private memberService = inject(MemberService);
+  private syncService = inject(SyncService);
+  private syncRepository = inject(SyncRepository);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
@@ -223,5 +226,15 @@ export class ProfileHeader {
   protected clearCountrySelection(): void {
     this.editForm.country().value.set('');
     this.selectedCountry.set(null);
+  }
+
+  protected async checkChanges(): Promise<void> {
+    this.syncService.checkForUnsyncedChanges();
+    console.log(await this.syncRepository.getUnsyncedRecords());
+    console.log(await this.syncRepository.getSyncInfo());
+  }
+
+  protected syncChanges(): void {
+    this.syncService.synchronizeWithServer();
   }
 }

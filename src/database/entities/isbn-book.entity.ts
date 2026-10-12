@@ -71,4 +71,9 @@ export class IsbnBook {
 
     return entity;
   }
+  
+  static createFromSyncDto(dto: IsbnBookDetailsDto): IsbnBook {
+    return this.create(dto);
+  }
+
 }

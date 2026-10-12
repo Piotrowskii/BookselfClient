@@ -4,6 +4,7 @@ import { SyncEntity } from './abstractions/sync-entity';
 import { immerable } from 'immer';
 import { v7 as uuidv7} from 'uuid';
 import { SyncStatus } from './enums/sync-status';
+import { BookshelfSyncDto } from '../../core/interfaces/api/syncing-dtos';
 
 type BookshelfProps = {
   name: string;
@@ -39,6 +40,22 @@ export class Bookshelf extends SyncEntity{
     entity.name = props.name;
     entity.order = props.order;
     entity.bookWidth = props.bookWidth;
+
+    return entity;
+  }
+
+  static createFromSyncDto(dto: BookshelfSyncDto): Bookshelf{
+    const entity = new Bookshelf();
+
+    entity.id = dto.id;
+    entity.updatedAt = new Date(dto.updatedAt);
+    entity.deletedAt = dto.deletedAt ? new Date(dto.deletedAt) : null;
+    entity.syncStatus = SyncStatus.Synced;
+
+    entity.shelves = [];
+    entity.name = dto.name;
+    entity.order = dto.order;
+    entity.bookWidth = dto.bookWidth;
 
     return entity;
   }

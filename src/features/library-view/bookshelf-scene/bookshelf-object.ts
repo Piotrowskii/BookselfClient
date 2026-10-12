@@ -51,7 +51,7 @@ import { SimpleBookshelfTop } from "../../../3d-assets/bookshelfs/simple-bookshe
         </assets-simple-bookshelf-bottom>
       </ngt-group>
 
-      @for (shelf of bookshelf().shelves; track shelf.id; let i = $index) {
+      @for (shelf of sortedShelves(); track shelf.id; let i = $index) {
         <library-shelf-object 
           [position]="{x: 0, y: i * PARAMS.SHELF_SPACING, z: -PARAMS.SHELF_DEPTH_GAP}"
           [shelf]="shelf"
@@ -78,6 +78,9 @@ export class BookshelfObject {
 
   protected shelfWidth = computed(() => {
     return this.PARAMS.getShelfWidth(this.bookshelf().bookWidth);
+  });
+  protected sortedShelves = computed(() => {
+    return [...this.bookshelf().shelves].sort((a,b) => a.order - b.order);     
   });
 
   protected get leftPosition(): Position3D {

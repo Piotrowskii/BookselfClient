@@ -91,12 +91,12 @@ export class BookshelfService {
   async onIonViewWillEnter(){
     this.viewMode.set(ViewMode.View);
     this.unselectObject();
-    await this.fixBookOrdering();
+    await this.fixShelfBookOrdering();
+    this.availableBookshelves.reload();
     this.selectedBookshelf.reload();
   }
 
-  //For fixing shelfBook order when memberBooks are deleted
-  private async fixBookOrdering(){
+  public async fixShelfBookOrdering(){
     const badShelves = await this.shelfRepo.getAllWithWrongBookOrder();
     const booksToUpdate: ShelfBook[] = [];
 
