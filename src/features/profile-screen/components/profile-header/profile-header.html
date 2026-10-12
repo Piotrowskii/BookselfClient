@@ -30,16 +30,9 @@
 
     <!-- Sync bar -->
     <div class="w-full mt-6 flex flex-col gap-3">
-      @if (hasUnsyncedChanges()) {
-        <div class="bg-warning/20 border-l-4 border-warning p-3 rounded-md flex items-center gap-2" style="background: rgba(var(--ion-color-warning-rgb), 0.15); border-left-color: var(--ion-color-warning);">
-          <ion-icon name="warning-outline" color="warning" class="text-xl"></ion-icon>
-          <span class="text-sm font-medium" style="color: var(--ion-color-warning-shade);">Masz zmiany oczekujące na synchronizację!</span>
-        </div>
-      }
-
       <div class="flex gap-2">
         <ion-button expand="block" fill="outline" class="flex-1" (click)="checkChanges()">Sprawdź zmiany</ion-button>
-        <ion-button expand="block" class="flex-1" (click)="syncChanges()" [disabled]="!hasUnsyncedChanges()">Synchronizuj</ion-button>
+        <ion-button expand="block" class="flex-1" (click)="syncChanges()">Synchronizuj</ion-button>
       </div>
     </div>
   }

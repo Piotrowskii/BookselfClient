@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AppDataSource, sqliteConnection } from '../../database/datasources/AppDataSource';
 import { Capacitor } from '@capacitor/core';
 import { seedDatabaseAsync } from '../../database/seed/seed';
+import { SyncInfo } from '../../database/entities/sync-info.entity';
 
 @Injectable({
   providedIn: 'root',
@@ -32,6 +33,23 @@ export class DatabaseService {
 
     if (Capacitor.getPlatform() === 'web') {
       await sqliteConnection.saveToStore('bookself_db');
+    }
+
+    await this.initializeSyncInfoTable();
+  }
+
+  async initializeSyncInfoTable(){
+    const syncInfoRepo = this.dataSource.getRepository(SyncInfo);
+
+    const row = await syncInfoRepo.findOne({ where: {id: 1} });
+    if(row === null){
+      const newRow = SyncInfo.create({
+        id: 1,
+        hasPendingChanges: false,
+        lastSyncAt: null,
+        lastRowVersion: 0
+      });
+      await syncInfoRepo.save(newRow);
     }
   }
 

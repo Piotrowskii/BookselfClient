@@ -15,6 +15,7 @@ import { immerable } from 'immer';
 import { v7 as uuidv7} from 'uuid';
 import { SyncStatus } from './enums/sync-status';
 import { FavouriteStatus } from './enums/favourite-status';
+import { MemberBookSyncDto } from '../../core/interfaces/api/syncing-dtos';
 
 type MemberBookProps = {
   favouriteStatus: FavouriteStatus;
@@ -68,6 +69,25 @@ export class MemberBook extends SyncEntity{
     entity.bookStatus = props.bookStatus;
     entity.addedAt = new Date();
     entity.isbn = props.isbn;
+
+    return entity;
+  }
+
+  static createFromSyncDto(dto: MemberBookSyncDto): MemberBook {
+    const entity = new MemberBook();
+
+    entity.id = dto.id;
+    entity.updatedAt = new Date(dto.updatedAt);
+    entity.deletedAt = dto.deletedAt ? new Date(dto.deletedAt) : null;
+    entity.syncStatus = SyncStatus.Synced; 
+
+    entity.shelfBooks = [];
+    entity.favouriteStatus = dto.favouriteStatus;
+    entity.title = dto.title;
+    entity.authors = dto.authors;
+    entity.bookStatus = dto.bookStatus;
+    entity.addedAt = new Date(dto.addedAt);
+    entity.isbn = dto.isbn;
 
     return entity;
   }

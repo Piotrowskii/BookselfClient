@@ -16,6 +16,7 @@ import { MemberPictureComponent } from '../../../../shared/member-picture/member
 import { firstValueFrom } from 'rxjs';
 import { IonInputHelpers } from '../../../../helpers/ion-input-helpers';
 import { MaskitoDirective } from '@maskito/angular';
+import { SyncRepository } from '../../../../database/repositories/sync-repository';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -25,7 +26,7 @@ interface MemberUpdateModel {
 
 @Component({
   selector: 'app-profile-header',
-  imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent, FormRoot, IonSpinner],
+  imports: [IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, FormField, IonText, MemberPictureComponent, FormRoot, IonSpinner, MaskitoDirective],
   templateUrl: './profile-header.html'
 })
 export class ProfileHeader {
@@ -36,12 +37,11 @@ export class ProfileHeader {
   private userService = inject(UserService);
   private memberService = inject(MemberService);
   private syncService = inject(SyncService);
+  private syncRepository = inject(SyncRepository);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
   protected formSavingError = signal<string | undefined>(undefined);
-
-  protected hasUnsyncedChanges = this.syncService.hasUnsyncedChanges
 
   protected editModel = signal<MemberUpdateModel>({
     displayName: '',
@@ -228,8 +228,10 @@ export class ProfileHeader {
     this.selectedCountry.set(null);
   }
 
-  protected checkChanges(): void {
-    this.syncService.checkLocalChanges();
+  protected async checkChanges(): Promise<void> {
+    this.syncService.checkForUnsyncedChanges();
+    console.log(await this.syncRepository.getUnsyncedRecords());
+    console.log(await this.syncRepository.getSyncInfo());
   }
 
   protected syncChanges(): void {

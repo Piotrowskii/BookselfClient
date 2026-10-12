@@ -15,7 +15,7 @@ export class SyncService {
 
   public hasUnsyncedChanges = signal<boolean>(false);
 
-  public async checkLocalChanges(): Promise<void> {
+  public async checkForUnsyncedChanges(): Promise<void> {
     const totalChanges = await this.syncRepo.countUnsyncedRecords();
     this.hasUnsyncedChanges.set(totalChanges > 0);
   }
@@ -27,10 +27,9 @@ export class SyncService {
       return; 
     }
 
-    const lastRowVersion = await this.syncRepo.getLastRowVersion();
+    const lastRowVersion = (await this.syncRepo.getSyncInfo()).lastRowVersion;
     const rawRecords = await this.syncRepo.getUnsyncedRecords();
 
-    // Mapowanie bez użycia typu 'any'
     const changes: SyncPayloadDto = {
       memberBooks: rawRecords.memberBooks.map((book): MemberBookSyncDto => ({
         id: book.id,
@@ -71,7 +70,11 @@ export class SyncService {
       }))
     };
 
-    const request: SyncRequestDto = { lastRowVersion, changes };
+    const request: SyncRequestDto = {
+      lastRowVersion: lastRowVersion,
+      changes: changes,
+      preferredLanguage: this.userService.preferedBookSource() ?? null
+    }
 
     try {
       const response = await firstValueFrom(
@@ -80,7 +83,7 @@ export class SyncService {
 
       await this.syncRepo.processSyncUpdates(response.updates);
       
-      await this.syncRepo.updateLastRowVersion(response.newRowVersion);
+      await this.syncRepo.updateSyncInfo(response.newRowVersion, new Date());
       
       this.hasUnsyncedChanges.set(false);
     } catch (error) {

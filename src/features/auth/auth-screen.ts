@@ -149,7 +149,6 @@ export class AuthScreen {
   }
 
   protected clearCountrySelection() {
-    console.log("clicking");
     this.registerForm.country().value.set('');
     this.registerForm.selectedCountry().value.set(null);
   }

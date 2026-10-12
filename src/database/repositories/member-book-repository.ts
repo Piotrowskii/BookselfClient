@@ -27,7 +27,15 @@ export class MemberBookRepository {
     });
 
     if(book){
-      await this.repository.softRemove(book);
+      const softRemovedBook = await this.repository.softRemove(book);
+
+      const shelfBookRepo = AppDataSource.getRepository(ShelfBook);
+      
+      if (softRemovedBook.shelfBooks && softRemovedBook.shelfBooks.length > 0) {
+        await shelfBookRepo.save(softRemovedBook.shelfBooks);
+      }
+      
+      await this.repository.save(softRemovedBook);
     }
   }
 

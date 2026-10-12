@@ -44,7 +44,7 @@ export const appConfig: ApplicationConfig = {
       }
 
       await db.initializeDatabase();
-      await db.seedDatabase();
+      // await db.seedDatabase();
     }),
   ],
 };

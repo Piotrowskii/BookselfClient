@@ -16,6 +16,8 @@ import { IsbnBookRepository } from '../../../database/repositories/isbn-book-rep
 import { IsbnBook } from '../../../database/entities/isbn-book.entity';
 import { InternetService } from '../../../core/services/internet-service';
 import { EditMemberBookForm } from '../edit-member-book-form/edit-member-book-form';
+import { ShelfRepository } from '../../../database/repositories/shelf-repository';
+import { BookshelfService } from '../../../core/services/bookshelf-service';
 
 @Component({
   selector: 'app-selected-book-modal',
@@ -36,6 +38,7 @@ export class SelectedBookModal {
   private memberBookRepo = inject(MemberBookRepository);
   private isbnBookRepo = inject(IsbnBookRepository);
   private internetService = inject(InternetService);
+  private bookshelfService = inject(BookshelfService);
   private isbnApiService = inject(IsbnApiService);
   private toastService = inject(ToastService);
 
@@ -84,6 +87,7 @@ export class SelectedBookModal {
     this.closeOptionsPopover(true);
     const book = this.book();
     await this.memberBookRepo.softRemoveWithShelfBooks(book.id);
+    await this.bookshelfService.fixShelfBookOrdering();
     this.onDbChange.emit();
     this.onClose.emit();
   }
