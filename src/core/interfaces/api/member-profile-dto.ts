@@ -1,4 +1,5 @@
 import { FriendConnectionStatus } from "../../enums/api/friend-connection-status";
+import { AchievementDto } from "./achievement-dto";
 
 export interface MemberProfileDto {
   memberId: string;
@@ -11,6 +12,7 @@ export interface MemberProfileDto {
   recentlyFavourited: BookProfileSummaryDto[];
   currentlyReading: BookProfileSummaryDto[];
   superFavourites: BookProfileSummaryDto[];
+  achievements: AchievementDto[];
 }
 
 export interface BookProfileSummaryDto {
