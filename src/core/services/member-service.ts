@@ -15,11 +15,11 @@ export class MemberService {
   private userService = inject(UserService);
 
   public getMemberUrl(id: string): string {
-    return this.apiUrlWithPreferedLanguage(`Members/${id}`);
+    return `${this.environment.apiUrl()}Members/${id}`;
   }
 
   public getMemberProfileUrl(id: string): string {
-    return `${this.environment.apiUrl()}Members/${id}/profile`;
+    return this.apiUrlWithPreferedLanguage(`Members/${id}/profile`);
   }
 
   public uploadPhoto(file: File): Observable<MemberDto> {
