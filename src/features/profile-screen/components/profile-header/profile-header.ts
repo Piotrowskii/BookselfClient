@@ -97,9 +97,12 @@ export class ProfileHeader {
         };
 
         this.memberService.updateMember(payload).subscribe({
-          next: (memberDto) => {
+          next: async (memberDto) => {
             this.isEditing.set(false);
             this.profileUpdated.emit(memberDto);
+            if(memberDto.id === this.userService.currentUser()?.id){
+              await this.userService.updateUserMemberInformation(memberDto);
+            }
           },
           error: (_) => this.formSavingError.set('Wystąpił błąd serwera. Spróbuj ponownie później'),
         });

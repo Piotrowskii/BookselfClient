@@ -1,7 +1,7 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { finalize, Observable, tap, throwError } from 'rxjs';
+import { finalize, firstValueFrom, Observable, tap, throwError } from 'rxjs';
 import { Environment } from '../../environments/environment.development';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import { LoginDto } from '../interfaces/api/login-dto';
@@ -9,17 +9,18 @@ import { RegisterDto } from '../interfaces/api/register-dto';
 import { UserDto } from '../interfaces/api/user-dto';
 import { RefreshTokenDto } from '../interfaces/api/refresh-token-dto';
 import { BookSourceLanguage } from '../enums/api/book-source-language';
+import { MemberDto } from '../interfaces/api/member-dto';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
   public currentUser = signal<UserDto | null>(null);
+  public currentMember = signal<MemberDto | null>(null);
   public preferedBookSource = signal<BookSourceLanguage | undefined>(BookSourceLanguage.Polish);
 
   private http = inject(HttpClient);
   private environment = inject(Environment);
-  private router = inject(Router);
 
   public async init(): Promise<void>{
     await this.loadUserFromStorage();
@@ -84,8 +85,23 @@ export class UserService {
     return this.currentUser()?.refreshToken ?? null;
   }
 
+  public async updateUserMemberInformation(information?: MemberDto){
+    const currentInfo = this.currentUser();
+    if(currentInfo === null) return;
+
+    try{
+      const updatedInfo = information ?? await firstValueFrom(this.http.get<MemberDto>(`${this.environment.apiUrl()}Members/${currentInfo.id}`));
+      this.currentMember.set(updatedInfo);
+      SecureStorage.set('current_member', JSON.stringify(updatedInfo));
+    }
+    catch(e){
+      console.error('Error updating info about loged in member', e);
+    }
+  }
+
   private async handleAuthSuccess(user: UserDto): Promise<void> {
     this.currentUser.set(user);
+    await this.updateUserMemberInformation();
     try {
       await SecureStorage.set('current_user', JSON.stringify(user));
     } catch (e) {
@@ -97,15 +113,18 @@ export class UserService {
     this.currentUser.set(null);
     try {
       await SecureStorage.remove('current_user');
+      await SecureStorage.remove('current_member');
     } catch (e) {}
   }
 
   private async loadUserFromStorage(): Promise<void> {
     try {
       const userJson = await SecureStorage.get('current_user');
+      const memberJson = await SecureStorage.get('current_member');
 
-      if (userJson) {
+      if (userJson && memberJson) {
         this.currentUser.set(JSON.parse(userJson as string));
+        this.currentMember.set(JSON.parse(memberJson as string));
       } else {
         await this.clearLocalSession();
       }
