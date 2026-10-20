@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserService } from '../../../core/services/user-service';
 import { IonButton, IonIcon } from '@ionic/angular';
@@ -15,6 +15,8 @@ import { SyncIcon } from '../../sync/sync-icon/sync-icon';
   styleUrl: './user-bar.css',
 })
 export class UserBar {
+  public onDbChange = output<void>();
+
   private router = inject(Router);
   protected userService = inject(UserService);
 

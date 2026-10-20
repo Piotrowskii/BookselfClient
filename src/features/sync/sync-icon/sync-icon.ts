@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, output } from '@angular/core';
 import { IonBadge, IonButton, IonIcon, IonRippleEffect } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cloudDownloadOutline, cloudOfflineOutline, cloudOutline, cloudUploadOutline, sync, syncOutline } from 'ionicons/icons';
@@ -6,16 +6,18 @@ import { SyncService } from '../../../core/services/sync-service';
 import { AppSyncStatus } from '../../../enums/sync/app-sync-status';
 
 @Component({
-  imports: [IonButton, IonIcon, IonBadge, IonRippleEffect],
+  imports: [IonIcon, IonRippleEffect],
   selector: 'app-sync-icon',
   styleUrl: './sync-icon.css',
   templateUrl: './sync-icon.html',
 })
 export class SyncIcon {
+  public onSync = output<void>();
+
   private syncService = inject(SyncService);
 
   protected status = this.syncService.appSyncStatus;
-
+  
   protected iconName = computed<string>(() => {
     switch (this.status()) {
       case AppSyncStatus.Offline:
@@ -62,10 +64,15 @@ export class SyncIcon {
 
   public async onSyncClick(): Promise<void> {
     const current = this.status();
+    if (current === AppSyncStatus.IsSynchronizing) {
+      return;
+    }
+
     if (current === AppSyncStatus.PendingUpload || current === AppSyncStatus.PendingDownload || current === AppSyncStatus.SyncFailed) {
       await this.syncService.synchronizeWithServer();
+      this.onSync.emit();
     } else if (current === AppSyncStatus.UpToDate) {
-      await this.syncService.refreshSyncState();
+      await this.syncService.manuallyRefreshSyncState();
     }
   }
 }

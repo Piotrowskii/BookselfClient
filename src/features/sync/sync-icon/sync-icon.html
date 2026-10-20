@@ -2,18 +2,17 @@
   type="button"
   (click)="onSyncClick()"
   [disabled]="isSpinning()"
-  class="relative ion-activatable rounded-full p-1.5 flex items-center justify-center focus:outline-none">
+  class="relative ion-activatable overflow-hidden rounded-lg! p-1! flex items-center justify-center">
   
   <ion-icon
     [name]="iconName()"
-    class="size-7 text-current"
+    class="size-6.5 text-current"
     [class.animate-spin]="isSpinning()">
   </ion-icon>
 
-  <!-- Status Dot -->
-  <span class="absolute top-1 right-1 flex size-2">
+  <span class="absolute top-0.5 right-0.5 flex size-2">
     <span
-      class=" rounded-full size-2 ring-2 ring-white dark:ring-neutral-900"
+      class="rounded-full size-2 ring-2 ring-white dark:ring-neutral-900"
       [class]="dotColorClass()">
     </span>
   </span>

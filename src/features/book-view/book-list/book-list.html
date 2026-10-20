@@ -1,7 +1,7 @@
 <div class="flex flex-col h-full">
 
   <div class="bg-(--ion-background-color-step-50) border-b-2 border-(--ion-background-color-step-100)">
-    <app-user-bar></app-user-bar>
+    <app-user-bar (onDbChange)="onDbChange()"></app-user-bar>
 
     <!-- Top bar -->
     <div class="grow-0 flex items-center gap-1 px-2">

@@ -27,8 +27,6 @@ type GroupedBooks = {
   styleUrls: ['./book-list.css'],
 })
 export class Booklist {
-  private memberBookRepo = inject(MemberBookRepository);
-  
   protected booksService = inject(BooksService);
 
   protected searchQuery = signal('');

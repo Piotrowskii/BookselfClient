@@ -8,6 +8,9 @@ import { SyncRequestDto, SyncResponseDto, SyncPayloadDto, MemberBookSyncDto, Boo
 import { Platform } from '@ionic/angular';
 import { AppSyncStatus } from '../../enums/sync/app-sync-status';
 import { InternetService } from './internet-service';
+import { SyncEventBus } from '../../database/subscribers/sync-subscriber';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ToastService } from './toast-service';
 
 @Injectable({ providedIn: 'root' })
 export class SyncService {
@@ -16,6 +19,7 @@ export class SyncService {
   private syncRepo = inject(SyncRepository);
   private userService = inject(UserService);
   private internetService = inject(InternetService);
+  private toastService = inject(ToastService);
   
   private resumeSub : Subscription | undefined = undefined;
   private timeoutSub : number | undefined = undefined;
@@ -43,6 +47,10 @@ export class SyncService {
       this.refreshSyncState();
     });
 
+    SyncEventBus.changes$.pipe(takeUntilDestroyed(destroyRef)).subscribe(() => {
+      this.hasLocalChanges.set(true);
+    });
+
     effect(() => {
       const isOnline = this.internetService.hasInternetConnection();
       if(isOnline){
@@ -50,7 +58,7 @@ export class SyncService {
       }
     })
     this.timeoutSub = setInterval(() => {
-      this.checkForUnsyncedChanges();
+      if(!this.hasLocalChanges()) this.checkForUnsyncedChanges();
     }, 10000)
 
     this.destroyRef.onDestroy(() => {
@@ -59,10 +67,25 @@ export class SyncService {
     })
   }
   
-  public async refreshSyncState(): Promise<void>{
+  private async refreshSyncState(): Promise<void>{
     await this.checkForUnsyncedChanges();
     if(this.internetService.hasInternetConnection() && this.userService.currentUser() !== null){
       await this.checkIfServerHasNewerChanges();
+    }
+  }
+
+  public async manuallyRefreshSyncState(): Promise<void>{
+    await this.refreshSyncState();
+    const status = this.appSyncStatus();
+
+    if (status === AppSyncStatus.UpToDate) {
+      this.toastService.showToast("Wszystko jest w pełni zsynchronizowane!");
+    } else if (status === AppSyncStatus.PendingDownload) {
+      this.toastService.showToast("Masz nowe dane do zsynchronizowania z serwera");
+    } else if (status === AppSyncStatus.PendingUpload) {
+      this.toastService.showToast("Masz lokalne zmiany gotowe do zsynchronizowania");
+    } else if (status === AppSyncStatus.Offline) {
+      this.toastService.showToast("Brak połączenia – synchronizacja niemożliwa");
     }
   }
 
@@ -70,7 +93,6 @@ export class SyncService {
     const totalChanges = await this.syncRepo.countUnsyncedRecords();
     const hasChanges = totalChanges > 0;
     this.hasLocalChanges.set(hasChanges);
-    console.log(hasChanges);
     return hasChanges;
   }
 
@@ -89,6 +111,8 @@ export class SyncService {
   }
 
   public async synchronizeWithServer(): Promise<void> {
+    if(this.isSyncing()) return;
+
     const memberId = this.userService.currentUser()?.id; 
     if (!memberId) {
       console.warn('[SyncService] Przerwano synchronizację: brak memberId.');
@@ -126,9 +150,12 @@ export class SyncService {
       this.hasLocalChanges.set(false);
       this.hasServerChanges.set(false);
       this.syncFailed.set(false);
+
+      this.toastService.showToast("Synchronizacja zakończona pomyślnie!");
     } catch (error) {
       this.syncFailed.set(true);
       console.error('[SyncService] Błąd podczas synchronizacji:', error);
+      this.toastService.showToast("Synchronizacja nie powiodła się. Spróbuj ponownie");
     } finally {
       this.isSyncing.set(false);
     }
