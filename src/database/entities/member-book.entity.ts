@@ -131,8 +131,6 @@ export class MemberBook extends SyncEntity{
         return 'status-read';
       case MemberBookStatus.Abandoned:
         return 'status-abandoned';
-      case MemberBookStatus.Removed:
-        return 'status-removed';
       default:
         return 'medium';
     }
@@ -144,19 +142,12 @@ export class MemberBook extends SyncEntity{
     switch (this.bookStatus){
       case MemberBookStatus.Unread:
       return 'book-outline';
-
     case MemberBookStatus.Reading:
       return 'book';
-
     case MemberBookStatus.Read:
       return 'checkmark-circle';
-
     case MemberBookStatus.Abandoned:
       return 'remove-circle';
-
-    case MemberBookStatus.Removed:
-      return 'trash';
-
     default:
       return 'help-circle';
     }
@@ -172,8 +163,6 @@ export class MemberBook extends SyncEntity{
         return 'Czytana';
       case MemberBookStatus.Abandoned:
         return 'Porzucona';
-      case MemberBookStatus.Removed:
-        return 'Usunięta';
       default:
         return 'Nieznany';
     }

@@ -112,7 +112,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
     const targetShelfId = i <= 20 ? shelves[0].id : shelves[i - 20].id;
     const isSpecialIsbnBook = i === 1; // First book gets the ISBN reference
     
-    const randomStatus = Math.floor(Math.random() * 5) as MemberBookStatus;
+    const randomStatus = Math.floor(Math.random() * 4) as MemberBookStatus;
     const randomAuthor = Math.random() < 0.5 ? "Author 1" : "Author 2";
 
     // Create MemberBook
