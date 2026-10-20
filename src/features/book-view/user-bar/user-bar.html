@@ -2,11 +2,7 @@
   <div class="flex items-center gap-3">
     @if (userService.currentMember(); as member) {
       <div class="w-10 h-10 shrink-0">
-        @if (member.imageUrl) {
-          <img [src]="member.imageUrl" alt="Avatar" class="w-full h-full rounded-full object-cover border border-gray-700 shadow-sm"/>
-        } @else {
-          <app-user-placeholder></app-user-placeholder>
-        }
+        <shared-member-picture [imageUrl]="member.imageUrl"></shared-member-picture>
       </div>
 
       <span class="text-sm font-medium">
@@ -19,14 +15,17 @@
 
   <div>
     @if (userService.currentUser()) {
-      <ion-button fill="clear" size="small" color="danger" (click)="logout()">
-        <ion-icon name="log-out-outline" slot="start"></ion-icon>
-        Wyloguj
-      </ion-button>
+      <div class="flex flex-row items-center">
+        <app-sync-icon></app-sync-icon>
+        <ion-button fill="clear" color="danger" (click)="logout()">
+          <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+      
     } @else {
-      <ion-button fill="solid" size="small" color="primary" (click)="goToAuth()">
+      <ion-button fill="solid" color="primary" (click)="goToAuth()">
         <ion-icon name="log-in-outline" slot="start"></ion-icon>
-        Zaloguj się
+        Zaloguj
       </ion-button>
     }
   </div>

@@ -1,14 +1,15 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserService } from '../../../core/services/user-service';
-import { UserPlaceholder } from '../../../shared/user-placeholder/user-placeholder';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { logInOutline, logOutOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
+import { MemberPictureComponent } from '../../../shared/member-picture/member-picture';
+import { SyncIcon } from '../../sync/sync-icon/sync-icon';
 
 @Component({
   selector: 'app-user-bar',
-  imports: [UserPlaceholder, IonButton, IonIcon],
+  imports: [IonButton, IonIcon, MemberPictureComponent, SyncIcon],
   templateUrl: './user-bar.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './user-bar.css',

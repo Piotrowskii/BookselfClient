@@ -1,0 +1,22 @@
+<button
+  type="button"
+  (click)="onSyncClick()"
+  [disabled]="isSpinning()"
+  class="relative ion-activatable rounded-full p-1.5 flex items-center justify-center focus:outline-none">
+  
+  <ion-icon
+    [name]="iconName()"
+    class="size-7 text-current"
+    [class.animate-spin]="isSpinning()">
+  </ion-icon>
+
+  <!-- Status Dot -->
+  <span class="absolute top-1 right-1 flex size-2">
+    <span
+      class=" rounded-full size-2 ring-2 ring-white dark:ring-neutral-900"
+      [class]="dotColorClass()">
+    </span>
+  </span>
+
+  <ion-ripple-effect></ion-ripple-effect>
+</button>

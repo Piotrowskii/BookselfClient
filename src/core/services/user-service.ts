@@ -71,6 +71,8 @@ export class UserService {
           this.clearLocalSession();
         })
       ).subscribe();
+
+      
     }
     else{
       this.clearLocalSession();
@@ -111,6 +113,7 @@ export class UserService {
 
   private async clearLocalSession(): Promise<void> {
     this.currentUser.set(null);
+    this.currentMember.set(null);
     try {
       await SecureStorage.remove('current_user');
       await SecureStorage.remove('current_member');

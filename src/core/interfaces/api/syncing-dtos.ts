@@ -55,3 +55,7 @@ export interface ShelfBookSyncDto extends SyncEntityDto {
   memberBookId: string;
   shelfId: string;
 }
+
+export interface SyncCheckResponseDto{
+  hasUpdates: boolean;
+}

@@ -92,6 +92,22 @@ export class MemberBook extends SyncEntity{
     return entity;
   }
 
+  toSyncDto(memberId: string): MemberBookSyncDto {
+    return {
+      id: this.id,
+      updatedAt: this.updatedAt.toISOString(),
+      deletedAt: this.deletedAt ? this.deletedAt.toISOString() : null,
+      favouriteStatus: this.favouriteStatus,
+      title: this.title,
+      authors: this.authors,
+      bookStatus: this.bookStatus,
+      addedAt: this.addedAt.toISOString(),
+      isbn: this.isbn,
+      memberId: memberId,
+      isbnBook: this.isbnBook || null,
+    };
+  }
+
   get bookTitle(): string{
     return this.isbnBook?.title ?? this.title;
   }
