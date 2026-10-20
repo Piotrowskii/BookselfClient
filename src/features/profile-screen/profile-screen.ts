@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { personCircleOutline, logInOutline, wifiOutline, heart } from 'ionicons/icons';
+import { personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline } from 'ionicons/icons';
 import { UserService } from '../../core/services/user-service';
 import { InternetService } from '../../core/services/internet-service';
 import { MemberService } from '../../core/services/member-service';
@@ -11,11 +11,12 @@ import { MemberDto } from '../../core/interfaces/api/member-dto';
 import { MemberProfileDto } from '../../core/interfaces/api/member-profile-dto';
 import { ProfileHeader } from './components/profile-header/profile-header';
 import { BookCover } from '../../shared/book-cover/book-cover';
+import { SyncIcon } from '../sync/sync-icon/sync-icon';
 
 @Component({
   selector: 'app-profile-screen',
   standalone: true,
-  imports: [IonContent, IonIcon, IonButton, IonSpinner, ProfileHeader, BookCover],
+  imports: [IonContent, IonIcon, IonButton, IonSpinner, ProfileHeader, BookCover, SyncIcon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-screen.html',
 })
@@ -42,7 +43,7 @@ export class ProfileScreen {
   });
 
   constructor() {
-    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart });
+    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline });
   }
 
   protected navigateToAuth(): void {

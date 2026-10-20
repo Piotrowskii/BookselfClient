@@ -42,8 +42,8 @@ export class UserService {
       .pipe(tap((response: UserDto) => this.handleAuthSuccess(response)));
   }
 
-  public checkUsernameAvailabilityUrl(displayName: string): string{
-    return `${this.environment.apiUrl()}Account/check-username?displayName=${displayName}`
+  public checkUsernameAvailabilityUrl(displayName: string): string {
+    return `${this.environment.apiUrl()}Account/check-username?displayName=${encodeURIComponent(displayName)}`;
   }
 
   public refreshToken(): Observable<UserDto> {
@@ -61,7 +61,7 @@ export class UserService {
         payload,
         { withCredentials: true },
       )
-      .pipe(tap((response: UserDto) => this.handleAuthSuccess(response)));
+      .pipe(tap((response: UserDto) => this.updateCurrentUser(response)));
   }
 
   public logout(): void {
@@ -92,7 +92,7 @@ export class UserService {
     try{
       const updatedInfo = information ?? await firstValueFrom(this.http.get<MemberDto>(`${this.environment.apiUrl()}Members/${currentInfo.id}`));
       this.currentMember.set(updatedInfo);
-      SecureStorage.set('current_member', JSON.stringify(updatedInfo));
+      await SecureStorage.set('current_member', JSON.stringify(updatedInfo));
     }
     catch(e){
       console.error('Error updating info about loged in member', e);
@@ -100,17 +100,22 @@ export class UserService {
   }
 
   private async handleAuthSuccess(user: UserDto): Promise<void> {
-    this.currentUser.set(user);
+    await this.updateCurrentUser(user);
     await this.updateUserMemberInformation();
+  }
+
+  private async updateCurrentUser(user: UserDto): Promise<void>{
+    this.currentUser.set(user);
     try {
       await SecureStorage.set('current_user', JSON.stringify(user));
     } catch (e) {
-      console.error('Błąd zapisu do SecureStorage', e);
+      console.error('Błąd zapisu current_user do SecureStorage', e);
     }
-  }
+  } 
 
   private async clearLocalSession(): Promise<void> {
     this.currentUser.set(null);
+    this.currentMember.set(null);
     try {
       await SecureStorage.remove('current_user');
       await SecureStorage.remove('current_member');
