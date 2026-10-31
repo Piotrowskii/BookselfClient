@@ -1,3 +1,5 @@
+import { MemberPreferencesDto } from "./member-preferences-dto";
+
 export interface MemberDto {
   id: string;
   displayName: string;
@@ -5,4 +7,5 @@ export interface MemberDto {
   description: string | null;
   countryCode: string | null;
   created: string;
+  preferences: MemberPreferencesDto;
 }
