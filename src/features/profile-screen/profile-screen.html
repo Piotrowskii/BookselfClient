@@ -83,6 +83,21 @@
 
           <div class="w-full flex flex-col gap-4">
             
+            <!-- Achievements -->
+            <div class="w-full rounded-xl p-4 pt-0 shadow-sm" style="background: var(--ion-background-color-step-50);">
+              <h3 class="font-bold text-lg">Osiągnięcia</h3>
+
+              @if (details.achievements.length > 0) {
+                <div class="flex gap-3 overflow-x-auto scrollbar-none pt-3 pb-6 -mx-4 px-4 -mb-2">
+                  @for (achievement of sortedAndFilteredAchievements(); track $index) {
+                    <app-achievement-badge class="w-16 h-16 block shrink-0" [achievement]="achievement.type" [achievedAt]="achievement.earnedAt"></app-achievement-badge>
+                  }
+                </div>
+              } @else {
+                <p class="text-sm italic py-2 m-0 text-center">Ten użytkownik nie ma jeszcze żadnych osiągnieć.</p>
+              }
+            </div>
+
             <!-- Super favourite books -->
             <div class="w-full rounded-xl p-4 pt-0 shadow-sm" style="background: var(--ion-background-color-step-50);">
               <div class="flex flex-row items-center gap-1 border-b-2 border-(--ion-background-color-step-100)">
@@ -91,7 +106,7 @@
               </div>
 
               @if (details.superFavourites.length > 0) {
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2">
                   @for (book of details.superFavourites; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [showTopLeftFavouriteStatus]="true" [url]="book.coverUrl"></shared-book-cover>
@@ -111,7 +126,7 @@
                 <h3 class="font-bold text-lg">Ulubione</h3>
               </div>
               @if (details.recentlyFavourited.length > 0) {
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2">
                   @for (book of details.recentlyFavourited; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [showTopLeftFavouriteStatus]="true" [url]="book.coverUrl"></shared-book-cover>
@@ -128,7 +143,7 @@
             <div class="w-full rounded-xl p-4 pt-0 shadow-sm" style="background: var(--ion-background-color-step-50);">
               <h3 class="font-bold text-lg mb-3 pb-2 border-b-2 border-(--ion-background-color-step-100)">Czytane teraz</h3>
               @if (details.currentlyReading.length > 0) {
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2">
                   @for (book of details.currentlyReading; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [showTopLeftFavouriteStatus]="true" [url]="book.coverUrl"></shared-book-cover>
@@ -145,7 +160,7 @@
             <div class="w-full rounded-xl p-4 pt-0 shadow-sm" style="background: var(--ion-background-color-step-50);">
               <h3 class="font-bold text-lg mb-3 pb-2 border-b-2 border-(--ion-background-color-step-100)">Ostatnio przeczytane</h3>
               @if (details.recentlyRead.length > 0) {
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2">
                   @for (book of details.recentlyRead; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [showTopLeftFavouriteStatus]="true" [url]="book.coverUrl"></shared-book-cover>
@@ -162,7 +177,7 @@
             <div class="w-full rounded-xl p-4 pt-0 shadow-sm" style="background: var(--ion-background-color-step-50);">
               <h3 class="font-bold text-lg mb-3 pb-2 border-b-2 border-(--ion-background-color-step-100)">Ostatnio dodane</h3>
               @if (details.recentlyAddedBooks.length > 0) {
-                <div class="flex gap-3 overflow-x-auto hide-scrollbar pb-2">
+                <div class="flex gap-3 overflow-x-auto scrollbar-none pb-2">
                   @for (book of details.recentlyAddedBooks; track book.id) {
                     <div class="w-24 shrink-0 flex flex-col gap-1">
                       <shared-book-cover [showTopLeftFavouriteStatus]="true" [url]="book.coverUrl"></shared-book-cover>
