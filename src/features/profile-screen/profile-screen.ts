@@ -12,11 +12,13 @@ import { MemberProfileDto } from '../../core/interfaces/api/member-profile-dto';
 import { ProfileHeader } from './components/profile-header/profile-header';
 import { BookCover } from '../../shared/book-cover/book-cover';
 import { SyncIcon } from '../sync/sync-icon/sync-icon';
+import { AchievementBadge } from './components/achievement-badge/achievement-badge';
+import { AchievementDto } from '../../core/interfaces/api/achievement-dto';
 
 @Component({
   selector: 'app-profile-screen',
   standalone: true,
-  imports: [IonContent, IonIcon, IonButton, IonSpinner, ProfileHeader, BookCover, SyncIcon],
+  imports: [IonContent, IonIcon, IonButton, IonSpinner, ProfileHeader, BookCover, SyncIcon, AchievementBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-screen.html',
 })
@@ -40,6 +42,27 @@ export class ProfileScreen {
     const id = this.currentUserId();
     if (!id || this.isOffline() || !this.isLoggedIn()) return undefined;
     return this.memberService.getMemberProfileUrl(id);
+  });
+
+  protected sortedAndFilteredAchievements = computed(() => {
+    let achievements: AchievementDto[] = [];
+    if(this.memberDetails.hasValue()){
+      achievements = this.memberDetails.value()?.achievements ?? [];
+    }
+
+    const highestByCategory = new Map<number, AchievementDto>();
+
+    for (const achievement of achievements) {
+      const category = Math.floor(achievement.type / 100) * 100;
+
+      const current = highestByCategory.get(category);
+
+      if (current === undefined || achievement.type > current.type) {
+        highestByCategory.set(category, achievement);
+      }
+    }
+
+    return [...highestByCategory.values()].sort((a, b) => a.type - b.type);
   });
 
   constructor() {
