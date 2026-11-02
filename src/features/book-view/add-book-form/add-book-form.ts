@@ -1,5 +1,5 @@
 import { Component, output, signal, inject, computed, input } from '@angular/core';
-import { email, form, FormField, FormRoot, required, submit } from '@angular/forms/signals';
+import { email, form, FormField, FormRoot, max, min, required, submit } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent, IonItem, IonInput, IonSelect, IonSelectOption, IonList, IonIcon, IonTextarea, IonModal, IonText, IonSpinner, ToastController} from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -25,6 +25,7 @@ import { MaskitoDirective } from '@maskito/angular';
 interface NewBookFormData {
   title: string,
   author: string,
+  numberOfCopies: number,
   status: MemberBookStatus,
   isbn: string,
   isbnData: IsbnBook | null
@@ -54,6 +55,7 @@ export class AddBookForm {
   private newBookModel = signal<NewBookFormData>({
     title: '',
     author: '',
+    numberOfCopies: 1,
     status: MemberBookStatus.Unread,
     isbn: '',
     isbnData: null,
@@ -62,6 +64,8 @@ export class AddBookForm {
   protected bookForm = form(this.newBookModel, (schemaPath) => {
     required(schemaPath.title, { message: 'Tytuł jest wymagany' });
     required(schemaPath.author, { message: 'Autor jest wymagany' });
+    min(schemaPath.numberOfCopies, 0, { message: 'Nie może być ujemna' });
+    max(schemaPath.numberOfCopies, 999, { message: 'Maksimum 999' });
   },{
     submission: {
       action: async (bookForm) => {
@@ -85,6 +89,7 @@ export class AddBookForm {
           favouriteStatus: FavouriteStatus.None,
           title: isbnData?.title ?? this.bookForm.title().value().trim(),
           authors: isbnData?.authors ?? [this.bookForm.author().value().trim()],
+          numberOfCopies: this.bookForm.numberOfCopies().value(),
           bookStatus: this.bookForm.status().value(),
           isbn: isbnData?.isbn ?? null,
         });
@@ -209,6 +214,7 @@ export class AddBookForm {
     this.newBookModel.set({
       title: '',
       author: '',
+      numberOfCopies: 1,
       status: MemberBookStatus.Unread,
       isbn: '',
       isbnData: null,

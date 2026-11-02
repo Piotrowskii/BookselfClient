@@ -124,6 +124,7 @@ export async function seedDatabaseAsync(dataSource: DataSource): Promise<void> {
       favouriteStatus: FavouriteStatus.None,
       addedAt: now,
       updatedAt: now,
+      numberOfCopies: 1,
       syncStatus: SyncStatus.NotSynced,
       isbn: isSpecialIsbnBook ? isbnBook.isbn : null
     }));
