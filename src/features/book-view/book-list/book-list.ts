@@ -4,7 +4,7 @@ import { MemberBookRepository } from '../../../database/repositories/member-book
 import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
-import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline} from 'ionicons/icons';
+import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline, library} from 'ionicons/icons';
 import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
@@ -105,7 +105,7 @@ export class Booklist {
   });
 
   constructor(){
-    addIcons({bookOutline,alertCircleOutline,heart,add, book, checkmarkCircle, removeCircle, trash, helpCircle});
+    addIcons({bookOutline,alertCircleOutline,heart,add, book, checkmarkCircle, removeCircle, trash, helpCircle, library});
   }
 
   onSearch(event: SearchbarCustomEvent) {
