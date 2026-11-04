@@ -17,8 +17,8 @@ export class SyncSubscriber implements EntitySubscriberInterface<SyncEntity>{
   }
 
   afterUpdate(event: UpdateEvent<SyncEntity>) {
-    const isNowNotSynced = event.entity?.['syncStatus'] === SyncStatus.NotSynced || event.databaseEntity.syncStatus === SyncStatus.NotSynced;
-    
+    const isNowNotSynced = event.entity?.['syncStatus'] === SyncStatus.NotSynced || event.databaseEntity?.syncStatus === SyncStatus.NotSynced;
+
     if (isNowNotSynced) {
       SyncEventBus.trigger();
     }

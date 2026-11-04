@@ -84,12 +84,14 @@
                     <ion-icon [name]="book.bookStatusIcon"></ion-icon>
                     {{ book.bookStatusLabel }}
                   </ion-badge>
-                  <ion-badge  color="transparent" class="outline-(--ion-color-medium) outline-2">
-                    <div class="flex flex-row gap-1 items-center justify-center px-2">
-                      <ion-icon name="library"></ion-icon>
-                      <p class="font-bold my-0!">{{book.numberOfCopies}}</p>
-                    </div>
-                  </ion-badge>
+                  @if(book.numberOfCopies > 0){
+                    <ion-badge  color="transparent" class="outline-(--ion-color-medium) outline-2">
+                      <div class="flex flex-row gap-1 items-center justify-center px-2">
+                        <ion-icon name="library"></ion-icon>
+                        <p class="font-bold my-0!">{{book.numberOfCopies}}</p>
+                      </div>
+                    </ion-badge>
+                  }
                 </div>
               </ion-label>
             </ion-item>
