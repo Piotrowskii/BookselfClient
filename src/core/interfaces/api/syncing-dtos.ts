@@ -33,6 +33,7 @@ export interface MemberBookSyncDto extends SyncEntityDto {
   authors: string[];
   bookStatus: MemberBookStatus;
   addedAt: string;
+  numberOfCopies: number;
   isbn: string | null;
   memberId: string;
   isbnBook: IsbnBookDetailsDto | null;

@@ -79,11 +79,19 @@
                   {{ book.bookAuthors?.join(', ') || 'Nieznany autor' }}
                 </p>
 
-                <div class="mt-2">
+                <div class="mt-2 flex flex-row items-center gap-2">
                   <ion-badge [color]="book.bookStatusColor" class="p-1 px-2 flex flex-row items-center gap-2 w-fit">
                     <ion-icon [name]="book.bookStatusIcon"></ion-icon>
                     {{ book.bookStatusLabel }}
                   </ion-badge>
+                  @if(book.numberOfCopies > 0){
+                    <ion-badge  color="transparent" class="outline-(--ion-color-medium) outline-2">
+                      <div class="flex flex-row gap-1 items-center justify-center px-2">
+                        <ion-icon name="library"></ion-icon>
+                        <p class="font-bold my-0!">{{book.numberOfCopies}}</p>
+                      </div>
+                    </ion-badge>
+                  }
                 </div>
               </ion-label>
             </ion-item>

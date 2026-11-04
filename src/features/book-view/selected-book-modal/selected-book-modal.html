@@ -28,16 +28,16 @@
                 <ng-template>
                   <ion-content>
 
-                    <ion-item button lines="none" [disabled]="isUpdatingBookInfo()" (click)="book().isbnBook ? updateBookInfo() : openEditForm()" class="bottom-line" detail="false">
-                      @if (book().isbnBook) {
+                    @if(book().isbn !== null){
+                      <ion-item button lines="none" [disabled]="isUpdatingBookInfo()" (click)="updateBookInfo()" class="bottom-line" detail="false">
                         <ion-label>Zaktualizuj informacje</ion-label>
                         @if(isUpdatingBookInfo()){<ion-spinner slot="end" color="primary" class="size-6"></ion-spinner>}
                         @else{<ion-icon slot="end" color="primary" name="cloud-download-outline" color="primary"></ion-icon>}
-                      }
-                      @else {
-                        <ion-label>Edytuj informacje</ion-label>
-                        <ion-icon slot="end" color="primary" name="pencil" color="success"></ion-icon>
-                      }
+                      </ion-item>
+                    }
+                    <ion-item button lines="none" (click)="openEditForm()" class="bottom-line" detail="false">
+                      <ion-label>Edytuj informacje</ion-label>
+                      <ion-icon slot="end" color="primary" name="pencil" color="success"></ion-icon>
                     </ion-item>
                     <ion-item button (click)="onDelete()" lines="none" detail="false">
                       <ion-label color="danger">Usuń</ion-label>

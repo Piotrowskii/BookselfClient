@@ -22,6 +22,7 @@ type MemberBookProps = {
   title: string;
   authors: string[];
   bookStatus: MemberBookStatus;
+  numberOfCopies: number;
   isbn: string | null;
 };
 
@@ -43,6 +44,9 @@ export class MemberBook extends SyncEntity{
 
   @Column({type: 'datetime', nullable: false})
   addedAt!: Date;
+
+  @Column({type: 'integer', nullable: false})
+  numberOfCopies!: number;
 
   @Column({type: 'text', nullable: true})
   isbn!: string | null;
@@ -67,6 +71,7 @@ export class MemberBook extends SyncEntity{
     entity.title = props.title;
     entity.authors = props.authors;
     entity.bookStatus = props.bookStatus;
+    entity.numberOfCopies = props.numberOfCopies;
     entity.addedAt = new Date();
     entity.isbn = props.isbn;
 
@@ -86,6 +91,7 @@ export class MemberBook extends SyncEntity{
     entity.title = dto.title;
     entity.authors = dto.authors;
     entity.bookStatus = dto.bookStatus;
+    entity.numberOfCopies = dto.numberOfCopies;
     entity.addedAt = new Date(dto.addedAt);
     entity.isbn = dto.isbn;
 
@@ -102,6 +108,7 @@ export class MemberBook extends SyncEntity{
       authors: this.authors,
       bookStatus: this.bookStatus,
       addedAt: this.addedAt.toISOString(),
+      numberOfCopies: this.numberOfCopies,
       isbn: this.isbn,
       memberId: memberId,
       isbnBook: this.isbnBook || null,
