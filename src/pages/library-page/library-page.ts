@@ -55,10 +55,7 @@ export class LibraryPage {
     const memberBookWithShelfBooks = state?.viewCopiesMemberBook as MemberBook | undefined;
     if(memberBookWithShelfBooks === undefined) return;
 
-    console.log(2137);
-    console.log(memberBookWithShelfBooks);
-
-    this.bookshelfService.viewMode.set(ViewMode.ViewMemberBook);
     this.bookshelfService.selectedMemberBook.set(memberBookWithShelfBooks);
+    this.bookshelfService.viewMode.set(ViewMode.ViewMemberBook);
   }
 }
