@@ -12,6 +12,7 @@ import { BookFileringPopover } from '../book-filering-popover/book-filering-popo
 import { UserBar } from '../user-bar/user-bar';
 import { BookCover } from '../../../shared/book-cover/book-cover';
 import { BooksService } from '../../../core/services/books-service';
+import { Router } from '@angular/router';
 
 type GroupedBooks = {
   label: string | undefined;
@@ -27,6 +28,7 @@ type GroupedBooks = {
   styleUrls: ['./book-list.css'],
 })
 export class Booklist {
+  private router = inject(Router);
   protected booksService = inject(BooksService);
 
   protected searchQuery = signal('');
@@ -135,5 +137,13 @@ export class Booklist {
       default:
         return 'Inne';
     }
+  }
+
+  seeBooksInLibrary(book: MemberBook){
+    this.router.navigate(['home/library'], {
+      state: {
+        viewCopiesMemberBook: book
+      }
+    })
   }
 }

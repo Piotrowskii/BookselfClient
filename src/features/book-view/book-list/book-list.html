@@ -67,7 +67,7 @@
           
           <!-- Books -->
           @for(book of group.books; track book.id){
-            <ion-item button (click)="goToBookDetails(book)" detail="true" class="bottom-line">
+            <ion-item button (click)="seeBooksInLibrary(book)" detail="true" class="bottom-line">
 
               <!-- Cover With favourite Icon -->
               <shared-book-cover slot="start" [url]="book.isbnBook?.coverUrl" [showTopLeftFavouriteStatus]="true" [favouriteStatus]="book.favouriteStatus" class="w-1/5 py-2 shrink-0"></shared-book-cover>

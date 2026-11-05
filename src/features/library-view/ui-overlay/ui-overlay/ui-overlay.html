@@ -3,6 +3,9 @@
   @if (bookshelfService.viewMode() === ViewMode.View){
     <library-ui-view-overlay></library-ui-view-overlay>
   }
+  @else if (bookshelfService.viewMode() === ViewMode.ViewMemberBook){
+    <library-ui-view-member-book-overlay></library-ui-view-member-book-overlay>
+  }
   @else{
     <library-ui-edit-overlay></library-ui-edit-overlay>
   }

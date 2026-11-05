@@ -1,0 +1,82 @@
+<div class="flex flex-col gap-2 fixed bottom-0 w-full pb-3 px-3">
+
+  <!-- Shelf book modal -->
+  <ion-modal #modal 
+    [isOpen]="isModalOpen()" 
+    class="floating-btn-modal" 
+    [initialBreakpoint]="0.25" 
+    [breakpoints]="[0.25]" 
+    [handle]="false"
+    [canDismiss]="canDismissModal()" 
+    [expandToScroll]="false"
+    (ionModalDidDismiss)="onModalDismissal()"
+  >
+    <ng-template>
+
+      <!-- Unselect book -->
+      @if(libraryService.selectedObject()) {
+        <div class="absolute -top-15 right-3 z-999!">
+          <ion-button shape="round" size="large" (click)="unselectObject()">
+            <ion-icon name="arrow-undo" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      }
+      <!-- Exit view shelf books mode -->
+      @else {
+        <div class="absolute -top-15 right-3 z-999!">
+          <ion-button shape="round" size="large" (click)="exitViewShelfBooksMode()">
+            <ion-icon name="arrow-undo" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      }
+
+      <ion-content>
+        <!-- Shelf book list -->
+        @if(shelfBooksWithShelves.error()){
+          
+        }
+        @else if(shelfBooksWithShelves.isLoading()){
+
+        }
+        @else {
+          <ion-list class="px-2!">
+            @for(shelfBook of shelfBooksWithShelves.value() ?? []; track shelfBook.id){
+              <ion-item button (click)="highlightBook(shelfBook)" detail="true" class="bottom-line">
+
+              
+                <div slot="start" class="relative flex items-center justify-center">
+                  <ion-icon name="bookmark" size="large" color="primary" class="size-12"></ion-icon>
+                  <span class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-(--ion-background-color-step-150) pb-2">
+                    {{$index + 1}}
+                  </span>
+                </div>
+
+                <ion-label class="py-4 px-2 flex! flex-row! items-center">
+                  <div class="flex flex-col">
+                    <p><b>Regał:</b> {{shelfBook.shelf.bookshelf.name}}</p>
+                    <div class="flex flex-row gap-2">
+                      <p><b>Półka:</b> {{shelfBook.shelf.order}}</p>
+                      <p><b>Pozycja:</b> {{shelfBook.order}}</p>
+                    </div>
+                  </div>
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Active bookshelf -->
+  @if((bookshelfService.activeBookshelf() || bookshelfService.selectedBookshelf.isLoading())){
+    @let bookshelf = bookshelfService.activeBookshelf();
+
+    <!-- Top bar -->
+    <div class="fixed top-3 left-0 w-full flex flex-row justify-center px-5">
+      <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center p-2">
+        <ion-card-title class="line-clamp-1 truncate flex-1">{{bookshelf?.name}}</ion-card-title>
+      </ion-card>
+    </div>
+  }
+</div>

@@ -51,7 +51,8 @@ export class MemberBookRepository {
   getAll(): Promise<MemberBook[]> {
     return this.repository.find({
       relations: {
-        isbnBook: true
+        isbnBook: true,
+        shelfBooks: true
       },
     });
   }
