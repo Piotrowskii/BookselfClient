@@ -50,7 +50,8 @@ export class UiViewMemberBookOverlay {
 
   constructor(private platform: Platform, private destroyRef: DestroyRef){
     addIcons({bookmark,book,alertCircleOutline,exit});
-    const backButtonSub = this.platform.backButton.subscribeWithPriority(20, (processNextHandler) => {
+    // 101 - because it need to be higher than modal
+    const backButtonSub = this.platform.backButton.subscribeWithPriority(101, (processNextHandler) => {
       if(this.bookshelfService.selectedBookId()){
         this.unselectObject();
         return;

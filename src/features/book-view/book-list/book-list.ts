@@ -4,8 +4,8 @@ import { MemberBookRepository } from '../../../database/repositories/member-book
 import { addIcons } from 'ionicons';
 import { AddBookForm } from '../add-book-form/add-book-form';
 import { SelectedBookModal } from '../selected-book-modal/selected-book-modal';
-import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline, library} from 'ionicons/icons';
-import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner} from '@ionic/angular';
+import { book, bookOutline, checkmarkCircle, removeCircle, trash, helpCircle, heart, heartOutline, add, alertCircleOutline, library, search} from 'ionicons/icons';
+import { IonSearchbar, IonItem, IonText, IonIcon, IonList, IonThumbnail, IonLabel, IonBadge, SearchbarCustomEvent, IonContent, IonFab, IonFabButton, IonItemDivider, IonSpinner, IonButton } from '@ionic/angular';
 import { MemberBook } from '../../../database/entities/member-book.entity';
 import { SortDirection, SortField, GroupField } from '../../../enums/book-view/sorting';
 import { BookFileringPopover } from '../book-filering-popover/book-filering-popover';
@@ -22,7 +22,7 @@ type GroupedBooks = {
 @Component({
   selector: 'app-book-list',
   standalone: true,
-  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonBadge, BookFileringPopover, UserBar, BookCover],
+  imports: [IonSearchbar, IonSpinner, IonItem, IonIcon, IonList, IonText, IonLabel, IonContent, FormsModule, IonItemDivider, SelectedBookModal, IonFab, IonFabButton, AddBookForm, IonBadge, BookFileringPopover, UserBar, BookCover, IonButton],
   templateUrl: './book-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./book-list.css'],
@@ -107,7 +107,7 @@ export class Booklist {
   });
 
   constructor(){
-    addIcons({bookOutline,alertCircleOutline,heart,add, book, checkmarkCircle, removeCircle, trash, helpCircle, library});
+    addIcons({bookOutline,alertCircleOutline,heart,add, book, checkmarkCircle, removeCircle, trash, helpCircle, library, search});
   }
 
   onSearch(event: SearchbarCustomEvent) {
@@ -139,7 +139,9 @@ export class Booklist {
     }
   }
 
-  seeBooksInLibrary(book: MemberBook){
+  seeBooksInLibrary(event: Event, book: MemberBook){
+    event.stopPropagation();
+
     this.router.navigate(['home/library'], {
       state: {
         viewCopiesMemberBook: book
