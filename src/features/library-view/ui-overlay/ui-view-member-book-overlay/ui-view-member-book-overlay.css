@@ -1,0 +1,11 @@
+ion-modal.floating-btn-modal::part(content) {
+  overflow: visible !important;
+  contain: none !important;
+  --backdrop-opacity: 0;
+  --border-radius: 0 0 0 0;
+}
+
+ion-modal.floating-btn-modal::part(backdrop) {
+  opacity: 0 !important;
+  background: transparent !important;
+}

@@ -79,17 +79,23 @@
                   {{ book.bookAuthors?.join(', ') || 'Nieznany autor' }}
                 </p>
 
-                <div class="mt-2 flex flex-row items-center gap-2">
+                <div class="mt-2 flex flex-row flex-wrap items-center gap-2">
                   <ion-badge [color]="book.bookStatusColor" class="p-1 px-2 flex flex-row items-center gap-2 w-fit">
                     <ion-icon [name]="book.bookStatusIcon"></ion-icon>
                     {{ book.bookStatusLabel }}
                   </ion-badge>
+
+                  <!-- Number of copies -->
                   @if(book.numberOfCopies > 0){
-                    <ion-badge  color="transparent" class="outline-(--ion-color-medium) outline-2">
-                      <div class="flex flex-row gap-1 items-center justify-center px-2">
-                        <ion-icon name="library"></ion-icon>
-                        <p class="font-bold my-0!">{{book.numberOfCopies}}</p>
-                      </div>
+                    <ion-badge color="transparent" class="outline-(--ion-color-medium) outline-2 bg-(--ion-color-medium) shadow-[0_4px_0_rgba(0,0,0,0.35)]">
+                      <ion-button class="p-0! m-0!" expand="full" color="medium" class="text-(--ion-text-color) button-no-spacing" [disabled]="book.shelfBooks.length === 0" (click)="seeBooksInLibrary($event, book)">
+                        <div class="flex flex-row gap-1 items-center justify-center px-2">
+                          <ion-icon name="library"></ion-icon>
+                          <p class="font-bold my-0!">{{book.shelfBooks.length}}/{{book.numberOfCopies}}</p>
+                          <div class="w-px h-4 bg-(--ion-text-color) "></div>
+                          <ion-icon name="search"></ion-icon>
+                        </div>
+                      </ion-button>
                     </ion-badge>
                   }
                 </div>

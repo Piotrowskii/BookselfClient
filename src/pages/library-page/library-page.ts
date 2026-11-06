@@ -8,6 +8,8 @@ import { addIcons } from 'ionicons';
 import { library, libraryOutline } from 'ionicons/icons';
 import { BookshelfService } from '../../core/services/bookshelf-service';
 import { NgtsAdaptiveDpr, NgtsAdaptiveEvents } from 'angular-three-soba/performances';
+import { ViewMode } from '../../enums/library/view-mode';
+import { MemberBook } from '../../database/entities/member-book.entity';
 
 @Component({
   selector: 'app-library-page',
@@ -41,9 +43,19 @@ export class LibraryPage {
   ionViewWillEnter() {
     this.onDemandRendering.set(false);
     this.bookshelfService.onIonViewWillEnter();
+    this.checkIfShouldShowBookCopies();
   }
 
   ionViewDidLeave() {
     this.onDemandRendering.set(true);
+  }
+
+  checkIfShouldShowBookCopies(){
+    const state = history.state;
+    const memberBookWithShelfBooks = state?.viewCopiesMemberBook as MemberBook | undefined;
+    if(memberBookWithShelfBooks === undefined) return;
+
+    this.bookshelfService.selectedMemberBook.set(memberBookWithShelfBooks);
+    this.bookshelfService.viewMode.set(ViewMode.ViewMemberBook);
   }
 }
