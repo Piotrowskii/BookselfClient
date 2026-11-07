@@ -9,7 +9,7 @@
           }
         </div>
       </ion-label>
-      <ion-select label="" placeholder="Domyślna" [value]="selectedProfileVisibility()" [disabled]="!isLoggedIn()">
+      <ion-select label="" placeholder="Domyślna" [value]="selectedProfileVisibility()" (ionChange)="onProfileVisibilitySelect($event)" [disabled]="!isLoggedIn()">
         <ion-select-option [value]="ProfileVisibility.CanViewAll">Publiczny</ion-select-option>
         <ion-select-option [value]="ProfileVisibility.CantViewLibrary">Ukryta biblioteka</ion-select-option>
         <ion-select-option [value]="ProfileVisibility.CantViewLibraryAndProfileInfo">Profil prywatny</ion-select-option>

@@ -11,6 +11,7 @@ import { RefreshTokenDto } from '../interfaces/api/refresh-token-dto';
 import { BookSourceLanguage, getBookSourceFromLanguageTag } from '../enums/api/book-source-language';
 import { MemberDto } from '../interfaces/api/member-dto';
 import { Device } from '@capacitor/device';
+import { MemberPreferencesDto } from '../interfaces/api/member-preferences-dto';
 
 @Injectable({
   providedIn: 'root',
@@ -94,6 +95,10 @@ export class UserService {
       const updatedInfo = information ?? await firstValueFrom(this.http.get<MemberDto>(`${this.environment.apiUrl()}Members/${currentInfo.id}`));
       this.currentMember.set(updatedInfo);
       await SecureStorage.set('current_member', JSON.stringify(updatedInfo));
+
+      if (updatedInfo.preferences.preferredLanguage != null) {
+        await this.setBookSourceLanguage(updatedInfo.preferences.preferredLanguage);
+      }
     }
     catch(e){
       console.error('Error updating info about loged in member', e);
@@ -103,6 +108,30 @@ export class UserService {
   private async handleAuthSuccess(user: UserDto): Promise<void> {
     await this.updateCurrentUser(user);
     await this.updateUserMemberInformation();
+  }
+
+  public async updateMemberPreferences(preferences: MemberPreferencesDto): Promise<boolean> {
+    try {
+      const updatedPreferences = await firstValueFrom(
+        this.http.put<MemberPreferencesDto>(`${this.environment.apiUrl()}Members/preferences`, preferences)
+      );
+
+      if(updatedPreferences.preferredLanguage !== null){
+        await this.setBookSourceLanguage(updatedPreferences.preferredLanguage);
+      }
+
+      const currentMember = this.currentMember();
+
+      if (currentMember) {
+        await this.updateUserMemberInformation({ ...currentMember, preferences: updatedPreferences});
+      }
+
+      return true;
+    }
+    catch (e) {
+      console.error('Error updating member preferences', e);
+      return false;
+    }
   }
 
   private async updateCurrentUser(user: UserDto): Promise<void>{
@@ -153,20 +182,29 @@ export class UserService {
       const memberJson = await SecureStorage.get('current_member');
       const memberLanguage = await SecureStorage.get('current_book_source');
 
-      if(memberLanguage != null){
-        this.preferedBookSource.set(JSON.parse(memberLanguage as string));
-      }else{
-        this.setBookSourceLanguage();
-      }
-
       if (userJson && memberJson) {
         this.currentUser.set(JSON.parse(userJson as string));
         this.currentMember.set(JSON.parse(memberJson as string));
       } else {
         await this.clearLocalSession();
       }
+
+      const savedBookSourceLanguage = this.currentMember()?.preferences.preferredLanguage;
+
+      // Updating language preferences
+      if (savedBookSourceLanguage != null) {
+        await this.setBookSourceLanguage(savedBookSourceLanguage);
+      } else if (memberLanguage != null) {
+        this.preferedBookSource.set(JSON.parse(memberLanguage as string));
+      } else {
+        await this.setBookSourceLanguage();
+      }
+
+      
     } catch (e) {
+      console.error('Error loading user from storage', e);
       await this.clearLocalSession();
+      await this.setBookSourceLanguage();
     }
   }
 }
