@@ -7,8 +7,12 @@
       <h2 class="text-2xl font-bold mt-4">Dołącz do Bookself!</h2>
       <p style="color: var(--ion-color-medium)" class="mt-2 text-sm px-4">Załóż darmowe konto, aby uzyskać dostęp do pełnych możliwości aplikacji.</p>
       <ion-button expand="block" (click)="navigateToAuth()" class="w-full mt-6">
-        <ion-icon slot="start" name="log-in-outline"></ion-icon>
+        <ion-icon slot="start" name="log-in-outline" class="mr-2"></ion-icon>
         Załóż konto / Zaloguj się
+      </ion-button>
+      <ion-button expand="block" color="secondary" (click)="navigateToSettings()" class="w-full mt-6">
+        <ion-icon slot="start" name="settings-outline" class="mr-2"></ion-icon>
+        Ustawienia
       </ion-button>
     </div>
   } 
@@ -44,7 +48,7 @@
         <!-- Sync button and settings -->
         <div class="flex flex-row justify-end items-center w-full gap-1">
           <app-sync-icon></app-sync-icon>
-          <ion-button fill="clear">
+          <ion-button fill="clear" color="secondary" (click)="navigateToSettings()">
             <ion-icon name="settings-outline" slot="icon-only"></ion-icon>
           </ion-button>
         </div>

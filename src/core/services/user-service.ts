@@ -8,8 +8,9 @@ import { LoginDto } from '../interfaces/api/login-dto';
 import { RegisterDto } from '../interfaces/api/register-dto';
 import { UserDto } from '../interfaces/api/user-dto';
 import { RefreshTokenDto } from '../interfaces/api/refresh-token-dto';
-import { BookSourceLanguage } from '../enums/api/book-source-language';
+import { BookSourceLanguage, getBookSourceFromLanguageTag } from '../enums/api/book-source-language';
 import { MemberDto } from '../interfaces/api/member-dto';
+import { Device } from '@capacitor/device';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,7 @@ import { MemberDto } from '../interfaces/api/member-dto';
 export class UserService {
   public currentUser = signal<UserDto | null>(null);
   public currentMember = signal<MemberDto | null>(null);
-  public preferedBookSource = signal<BookSourceLanguage | undefined>(BookSourceLanguage.Polish);
+  public preferedBookSource = signal<BookSourceLanguage>(BookSourceLanguage.Polish);
 
   private http = inject(HttpClient);
   private environment = inject(Environment);
@@ -122,10 +123,41 @@ export class UserService {
     } catch (e) {}
   }
 
+  private async getDeviceLanguageTag(): Promise<string | null>{
+    try{
+      return (await Device.getLanguageTag()).value;
+    }
+    catch{
+      return null;
+    }
+  }
+
+  public async setBookSourceLanguage(bookSource: BookSourceLanguage | undefined = undefined){
+    if(bookSource === undefined){
+      const languageTag = await this.getDeviceLanguageTag();
+      bookSource = getBookSourceFromLanguageTag(languageTag ?? 'pl');
+    }
+
+    try{
+      this.preferedBookSource.set(bookSource);
+      await SecureStorage.set('current_book_source', JSON.stringify(bookSource));
+    }
+    catch(e){
+      console.error('Błąd zapisu current_book_source do SecureStorage', e);  
+    }
+  }
+
   private async loadUserFromStorage(): Promise<void> {
     try {
       const userJson = await SecureStorage.get('current_user');
       const memberJson = await SecureStorage.get('current_member');
+      const memberLanguage = await SecureStorage.get('current_book_source');
+
+      if(memberLanguage != null){
+        this.preferedBookSource.set(JSON.parse(memberLanguage as string));
+      }else{
+        this.setBookSourceLanguage();
+      }
 
       if (userJson && memberJson) {
         this.currentUser.set(JSON.parse(userJson as string));
