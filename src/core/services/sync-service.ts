@@ -135,7 +135,7 @@ export class SyncService {
     const request: SyncRequestDto = {
       lastRowVersion: lastRowVersion,
       changes: changes,
-      preferredLanguage: this.userService.preferedBookSource() ?? null
+      preferredLanguage: this.userService.preferedBookSource()
     }
 
     try {

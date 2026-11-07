@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline } from 'ionicons/icons';
+import { personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings } from 'ionicons/icons';
 import { UserService } from '../../core/services/user-service';
 import { InternetService } from '../../core/services/internet-service';
 import { MemberService } from '../../core/services/member-service';
@@ -66,10 +66,14 @@ export class ProfileScreen {
   });
 
   constructor() {
-    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline });
+    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings });
   }
 
   protected navigateToAuth(): void {
     this.router.navigate(['/auth']);
+  }
+
+  protected navigateToSettings(): void{
+    this.router.navigate(['/home/profile/settings']);
   }
 }
