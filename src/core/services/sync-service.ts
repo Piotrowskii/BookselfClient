@@ -138,14 +138,12 @@ export class SyncService {
       preferredLanguage: this.userService.preferedBookSource()
     }
 
-    console.log(request);
 
     try {
       const response = await firstValueFrom(
         this.http.post<SyncResponseDto>(`${this.environment.apiUrl()}Sync`, request)
       );
 
-       console.log(response);
       await this.syncRepo.processSyncUpdates(response.updates);
       
       await this.syncRepo.updateSyncInfo(response.newRowVersion, new Date());
