@@ -98,7 +98,7 @@ export class MemberBook extends SyncEntity{
     return entity;
   }
 
-  toSyncDto(memberId: string): MemberBookSyncDto {
+  toSyncDto(): MemberBookSyncDto {
     return {
       id: this.id,
       updatedAt: this.updatedAt.toISOString(),
@@ -110,7 +110,6 @@ export class MemberBook extends SyncEntity{
       addedAt: this.addedAt.toISOString(),
       numberOfCopies: this.numberOfCopies,
       isbn: this.isbn,
-      memberId: memberId,
       isbnBook: this.isbnBook || null,
     };
   }

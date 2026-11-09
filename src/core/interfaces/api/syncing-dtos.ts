@@ -35,7 +35,6 @@ export interface MemberBookSyncDto extends SyncEntityDto {
   addedAt: string;
   numberOfCopies: number;
   isbn: string | null;
-  memberId: string;
   isbnBook: IsbnBookDetailsDto | null;
 }
 
@@ -43,7 +42,6 @@ export interface BookshelfSyncDto extends SyncEntityDto {
   name: string;
   order: number;
   bookWidth: number;
-  memberId: string;
 }
 
 export interface ShelfSyncDto extends SyncEntityDto {

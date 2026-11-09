@@ -126,8 +126,8 @@ export class SyncService {
     const rawRecords = await this.syncRepo.getUnsyncedRecords();
 
     const changes: SyncPayloadDto = {
-      memberBooks: rawRecords.memberBooks.map((book): MemberBookSyncDto => book.toSyncDto(memberId)),
-      bookshelves: rawRecords.bookshelves.map((bs): BookshelfSyncDto => bs.toSyncDto(memberId)),
+      memberBooks: rawRecords.memberBooks.map((book): MemberBookSyncDto => book.toSyncDto()),
+      bookshelves: rawRecords.bookshelves.map((bs): BookshelfSyncDto => bs.toSyncDto()),
       shelves: rawRecords.shelves.map((s): ShelfSyncDto => s.toSyncDto()),
       shelfBooks: rawRecords.shelfBooks.map((sb): ShelfBookSyncDto => sb.toSyncDto())
     };
@@ -138,11 +138,14 @@ export class SyncService {
       preferredLanguage: this.userService.preferedBookSource()
     }
 
+    console.log(request);
+
     try {
       const response = await firstValueFrom(
         this.http.post<SyncResponseDto>(`${this.environment.apiUrl()}Sync`, request)
       );
 
+       console.log(response);
       await this.syncRepo.processSyncUpdates(response.updates);
       
       await this.syncRepo.updateSyncInfo(response.newRowVersion, new Date());
