@@ -1,15 +1,17 @@
-import { Component, input, output, inject, signal, computed, effect } from '@angular/core';  
-import { form, FormField, required, debounce, validateHttp, FormRoot } from '@angular/forms/signals'; 
-import { IonAvatar, IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText, IonSpinner } from '@ionic/angular'; 
+import { Component, input, output, inject, signal, computed } from '@angular/core';  
+import { form, FormField, required, validateHttp, FormRoot } from '@angular/forms/signals'; 
+import { IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText, IonSpinner } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
-import { person, closeCircle, pencil, arrowUndo, trash, trashOutline, trashBin } from 'ionicons/icons'; 
+import { person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove } from 'ionicons/icons'; 
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
 import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-dto'; 
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
+import { FriendConnectionStatus } from '../../../../core/enums/api/friend-connection-status';
 import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { Environment } from '../../../../environments/environment.development'; 
 import { UserService } from '../../../../core/services/user-service'; 
 import { MemberService } from '../../../../core/services/member-service';
+import { FriendService } from '../../../../core/services/friend-service';
 import { SyncService } from '../../../../core/services/sync-service';
 import { allCountries } from '../../../../../public/assets/country-list';
 import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
@@ -31,13 +33,21 @@ interface MemberUpdateModel {
 })
 export class ProfileHeader {
   public member = input.required<MemberDto>();
+  public isOwnProfile = input<boolean>(true);
+  public friendshipStatus = input<FriendConnectionStatus | undefined>(undefined);
+
   public profileUpdated = output<MemberDto>();
+  public friendshipChanged = output<void>();
 
   private environment = inject(Environment);
   private userService = inject(UserService);
   private memberService = inject(MemberService);
+  private friendService = inject(FriendService);
   private syncService = inject(SyncService);
   private syncRepository = inject(SyncRepository);
+
+  protected FriendStatus = FriendConnectionStatus;
+  protected isProcessingFriendAction = signal(false);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
@@ -132,7 +142,49 @@ export class ProfileHeader {
   });
 
   constructor() {
-    addIcons({ person, closeCircle, pencil, arrowUndo, trashBin});
+    addIcons({ person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove });
+  }
+
+  protected sendFriendRequest(): void {
+    this.isProcessingFriendAction.set(true);
+    this.friendService.sendFriendRequest(this.member().id).subscribe({
+      next: () => {
+        this.isProcessingFriendAction.set(false);
+        this.friendshipChanged.emit();
+      },
+      error: (err) => {
+        console.error('Błąd wysyłania zaproszenia:', err);
+        this.isProcessingFriendAction.set(false);
+      }
+    });
+  }
+
+  protected acceptFriendRequest(): void {
+    this.isProcessingFriendAction.set(true);
+    this.friendService.acceptFriendRequest(this.member().id).subscribe({
+      next: () => {
+        this.isProcessingFriendAction.set(false);
+        this.friendshipChanged.emit();
+      },
+      error: (err) => {
+        console.error('Błąd akceptacji zaproszenia:', err);
+        this.isProcessingFriendAction.set(false);
+      }
+    });
+  }
+
+  protected removeFriendOrRequest(): void {
+    this.isProcessingFriendAction.set(true);
+    this.friendService.removeFriendOrRequest(this.member().id).subscribe({
+      next: () => {
+        this.isProcessingFriendAction.set(false);
+        this.friendshipChanged.emit();
+      },
+      error: (err) => {
+        console.error('Błąd usuwania relacji:', err);
+        this.isProcessingFriendAction.set(false);
+      }
+    });
   }
 
   protected startEditing(): void {

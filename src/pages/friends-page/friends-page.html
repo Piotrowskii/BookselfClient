@@ -1,0 +1,98 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="px-2 pt-2">
+    <ion-searchbar
+      placeholder="Szukaj nowych znajomych..."
+      [value]="searchQuery()"
+      [debounce]="300"
+      (ionInput)="onSearch($event)"
+      (ionClear)="clearSearch()">
+    </ion-searchbar>
+  </ion-toolbar>
+
+  @if (!searchQuery()) {
+    <ion-toolbar class="px-4 pb-2">
+      <ion-segment [value]="selectedSegment()" (ionChange)="onSegmentChange($event)">
+        <ion-segment-button value="friends">
+          <ion-label>Znajomi</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="requests">
+          <div class="flex items-center gap-2">
+            <ion-label>Zaproszenia</ion-label>
+            @if (pendingRequests().length > 0) {
+              <ion-badge color="danger">{{ pendingRequests().length }}</ion-badge>
+            }
+          </div>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-toolbar>
+  }
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- WYNIKI WYSZUKIWANIA -->
+  @if (searchQuery()) {
+    <div class="mb-2 text-sm text-gray-400">Wyniki wyszukiwania:</div>
+    <ion-list lines="none" class="bg-transparent">
+      @for (user of searchResults(); track user.id) {
+        <ion-item button (click)="openUserProfile(user.id)" class="mb-2 rounded-xl bg-[#25232a]">
+          <shared-member-picture [imageUrl]="user.imageUrl" class="w-10 h-10 mr-3" slot="start"></shared-member-picture>
+          <ion-label>
+            <h2 class="font-bold text-white">{{ user.displayName }}</h2>
+            @if (user.description) {
+              <p class="text-xs text-gray-400 truncate">{{ user.description }}</p>
+            }
+          </ion-label>
+        </ion-item>
+      } @empty {
+        <div class="text-center text-gray-400 mt-8">Nie znaleziono użytkowników.</div>
+      }
+    </ion-list>
+  } @else {
+    <!-- LISTA ZNAJOMYCH -->
+    @if (selectedSegment() === 'friends') {
+      <ion-list lines="none" class="bg-transparent">
+        @for (friend of friends(); track friend.id) {
+          <ion-item button (click)="openUserProfile(friend.id)" class="mb-2 rounded-xl bg-[#25232a]">
+            <shared-member-picture [imageUrl]="friend.imageUrl" class="w-10 h-10 mr-3" slot="start"></shared-member-picture>
+            <ion-label>
+              <h2 class="font-bold text-white">{{ friend.displayName }}</h2>
+              @if (friend.description) {
+                <p class="text-xs text-gray-400 truncate">{{ friend.description }}</p>
+              }
+            </ion-label>
+          </ion-item>
+        } @empty {
+          <div class="text-center text-gray-400 mt-12">
+            <p>Nie masz jeszcze żadnych znajomych.</p>
+            <p class="text-xs mt-1">Użyj wyszukiwarki powyżej, aby kogoś znaleźć!</p>
+          </div>
+        }
+      </ion-list>
+    }
+
+    <!-- OCZEKUJĄCE ZAPROSZENIA -->
+    @if (selectedSegment() === 'requests') {
+      <ion-list lines="none" class="bg-transparent">
+        @for (req of pendingRequests(); track req.id) {
+          <ion-item button (click)="openUserProfile(req.id)" class="mb-2 rounded-xl bg-[#25232a]">
+            <shared-member-picture [imageUrl]="req.imageUrl" class="w-10 h-10 mr-3" slot="start"></shared-member-picture>
+            <ion-label>
+              <h2 class="font-bold text-white">{{ req.displayName }}</h2>
+              <p class="text-xs text-gray-400">Chce Cię dodać do znajomych</p>
+            </ion-label>
+            <div slot="end" class="flex gap-1">
+              <ion-button color="success" fill="solid" size="small" (click)="acceptRequest(req.id, $event)">
+                <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+              </ion-button>
+              <ion-button color="danger" fill="outline" size="small" (click)="removeOrReject(req.id, $event)">
+                <ion-icon slot="icon-only" name="close"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-item>
+        } @empty {
+          <div class="text-center text-gray-400 mt-12">Brak oczekujących zaproszeń.</div>
+        }
+      </ion-list>
+    }
+  }
+</ion-content>

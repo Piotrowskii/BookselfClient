@@ -37,6 +37,10 @@ export class MemberService {
     return this.http.put<MemberDto>(`${this.environment.apiUrl()}Members`,updateDto, { withCredentials: true } )
   }
 
+  public getSearchMembersUrl(displayName: string): string {
+    return `${this.environment.apiUrl()}Members?displayName=${encodeURIComponent(displayName)}`;
+  }
+
   private apiUrlWithPreferedLanguage(url: string){
     const preferedBookSource = this.userService.preferedBookSource();
     const baseUrl = this.environment.apiUrl() + url;

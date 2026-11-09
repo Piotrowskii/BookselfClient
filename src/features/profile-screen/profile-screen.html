@@ -42,7 +42,14 @@
       <div class="flex flex-col items-center w-full mt-6 gap-4">
         
         <!-- Profile header -->
-        <app-profile-header [member]="info" (profileUpdated)="memberInfo.set($event)" class="w-full"></app-profile-header>
+        <app-profile-header 
+          [member]="info" 
+          [isOwnProfile]="isOwnProfile()"
+          [friendshipStatus]="memberDetails.value()?.friendshipStatus"
+          (profileUpdated)="memberInfo.set($event)" 
+          (friendshipChanged)="memberDetails.reload()"
+          class="w-full">
+        </app-profile-header>
 
         @if (memberDetails.value(); as details) {
 

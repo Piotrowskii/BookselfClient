@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon } from "@ionic/angular";
 import { addIcons } from 'ionicons';
-import { book, flask, library, person, personOutline } from 'ionicons/icons';
+import { book, flask, library, people, person, personOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-navigation-tabs',
@@ -12,6 +12,6 @@ import { book, flask, library, person, personOutline } from 'ionicons/icons';
 })
 export class NavigationTabs {
   constructor() {
-    addIcons({ library, book, person, flask });
+    addIcons({ library, book, people, person, flask });
   }
 }

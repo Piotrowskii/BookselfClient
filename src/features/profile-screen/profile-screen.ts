@@ -1,4 +1,4 @@
-import { Component, inject, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular';
@@ -20,6 +20,9 @@ import { BookCover } from '../../shared/book-cover/book-cover';
   templateUrl: './profile-screen.html',
 })
 export class ProfileScreen {
+  // Odbieramy ID z ProfilePage
+  public userId = input<string | null | undefined>(null);
+
   private router = inject(Router);
   private userService = inject(UserService);
   private memberService = inject(MemberService);
@@ -29,14 +32,24 @@ export class ProfileScreen {
   protected isLoggedIn = computed(() => this.userService.currentUser() !== null);
   protected currentUserId = computed(() => this.userService.currentUser()?.id);
 
+  // Docelowe ID profilu: przekazane z URL lub zalogowanego użytkownika
+  protected targetUserId = computed(() => this.userId() || this.currentUserId());
+
+  // Czy to nasz własny profil?
+  protected isOwnProfile = computed(() => {
+    const target = this.targetUserId();
+    const current = this.currentUserId();
+    return !target || target === current;
+  });
+
   protected memberInfo = httpResource<MemberDto>(() => {
-    const id = this.currentUserId();
+    const id = this.targetUserId();
     if (!id || this.isOffline() || !this.isLoggedIn()) return undefined;
     return this.memberService.getMemberUrl(id);
   });
 
   protected memberDetails = httpResource<MemberProfileDto>(() => {
-    const id = this.currentUserId();
+    const id = this.targetUserId();
     if (!id || this.isOffline() || !this.isLoggedIn()) return undefined;
     return this.memberService.getMemberProfileUrl(id);
   });
