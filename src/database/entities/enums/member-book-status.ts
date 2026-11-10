@@ -2,8 +2,7 @@ export enum MemberBookStatus {
   Unread = 0,
   Read = 1,
   Abandoned = 2,
-  Reading = 3,
-  Removed = 4
+  Reading = 3
 }
 
 export function getMemberBookStatusColor(status: MemberBookStatus): string {
@@ -16,8 +15,6 @@ export function getMemberBookStatusColor(status: MemberBookStatus): string {
       return 'status-read';
     case MemberBookStatus.Abandoned:
       return 'status-abandoned';
-    case MemberBookStatus.Removed:
-      return 'status-removed';
     default:
       return 'medium';
   }
@@ -35,8 +32,6 @@ export function getMemberBookStatusIcon(status: MemberBookStatus): string {
       return 'checkmark-circle';
     case MemberBookStatus.Abandoned:
       return 'remove-circle';
-    case MemberBookStatus.Removed:
-      return 'trash';
     default:
       return 'help-circle';
   }
@@ -52,8 +47,6 @@ export function getMemberBookStatusLabel(status: MemberBookStatus): string {
       return 'Czytana';
     case MemberBookStatus.Abandoned:
       return 'Porzucona';
-    case MemberBookStatus.Removed:
-      return 'Usunięta';
     default:
       return 'Nieznany';
   }

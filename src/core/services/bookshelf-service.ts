@@ -30,6 +30,8 @@ export class BookshelfService {
     loader: ({params}) => this.bookshelfRepository.getAllWithoutBooks()
   });
 
+  public selectedMemberBook = signal<MemberBook | undefined>(undefined);
+
   public selectedBookshelfId = signal<string | undefined>(undefined);
   public selectedBookId = signal<string | undefined>(undefined);
   public selectedBook = computed(() => {
@@ -51,7 +53,7 @@ export class BookshelfService {
     const active = this.activeEditBookshelf();
     const mode = this.viewMode();
 
-    return mode === ViewMode.View ? selected : active;
+    return (mode === ViewMode.View || mode === ViewMode.ViewMemberBook) ? selected : active;
   });
   public selectedBookshelf = resource({
     params: () => {

@@ -22,6 +22,7 @@ type MemberBookProps = {
   title: string;
   authors: string[];
   bookStatus: MemberBookStatus;
+  numberOfCopies: number;
   isbn: string | null;
 };
 
@@ -43,6 +44,9 @@ export class MemberBook extends SyncEntity{
 
   @Column({type: 'datetime', nullable: false})
   addedAt!: Date;
+
+  @Column({type: 'integer', nullable: false})
+  numberOfCopies!: number;
 
   @Column({type: 'text', nullable: true})
   isbn!: string | null;
@@ -67,6 +71,7 @@ export class MemberBook extends SyncEntity{
     entity.title = props.title;
     entity.authors = props.authors;
     entity.bookStatus = props.bookStatus;
+    entity.numberOfCopies = props.numberOfCopies;
     entity.addedAt = new Date();
     entity.isbn = props.isbn;
 
@@ -86,10 +91,27 @@ export class MemberBook extends SyncEntity{
     entity.title = dto.title;
     entity.authors = dto.authors;
     entity.bookStatus = dto.bookStatus;
+    entity.numberOfCopies = dto.numberOfCopies;
     entity.addedAt = new Date(dto.addedAt);
     entity.isbn = dto.isbn;
 
     return entity;
+  }
+
+  toSyncDto(): MemberBookSyncDto {
+    return {
+      id: this.id,
+      updatedAt: this.updatedAt.toISOString(),
+      deletedAt: this.deletedAt ? this.deletedAt.toISOString() : null,
+      favouriteStatus: this.favouriteStatus,
+      title: this.title,
+      authors: this.authors,
+      bookStatus: this.bookStatus,
+      addedAt: this.addedAt.toISOString(),
+      numberOfCopies: this.numberOfCopies,
+      isbn: this.isbn,
+      isbnBook: this.isbnBook || null,
+    };
   }
 
   get bookTitle(): string{
@@ -115,8 +137,6 @@ export class MemberBook extends SyncEntity{
         return 'status-read';
       case MemberBookStatus.Abandoned:
         return 'status-abandoned';
-      case MemberBookStatus.Removed:
-        return 'status-removed';
       default:
         return 'medium';
     }
@@ -128,19 +148,12 @@ export class MemberBook extends SyncEntity{
     switch (this.bookStatus){
       case MemberBookStatus.Unread:
       return 'book-outline';
-
     case MemberBookStatus.Reading:
       return 'book';
-
     case MemberBookStatus.Read:
       return 'checkmark-circle';
-
     case MemberBookStatus.Abandoned:
       return 'remove-circle';
-
-    case MemberBookStatus.Removed:
-      return 'trash';
-
     default:
       return 'help-circle';
     }
@@ -156,8 +169,6 @@ export class MemberBook extends SyncEntity{
         return 'Czytana';
       case MemberBookStatus.Abandoned:
         return 'Porzucona';
-      case MemberBookStatus.Removed:
-        return 'Usunięta';
       default:
         return 'Nieznany';
     }

@@ -69,6 +69,7 @@ export class AddPerformanceTestBookshelf {
           authors: [`Author ${((bookIndex - 1) % 10) + 1}`],
           bookStatus: Math.floor(Math.random() * 5) as MemberBookStatus,
           favouriteStatus: FavouriteStatus.None,
+          numberOfCopies: 1,
           isbn: null,
         });
 

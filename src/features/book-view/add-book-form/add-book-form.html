@@ -79,6 +79,30 @@
             }
           </div>
 
+          <!-- Number of copies -->
+          <div>
+            <ion-input
+              label="Liczba egzemplarzy" 
+              labelPlacement="floating"
+              type="number"
+              placeholder="Wprowadź liczbe egzemplarzy książki"
+              [formField]="bookForm.numberOfCopies"
+              fill="solid"
+              shape="round"
+              min="1"
+              max="99"
+            >
+            </ion-input>
+            
+            @if (bookForm.numberOfCopies().invalid() && bookForm.numberOfCopies().touched()) {
+              <div class="p-1">
+                <ion-text color="danger">
+                  <p class="text-xs">{{ bookForm.numberOfCopies().errors()[0]?.message }}</p>
+                </ion-text>
+              </div>
+            }
+          </div>
+
           <!-- Isbn -->
           <div>
             <ion-input
@@ -136,7 +160,6 @@
             <ion-select-option [value]="MemberBookStatus.Reading">{{ getMemberBookStatusLabel(MemberBookStatus.Reading) }}</ion-select-option>
             <ion-select-option [value]="MemberBookStatus.Read">{{ getMemberBookStatusLabel(MemberBookStatus.Read) }}</ion-select-option>
             <ion-select-option [value]="MemberBookStatus.Abandoned">{{ getMemberBookStatusLabel(MemberBookStatus.Abandoned) }}</ion-select-option>
-            <ion-select-option [value]="MemberBookStatus.Removed">{{ getMemberBookStatusLabel(MemberBookStatus.Removed) }}</ion-select-option>
           </ion-select>
 
         </div>

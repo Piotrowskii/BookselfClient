@@ -72,4 +72,15 @@ export class ShelfBook extends SyncEntity{
 
     return entity;
   }
+
+  toSyncDto(): ShelfBookSyncDto {
+    return {
+      id: this.id,
+      updatedAt: this.updatedAt.toISOString(),
+      deletedAt: this.deletedAt ? this.deletedAt.toISOString() : null,
+      order: this.order,
+      memberBookId: this.memberBookId,
+      shelfId: this.shelfId,
+    };
+  }
 }

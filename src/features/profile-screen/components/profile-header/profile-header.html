@@ -28,14 +28,6 @@
         <ion-button expand="block" class="flex-1" color="success" (click)="startEditing()">Edytuj</ion-button>
         <ion-button expand="block" color="danger" class="flex-1" (click)="logout()">Wyloguj</ion-button>
       </div>
-
-      <!-- Sync bar -->
-      <div class="w-full mt-6 flex flex-col gap-3">
-        <div class="flex gap-2">
-          <ion-button expand="block" fill="outline" class="flex-1" (click)="checkChanges()">Sprawdź zmiany</ion-button>
-          <ion-button expand="block" class="flex-1" (click)="syncChanges()">Synchronizuj</ion-button>
-        </div>
-      </div>
     } @else {
       <!-- Przyciski relacji dla profilu innego użytkownika -->
       <div class="flex w-full mt-4 gap-2">

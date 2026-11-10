@@ -51,7 +51,8 @@ export class MemberBookRepository {
   getAll(): Promise<MemberBook[]> {
     return this.repository.find({
       relations: {
-        isbnBook: true
+        isbnBook: true,
+        shelfBooks: true
       },
     });
   }
@@ -66,28 +67,14 @@ export class MemberBookRepository {
     });
   }
 
-  getAllWithShelfBooksOnOtherBookshelves(excludedBookshelfId: string): Promise<MemberBook[]>{
+  getAllWithShelfBooksOnOtherBookshelves(excludedBookshelfId: string): Promise<MemberBook[]> {
     return this.repository
       .createQueryBuilder('memberBook')
-      .andWhere(qb => {
-        const hasShelfBookQuery = qb.subQuery()
-          .select('1')
-          .from(ShelfBook, 'sb_any')
-          .where('sb_any.memberBookId = memberBook.id')
-          .getQuery();
-        return `EXISTS ${hasShelfBookQuery}`;
-      })
-      .andWhere(qb => {
-        const onExcludedBookshelfQuery = qb.subQuery()
-          .select('1')
-          .from(ShelfBook, 'sb_excluded')
-          .innerJoin('sb_excluded.shelf', 'shelf_excluded')
-          .where('sb_excluded.memberBookId = memberBook.id')
-          .andWhere(`shelf_excluded.bookshelfId = :excludedId`, {excludedId: excludedBookshelfId})
-          .getQuery();
-        return `NOT EXISTS ${onExcludedBookshelfQuery}`;
-      })
-    .getMany();
+      .leftJoinAndSelect('memberBook.isbnBook', 'isbnBook')
+      .innerJoinAndSelect('memberBook.shelfBooks', 'sb')
+      .innerJoin('sb.shelf', 'shelf')
+      .where('shelf.bookshelfId != :excludedId', { excludedId: excludedBookshelfId })
+      .getMany();
   }
 
   alreadyExistsByIsbn(isbn: string): Promise<boolean>{
@@ -96,5 +83,13 @@ export class MemberBookRepository {
 
   alreadyExistsByTitle(title: string): Promise<boolean>{
     return this.repository.existsBy({title: title.toLowerCase()});
+  }
+
+  async countPlacedShelfBooks(id: string): Promise<number> {
+    const book = await this.repository.findOne({
+      where: {id: id},
+      relations: {shelfBooks: true}
+    });
+    return book?.shelfBooks.length ?? 0;
   }
 }

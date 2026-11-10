@@ -1,0 +1,12 @@
+<ion-content [fullscreen]="true">
+  <div class="relative flex items-center mt-2 mb-4">
+    <ion-button shape="round" fill="clear" class="ml-2" (click)="navigateToProfile()">
+      <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+    </ion-button>
+
+    <h1 class="absolute left-1/2 -translate-x-1/2 m-0 whitespace-nowrap">
+      Ustawienia
+    </h1>
+  </div>
+  <app-profile-settings></app-profile-settings>
+</ion-content>

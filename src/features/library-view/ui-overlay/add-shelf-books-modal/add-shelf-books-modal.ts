@@ -13,6 +13,11 @@ import { BookCover } from '../../../../shared/book-cover/book-cover';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Subscription } from 'rxjs';
 
+export type BookToAdd = {
+  memberBook: MemberBook;
+  availableCopies: number;
+};
+
 @Component({
   selector: 'library-ui-add-shelf-books-modal',
   imports: [IonIcon, CdkDrag, CdkDropList, CdkDragHandle, IonModal, IonText, IonSearchbar, IonContent, BookCover, CdkScrollable],
@@ -48,18 +53,59 @@ export class AddShelfBooksModal {
       const otherBooks = this.booksOnOtherBookshelves.hasValue() ? this.booksOnOtherBookshelves.value() : undefined;
       if(!bookshelf || !otherBooks) return undefined;
 
-      const ids = bookshelf.shelves.flatMap((sh) => sh.shelfBooks).map((sb) => sb.memberBookId);
+      // Track every placed MemberBook entity and total placed copies across ALL bookshelves
+      const placedBooksMap = new Map<string, {memberBook: MemberBook; placed: number}>();
 
-      return { possibleIds: ids, booksOnOtherBookshelvesIds: otherBooks.map((mb) => mb.id) };
+      // Active
+      for(const sh of bookshelf.shelves){
+        for(const sb of sh.shelfBooks){
+          const current = placedBooksMap.get(sb.memberBookId);
+          placedBooksMap.set(sb.memberBookId, {
+            memberBook: sb.memberBook,
+            placed: (current?.placed ?? 0) + 1
+          })
+        }
+      }
+
+      // Other
+      for(const mb of otherBooks){
+        const current = placedBooksMap.get(mb.id);
+        placedBooksMap.set(mb.id,{
+          memberBook: mb,
+          placed: (current?.placed ?? 0) + mb.shelfBooks.length
+        })
+      }
+
+      const allPlacedIds = Array.from(placedBooksMap.keys());
+      const partiallyPlacedToAdd: BookToAdd[] = [];
+
+      for(const {memberBook, placed} of placedBooksMap.values()){
+        const availableCopies = memberBook.numberOfCopies - placed;
+        if(availableCopies > 0){
+          partiallyPlacedToAdd.push({memberBook, availableCopies});
+        }
+      }
+      
+      return {allPlacedIds, partiallyPlacedToAdd};
     },
-    loader: async ({ params }) => {
-      const possibleMemberBooks = await this.memberBookRepo.getAllNotIn(params.possibleIds);
-      return possibleMemberBooks.filter(mb => !params.booksOnOtherBookshelvesIds.includes(mb.id));
+    loader: async ({ params }): Promise<BookToAdd[]> => {
+      const unplacedBooks = await this.memberBookRepo.getAllNotIn(params.allPlacedIds);
+      
+      const unplacedToAdd: BookToAdd[] = unplacedBooks
+        .filter((mb) => mb.numberOfCopies > 0)
+        .map((mb) => ({
+          memberBook: mb,
+          availableCopies: mb.numberOfCopies,
+      }))
+
+      return [...params.partiallyPlacedToAdd, ...unplacedToAdd].sort(
+        (a, b) => b.memberBook.updatedAt.getTime() - a.memberBook.updatedAt.getTime()
+      );
     }
   })
 
   protected searchQuery = signal('');
-  protected filteredBooks = computed<MemberBook[] | undefined>(() => {
+  protected filteredBooks = computed<BookToAdd[] | undefined>(() => {
     const books = this.booksToAdd;
     if (!books.hasValue()) return undefined;
 
@@ -68,9 +114,9 @@ export class AddShelfBooksModal {
     const query = this.searchQuery().toLowerCase().trim();
     if (!query) return bookList;
 
-    return bookList.filter((b) => {
-      const safeTitle = b.bookTitle ? b.bookTitle.toLowerCase() : '';
-      const safeAuthors = b.bookAuthors ? b.bookAuthors.join(' ').toLowerCase() : '';
+    return bookList.filter(({memberBook}) => {
+      const safeTitle = memberBook.bookTitle ? memberBook.bookTitle.toLowerCase() : '';
+      const safeAuthors = memberBook.bookAuthors ? memberBook.bookAuthors.join(' ').toLowerCase() : '';
       return safeTitle.includes(query) || safeAuthors.includes(query);
     });
   });

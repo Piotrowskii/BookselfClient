@@ -33,8 +33,8 @@ export interface MemberBookSyncDto extends SyncEntityDto {
   authors: string[];
   bookStatus: MemberBookStatus;
   addedAt: string;
+  numberOfCopies: number;
   isbn: string | null;
-  memberId: string;
   isbnBook: IsbnBookDetailsDto | null;
 }
 
@@ -42,7 +42,6 @@ export interface BookshelfSyncDto extends SyncEntityDto {
   name: string;
   order: number;
   bookWidth: number;
-  memberId: string;
 }
 
 export interface ShelfSyncDto extends SyncEntityDto {
@@ -54,4 +53,8 @@ export interface ShelfBookSyncDto extends SyncEntityDto {
   order: number;
   memberBookId: string;
   shelfId: string;
+}
+
+export interface SyncCheckResponseDto{
+  hasUpdates: boolean;
 }

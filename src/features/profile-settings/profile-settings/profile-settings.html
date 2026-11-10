@@ -1,0 +1,26 @@
+<div>
+  <ion-list>
+    <ion-item class="bottom-line">
+      <ion-label>
+        <div class="flex flex-col">
+          Widoczność profilu
+          @if(!isLoggedIn()){
+            <span class="text-(--ion-color-medium) text-xs">*Wymaga zalogowania</span>
+          }
+        </div>
+      </ion-label>
+      <ion-select label="" placeholder="Domyślna" [value]="selectedProfileVisibility()" (ionChange)="onProfileVisibilitySelect($event)" [disabled]="!isLoggedIn()">
+        <ion-select-option [value]="ProfileVisibility.CanViewAll">Publiczny</ion-select-option>
+        <ion-select-option [value]="ProfileVisibility.CantViewLibrary">Ukryta biblioteka</ion-select-option>
+        <ion-select-option [value]="ProfileVisibility.CantViewLibraryAndProfileInfo">Profil prywatny</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-item class="bottom-line">
+      <ion-select label="Preferowany język" placeholder="Brak" [value]="selectedLanguage()" (ionChange)="onBookSourceSelect($event)">
+        <ion-select-option [value]="BookSourceLanguage.Polish">Polski</ion-select-option>
+        <ion-select-option [value]="BookSourceLanguage.English">Angielski</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </ion-list>
+</div>
