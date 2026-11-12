@@ -1,0 +1,79 @@
+<div class="h-full flex flex-col">
+
+  <!-- Error getting list -->
+  @if (pendingRequestsResource.error()) {
+    <div class="flex-1 h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-icon name="alert-circle-outline" class="size-12 text-(--ion-color-danger) mb-4"></ion-icon>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Nie udało się załadować zaproszeń</h2>
+      <p class="text-sm text-(--ion-color-medium)">Wystąpił problem podczas pobierania zaproszeń do znajomych. Spróbuj ponownie za chwilę.</p>
+    </div>
+  }
+  <!-- Loading -->
+  @else if (pendingRequestsResource.isLoading()) {
+    <div class="flex-1 h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-spinner name="crescent" color="primary" class="size-14 mb-4"></ion-spinner>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Ładowanie zaproszeń</h2>
+      <p class="text-sm text-(--ion-color-medium)">Chwilka, sprawdzamy, kto chce Cię dodać do znajomych...</p>
+    </div>
+  }
+  <!-- Empty requests -->
+  @else if (pendingRequestsResource.hasValue() && pendingRequestsResource.value()?.length === 0) {
+    <div class="flex-1 h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-icon name="mail-open-outline" class="size-12 text-(--ion-color-medium) mb-4"></ion-icon>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Brak nowych zaproszeń</h2>
+      <p class="text-sm text-(--ion-color-medium)">Nie masz żadnych oczekujących zaproszeń do znajomych. Gdy ktoś zechce Cię dodać, pojawi się tutaj.</p>
+    </div>
+  }
+  <!-- Friend list -->
+  @else {
+    <ion-list lines="none">
+      @for (req of pendingRequestsResource.value(); track req.id) {
+        <ion-item button (click)="openMemberProfile(req.id)">
+          <shared-member-picture [imageUrl]="req.imageUrl" class="w-14 h-14 mr-3" slot="start"></shared-member-picture>
+
+          <ion-label class="py-2">
+            <h2 class="font-bold!">{{ req.displayName }}</h2>
+
+            @if (req.description; as description) {
+              <p class="text-xs! line-clamp-2!">{{ description }}</p>
+            }
+
+            <div class="flex flex-row flex-wrap items-center gap-x-3 mt-2">
+
+              <!-- Country -->
+              @if (req.countryCode; as countryCode) {
+                <div class="flex flex-row items-center gap-1.5">
+                  <img [src]="'/assets/flags/' + countryCode.toUpperCase() + '.svg'" class="w-5 h-3.5 object-cover rounded-sm" [alt]="countryCode">
+                  <span class="text-xs text-(--ion-color-medium)">
+                    {{ countryCode.toUpperCase() }}
+                  </span>
+                </div>
+              }
+
+              <!-- Request date -->
+              <div class="flex flex-row items-center gap-1.5">
+                <ion-icon name="calendar-outline" class="text-sm text-(--ion-color-medium)">
+                </ion-icon>
+                <span class="text-xs text-(--ion-color-medium)">
+                  {{ req.modifiedAt | date:'dd.MM.yyyy' }}
+                </span>
+              </div>
+
+            </div>
+          </ion-label>
+
+          <!-- Accept, Deny buttons -->
+          <div slot="end" class="flex gap-2">
+            <ion-button color="success" fill="solid" size="medium" (click)="acceptRequest(req.id, $event)">
+              <ion-icon slot="icon-only" name="checkmark"></ion-icon>
+            </ion-button>
+
+            <ion-button color="danger" fill="outline" size="medium" (click)="removeOrReject(req.id, $event)">
+              <ion-icon slot="icon-only" name="close"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</div>

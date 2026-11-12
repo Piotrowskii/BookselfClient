@@ -1,0 +1,67 @@
+<div class="h-full flex flex-col">
+
+  <!-- Error getting list -->
+  @if(friendsResource.error()){
+    <div class="flex-1 h-full flex flex-col items-center justify-center px-6 text-center">
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Nie udało się załadować listy</h2>
+      <p class="text-sm text-(--ion-color-medium)">Wystąpił problem podczas pobierania danych. Spróbuj ponownie za chwilę</p>
+    </div>
+  }
+  <!-- Loading -->
+  @else if (friendsResource.isLoading()) {
+    <div class="flex-1 h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-spinner name="crescent" color="primary" class="size-14"></ion-spinner>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Ładowanie znajomych</h2>
+      <p class="text-sm text-(--ion-color-medium)"> Chwilka, pobieramy listę znajomych...</p>
+    </div>
+  }
+  <!-- Empty list -->
+  @else if (friendsResource.hasValue() && friendsResource.value()?.length === 0) {
+    <div class="flex-1 h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-icon name="person-outline" class="size-12"></ion-icon>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Brak znajomych</h2>
+      <p class="text-sm text-(--ion-color-medium)">Nie masz jeszcze żadnych znajomych. Dodaj pierwszą osobę, aby rozpocząć!</p>
+    </div>
+  }
+  <!-- Friend list -->
+  @else {
+    <ion-list lines="none">
+      @for (friend of friendsResource.value(); track friend.id) {
+        <ion-item button (click)="openMemberProfile(friend.id)">
+          <shared-member-picture [imageUrl]="friend.imageUrl" class="w-14 h-14 mr-3" slot="start"></shared-member-picture>
+
+          <ion-label class="py-2">
+            <h2 class="font-bold! text-xl!">{{ friend.displayName }}</h2>
+
+            @if (friend.description; as description) {
+              <p class="text-xs! line-clamp-2!">{{ description }}</p>
+            }
+
+            <div class="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+
+              <!-- Country -->
+              @if (friend.countryCode; as countryCode) {
+                <div class="flex flex-row items-center gap-1.5">
+                  <img [src]="'/assets/flags/' + countryCode.toUpperCase() + '.svg'" class="w-5 h-3.5 object-cover rounded-sm" [alt]="countryCode">
+                  <span class="text-xs text-(--ion-color-medium)">
+                    {{ countryCode.toUpperCase() }}
+                  </span>
+                </div>
+              }
+
+              <!-- Friends since -->
+              <div class="flex flex-row items-center gap-1.5">
+                <ion-icon name="calendar-outline" class="text-sm text-(--ion-color-medium)"></ion-icon>
+                <span class="text-xs text-(--ion-color-medium)">
+                  Znajomi od {{ friend.modifiedAt | date:'dd.MM.yyyy' }}
+                </span>
+              </div>
+
+            </div>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+</div>
+
