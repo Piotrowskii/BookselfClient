@@ -10,10 +10,12 @@ import { UserService } from '../../../core/services/user-service';
 import { addIcons } from 'ionicons';
 import { MemberPictureComponent } from '../../../shared/member-picture/member-picture';
 import { DatePipe } from '@angular/common';
-import { alertCircleOutline, calendarOutline, checkmark, personAddOutline, personRemoveOutline } from 'ionicons/icons';
+import { alertCircleOutline, calendarOutline, checkmark, checkmarkOutline, peopleOutline, personAddOutline, personRemoveOutline } from 'ionicons/icons';
+import { FriendshipStatusBadge } from '../../../shared/friendship-status-badge/friendship-status-badge';
+import { FriendConnectionStatus } from '../../../core/enums/api/friend-connection-status';
 
 @Component({
-  imports: [IonModal, IonButton, IonIcon, MemberPictureComponent, IonItem, IonList, IonSearchbar, IonToolbar, IonContent, IonHeader, IonSpinner, IonLabel, DatePipe],
+  imports: [IonModal, IonButton, IonIcon, MemberPictureComponent, IonItem, IonList, IonSearchbar, IonToolbar, IonContent, IonHeader, IonSpinner, IonLabel, DatePipe, FriendshipStatusBadge],
   selector: 'app-search-friends-modal',
   styleUrl: './search-friends-modal.css',
   templateUrl: './search-friends-modal.html',
@@ -29,19 +31,32 @@ export class SearchFriendsModal {
 
   protected searchQuery = signal<string>('');
 
-  protected searchResultsResource = httpResource<MemberDto[]>(() => {
+  protected searchResultsResource = httpResource<MemberFriendDto[]>(() => {
     const currentMember = this.userService.currentMember();
     const query = this.searchQuery();
     if (!currentMember || !query) return undefined;
     return this.memberService.getSearchMembersUrl(query);
   });
 
-  protected sendingRequestId = signal<string | null>(null);
+  protected readonly FriendConnectionStatus = FriendConnectionStatus;
+
+  protected processingRequestId = signal<string | null>(null);
   protected sentRequests = signal<Set<string>>(new Set());
+  protected acceptedRequests = signal<Set<string>>(new Set());
   protected requestError = signal(false);
 
   constructor() {
-    addIcons({calendarOutline, alertCircleOutline, personRemoveOutline, checkmark, personAddOutline});
+    addIcons({ calendarOutline, alertCircleOutline, personRemoveOutline, peopleOutline, checkmark, checkmarkOutline, personAddOutline});
+  }
+
+  protected getEffectiveStatus(member: MemberFriendDto): FriendConnectionStatus {
+    if (this.acceptedRequests().has(member.id)) {
+      return FriendConnectionStatus.Friends;
+    }
+    if (this.sentRequests().has(member.id)) {
+      return FriendConnectionStatus.PendingSentByMe;
+    }
+    return member.friendshipStatus;
   }
 
   protected onSearch(event: SearchbarCustomEvent): void {
@@ -53,32 +68,50 @@ export class SearchFriendsModal {
     this.searchQuery.set('');
   }
 
-  protected openUserProfile(userId: string): void {
+  protected async openUserProfile(userId: string, modal: IonModal){
+    await modal.dismiss();
     this.router.navigate(['/home/profile', userId]);
   }
-  
+
   protected sendRequest(userId: string, event: Event): void {
     event.stopPropagation();
 
-    if (this.sendingRequestId() || this.sentRequests().has(userId)) {
+    if (this.processingRequestId() || this.sentRequests().has(userId)) {
       return;
     }
 
     this.requestError.set(false);
-    this.sendingRequestId.set(userId);
+    this.processingRequestId.set(userId);
 
     this.friendService.sendFriendRequest(userId).subscribe({
       next: () => {
-        this.sentRequests.update(current => {
-          const updated = new Set(current);
-          updated.add(userId);
-          return updated;
-        });
-
-        this.sendingRequestId.set(null);
+        this.sentRequests.update(current => new Set(current).add(userId));
+        this.processingRequestId.set(null);
       },
       error: () => {
-        this.sendingRequestId.set(null);
+        this.processingRequestId.set(null);
+        this.requestError.set(true);
+      }
+    });
+  }
+
+  protected acceptRequest(userId: string, event: Event): void {
+    event.stopPropagation();
+
+    if (this.processingRequestId() || this.acceptedRequests().has(userId)) {
+      return;
+    }
+
+    this.requestError.set(false);
+    this.processingRequestId.set(userId);
+
+    this.friendService.acceptFriendRequest(userId).subscribe({
+      next: () => {
+        this.acceptedRequests.update(current => new Set(current).add(userId));
+        this.processingRequestId.set(null);
+      },
+      error: () => {
+        this.processingRequestId.set(null);
         this.requestError.set(true);
       }
     });

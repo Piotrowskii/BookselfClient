@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { FriendService } from '../../../core/services/friend-service';
 import { MemberService } from '../../../core/services/member-service';
 import { UserService } from '../../../core/services/user-service';
@@ -10,28 +10,28 @@ import { MemberPictureComponent } from '../../../shared/member-picture/member-pi
 import { addIcons } from 'ionicons';
 import { calendarOutline, personOutline } from 'ionicons/icons';
 import { DatePipe } from '@angular/common';
+import { FriendshipStatusBadge } from '../../../shared/friendship-status-badge/friendship-status-badge';
 
 @Component({
-  imports: [IonList, IonItem, MemberPictureComponent, IonLabel, IonIcon, IonSpinner, DatePipe],
+  imports: [IonList, IonItem, MemberPictureComponent, IonLabel, IonIcon, IonSpinner, DatePipe, FriendshipStatusBadge],
   selector: 'app-friend-list',
   styleUrl: './friend-list.css',
   templateUrl: './friend-list.html',
 })
-export class FriendList {
+export class FriendList implements OnInit{
   private friendService = inject(FriendService);
-  private memberService = inject(MemberService);
-  private userService = inject(UserService);
   private router = inject(Router);
+
+
+  protected friendsResource = this.friendService.friendsResource;
 
   constructor(){
     addIcons({personOutline, calendarOutline});
   }
 
-  protected friendsResource = httpResource<MemberFriendDto[]>(() => {
-    const currentMember = this.userService.currentMember();
-    if (currentMember === null) return undefined;
-    return this.friendService.getFriendsUrl();
-  });
+  ngOnInit(): void {
+    this.friendService.enableFetching();
+  }
 
   protected openMemberProfile(memberId: string): void {
     this.router.navigate(['/home/profile', memberId]);

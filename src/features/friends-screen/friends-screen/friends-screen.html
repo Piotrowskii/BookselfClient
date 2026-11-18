@@ -1,37 +1,59 @@
-
 <ion-content>
-  
-  @if(!openSearchModal()){
-    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-      <ion-fab-button (click)="openSearchModal.set(true)">
-        <ion-icon name="add"></ion-icon>
-      </ion-fab-button>
-    </ion-fab>
+  @if (!internetService.hasInternetConnection()) {
+    <div class="h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-icon name="cloud-offline-outline" class="size-14 text-(--ion-color-medium) mb-4"></ion-icon>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">
+        {{ internetService.internetConnectionError() ?? 'Brak połączenia' }}
+      </h2>
+      <p class="text-sm text-(--ion-color-medium) mb-5">
+        Połącz się z internetem, aby zarządzać znajomymi.
+      </p>
+      <ion-button fill="outline" size="small" (click)="internetService.manuallyRetryConnection()">
+        Spróbuj ponownie
+      </ion-button>
+    </div>
   }
+  @else if (!userService.currentMember()) {
+    <div class="h-full flex flex-col items-center justify-center px-6 text-center">
+      <ion-icon name="person-circle-outline" class="size-14 text-(--ion-color-medium) mb-4"></ion-icon>
+      <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Zaloguj się</h2>
+      <p class="text-sm text-(--ion-color-medium)">
+        Zaloguj się na swoje konto, aby wyświetlać i zarządzać znajomymi.
+      </p>
+    </div>
+  }
+  @else {
+    @if (!openSearchModal()) {
+      <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+        <ion-fab-button (click)="openSearchModal.set(true)">
+          <ion-icon name="add"></ion-icon>
+        </ion-fab-button>
+      </ion-fab>
+    }
 
-  <div class="h-full flex flex-col">
-    <ion-segment>
-      <ion-segment-button value="first" content-id="first">
-        <ion-label>Znajomi</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="second" content-id="second">
-        <ion-label>Zaproszenia</ion-label>
-      </ion-segment-button>
-    </ion-segment>
+    <div class="h-full flex flex-col">
+      <ion-segment>
+        <ion-segment-button value="first" content-id="first">
+          <ion-label>Znajomi</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="second" content-id="second">
+          <ion-label>Zaproszenia</ion-label>
+        </ion-segment-button>
+      </ion-segment>
 
-    <ion-segment-view class="flex-1 h-full">
-      <ion-segment-content id="first" class="h-full">
-        <app-friend-list class="block h-full"></app-friend-list>
-      </ion-segment-content>
-      
-      <ion-segment-content id="second" class="h-full">
-        <app-request-list class="block h-full"></app-request-list>
-      </ion-segment-content>
-      
-    </ion-segment-view>
-  </div>
+      <ion-segment-view class="flex-1 h-full">
+        <ion-segment-content id="first" class="h-full">
+          <app-friend-list class="block h-full"></app-friend-list>
+        </ion-segment-content>
+
+        <ion-segment-content id="second" class="h-full">
+          <app-request-list class="block h-full"></app-request-list>
+        </ion-segment-content>
+      </ion-segment-view>
+    </div>
+  }
 </ion-content>
 
-@if(openSearchModal()){
+@if (openSearchModal() && internetService.hasInternetConnection() && userService.currentMember()) {
   <app-search-friends-modal [isOpen]="openSearchModal()" (onClose)="openSearchModal.set(false)"></app-search-friends-modal>
 }

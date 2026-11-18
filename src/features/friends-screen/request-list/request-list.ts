@@ -27,32 +27,18 @@ export class RequestList {
     addIcons({alertCircleOutline, mailOpenOutline, checkmark, close, calendarOutline});
   }
 
-  protected pendingRequestsResource = httpResource<MemberFriendDto[]>(() => {
-    const currentMember = this.userService.currentMember();
-    if (currentMember === null) return undefined;
-    return this.friendService.getPendingRequestsUrl();
-  });
-
+  protected pendingRequestsResource = this.friendService.pendingRequestsResource;
 
   protected acceptRequest(requesterId: string, event: Event): void {
     event.stopPropagation();
-    this.friendService.acceptFriendRequest(requesterId).subscribe({
-      // next: () => {
-      //   this.friendsResource.reload();
-      //   this.pendingRequestsResource.reload();
-      // }
-    });
+    this.friendService.acceptFriendRequest(requesterId).subscribe();
   }
 
   protected removeOrReject(memberId: string, event: Event): void {
     event.stopPropagation();
-    this.friendService.removeFriendOrRequest(memberId).subscribe({
-      // next: () => {
-      //   this.friendsResource.reload();
-      //   this.pendingRequestsResource.reload();
-      // }
-    });
+    this.friendService.removeFriendOrRequest(memberId).subscribe();
   }
+  
 
   protected openMemberProfile(memberId: string): void {
     this.router.navigate(['/home/profile', memberId]);

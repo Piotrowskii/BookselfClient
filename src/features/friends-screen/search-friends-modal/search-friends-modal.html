@@ -1,4 +1,4 @@
-<ion-modal [isOpen]="isOpen()" (didDismiss)="closeModal()" [breakpoints]="[0, 1]" [initialBreakpoint]="1" style="--height: 80%" [expandToScroll]="false">
+<ion-modal #modal [isOpen]="isOpen()" (didDismiss)="closeModal()" [breakpoints]="[0, 1]" [initialBreakpoint]="1" style="--height: 80%" [expandToScroll]="false">
   <ng-template>
 
     <!-- Search bar -->
@@ -50,7 +50,9 @@
         @else {
           <ion-list lines="none">
             @for (member of searchResultsResource.value(); track member.id) {
-              <ion-item button (click)="openUserProfile(member.id)" class="bottom-line">
+              @let status = getEffectiveStatus(member);
+
+              <ion-item button (click)="openUserProfile(member.id, modal)" class="bottom-line">
 
                 <!-- Picture -->
                 <shared-member-picture [imageUrl]="member.imageUrl" class="w-14 h-14 mr-3" slot="start"></shared-member-picture>
@@ -63,36 +65,29 @@
                     <p class="text-xs! line-clamp-2!">{{ description }}</p>
                   }
 
-                  <!-- Country -->
+                  
                   <div class="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                    <!-- Country -->
                     @if (member.countryCode; as countryCode) {
                       <div class="flex flex-row items-center gap-1.5">
                         <img [src]="'/assets/flags/' + countryCode.toUpperCase() + '.svg'" class="w-5 h-3.5 object-cover rounded-sm" [alt]="countryCode">
                         <span class="text-xs text-(--ion-color-medium)">{{ countryCode.toUpperCase() }}</span>
                       </div>
                     }
-
-                    <!-- Date joined -->
-                    <div class="flex flex-row items-center gap-1.5">
-                      <ion-icon name="calendar-outline" class="text-sm text-(--ion-color-medium)"></ion-icon>
-                      <span class="text-xs text-(--ion-color-medium)">
-                        {{ member.created | date:'dd.MM.yyyy' }}
-                      </span>
-                    </div>
+                    <!-- Friendship status -->
+                    <shared-friendship-status-badge
+                      [status]="status"
+                      [modifiedAt]="member.friendshipStatusModifiedAt"
+                      [showDate]="status === FriendConnectionStatus.Friends ? true : false"
+                    />
                   </div>
                 </ion-label>
 
-                <div slot="end">
-                  <!-- Send button -->
-                  @if (sentRequests().has(member.id)) {
-                    <ion-button color="success" fill="outline" size="small" disabled>
-                      <ion-icon slot="start" name="checkmark"></ion-icon>Wysłano
-                    </ion-button>
-                  }
-                  @else {
-                    <ion-button color="primary" fill="solid" size="small" [disabled]="sendingRequestId() === member.id" (click)="sendRequest(member.id, $event)">
-                      @if (sendingRequestId() === member.id) {
-                        <ion-spinner name="crescent"></ion-spinner>
+               <div slot="end" class="flex items-center ml-2">
+                  @if (status === FriendConnectionStatus.None) {
+                    <ion-button color="primary" fill="solid" size="medium" [disabled]="processingRequestId() === member.id" (click)="sendRequest(member.id, $event)">
+                      @if (processingRequestId() === member.id) {
+                        <ion-spinner name="crescent" class="size-4"></ion-spinner>
                       }
                       @else {
                         <ion-icon slot="icon-only" name="person-add-outline"></ion-icon>

@@ -50,11 +50,8 @@
               }
 
               <!-- Friends since -->
-              <div class="flex flex-row items-center gap-1.5">
-                <ion-icon name="calendar-outline" class="text-sm text-(--ion-color-medium)"></ion-icon>
-                <span class="text-xs text-(--ion-color-medium)">
-                  Znajomi od {{ friend.modifiedAt | date:'dd.MM.yyyy' }}
-                </span>
+              <div>
+                <shared-friendship-status-badge [status]="friend.friendshipStatus" [modifiedAt]="friend.friendshipStatusModifiedAt"></shared-friendship-status-badge>
               </div>
 
             </div>
