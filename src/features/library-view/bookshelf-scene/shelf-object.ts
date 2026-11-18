@@ -51,9 +51,8 @@ import { SimpleBookshelfText } from "../../../3d-assets/bookshelfs/simple-booksh
       }
 
       <!-- First check if moves based on edit mode, second based on normal view -->
-      @if(  (bookshelfService.viewMode() === ViewMode.EditBookOrder && bookshelfService.selectedBook()?.shelfId === shelf().id) 
-        || ((bookshelfService.viewMode() === ViewMode.Edit || bookshelfService.viewMode() === ViewMode.View) && bookshelfService.selectedBook() !== undefined && bookshelfService.selectedBook()!.shelfId === shelf().id) 
-      ){
+      @if(activateScrollBox())
+      {
         <library-scroll-box-helper 
           [position]="{x: 0, y: scrollBoxPositionY, z: -PARAMS.SHELF_TOTAL_DEPTH}" 
           [dimensions]="{width: width() * 3, height: (PARAMS.BOOK_HEIGHT + PARAMS.SHELF_TOP_GAP) * 4, depth: PARAMS.SHELF_TOTAL_DEPTH}"
@@ -173,6 +172,24 @@ export class ShelfObject {
       new THREE.Plane(new THREE.Vector3(1, 0, 0), -(posX - offset))
     ];
   }) 
+
+  protected activateScrollBox = computed<boolean>(() => {
+    const mode = this.bookshelfService.viewMode();
+    const selectedBook = this.bookshelfService.selectedBook();
+
+    if (!selectedBook || selectedBook.shelfId !== this.shelf().id) {
+      return false;
+    }
+
+    if (mode === ViewMode.EditBookOrder) return true;
+    
+
+    if ( mode === ViewMode.Edit || mode === ViewMode.View || mode === ViewMode.VisitMember){
+      return true;
+    }
+
+    return false;
+  });
 
   protected leftOverflowText = computed<string | undefined>(() => {
     return this.getOverflowText(Math.abs(this.booksXOffset()), '←', true);

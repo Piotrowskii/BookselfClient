@@ -29,38 +29,48 @@
         <ion-button expand="block" color="danger" class="flex-1" (click)="logout()">Wyloguj</ion-button>
       </div>
     } @else {
-      <!-- Przyciski relacji dla profilu innego użytkownika -->
-      <div class="flex w-full mt-4 gap-2">
-        @switch (friendshipStatus()) {
-          @case (FriendStatus.None) {
-            <ion-button expand="block" class="w-full" color="primary" [disabled]="isProcessingFriendAction()" (click)="sendFriendRequest()">
-              <ion-icon slot="start" name="person-add"></ion-icon>
-              Dodaj do znajomych
-            </ion-button>
+
+      <div class="flex flex-col gap-2">
+        <!-- Frienship buttons -->
+        <div class="flex w-full mt-4 gap-2">
+          @switch (friendshipStatus()) {
+            @case (FriendStatus.None) {
+              <ion-button expand="block" class="w-full" color="primary" [disabled]="isProcessingFriendAction()" (click)="sendFriendRequest()">
+                <ion-icon slot="start" name="person-add"></ion-icon>
+                Dodaj do znajomych
+              </ion-button>
+            }
+            @case (FriendStatus.PendingSentByMe) {
+              <ion-button expand="block" fill="outline" color="warning" class="w-full" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
+                <ion-icon slot="start" name="close"></ion-icon>
+                Anuluj zaproszenie
+              </ion-button>
+            }
+            @case (FriendStatus.PendingReceived) {
+              <ion-button expand="block" color="success" class="flex-1" [disabled]="isProcessingFriendAction()" (click)="acceptFriendRequest()">
+                <ion-icon slot="start" name="checkmark"></ion-icon>
+                Akceptuj
+              </ion-button>
+              <ion-button expand="block" fill="outline" color="danger" class="flex-1" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
+                <ion-icon slot="start" name="close"></ion-icon>
+                Odrzuć
+              </ion-button>
+            }
+            @case (FriendStatus.Friends) {
+              <ion-button expand="block" fill="outline" color="danger" class="w-full" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
+                <ion-icon slot="start" name="person-remove"></ion-icon>
+                Usuń ze znajomych
+              </ion-button>
+            }
           }
-          @case (FriendStatus.PendingSentByMe) {
-            <ion-button expand="block" fill="outline" color="warning" class="w-full" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
-              <ion-icon slot="start" name="close"></ion-icon>
-              Anuluj zaproszenie
-            </ion-button>
-          }
-          @case (FriendStatus.PendingReceived) {
-            <ion-button expand="block" color="success" class="flex-1" [disabled]="isProcessingFriendAction()" (click)="acceptFriendRequest()">
-              <ion-icon slot="start" name="checkmark"></ion-icon>
-              Akceptuj
-            </ion-button>
-            <ion-button expand="block" fill="outline" color="danger" class="flex-1" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
-              <ion-icon slot="start" name="close"></ion-icon>
-              Odrzuć
-            </ion-button>
-          }
-          @case (FriendStatus.Friends) {
-            <ion-button expand="block" fill="outline" color="danger" class="w-full" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
-              <ion-icon slot="start" name="person-remove"></ion-icon>
-              Usuń ze znajomych
-            </ion-button>
-          }
-        }
+        </div>
+
+        <div>
+          <ion-button expand="block" color="secondary" class="w-full" (click)="goToMemberLibrary()">
+            <ion-icon slot="start" name="library" class="mr-2"></ion-icon>
+            Zobacz bilioteke
+          </ion-button>
+        </div>
       </div>
     }
   }

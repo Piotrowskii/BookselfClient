@@ -7,13 +7,19 @@ import { Bookshelf } from '../../database/entities/bookshelf.entity';
 import { produce } from 'immer';
 import { LibraryService } from './library-service';
 import { SelectionType } from '../../enums/library/selection-type';
-import { SyncStatus } from '../../database/entities/enums/sync-status';
 import { Shelf } from '../../database/entities/shelf.entity';
 import { ShelfRepository } from '../../database/repositories/shelf-repository';
 import { ShelfBookRepository } from '../../database/repositories/shelf-book-repository';
 import { MemberBookRepository } from '../../database/repositories/member-book-repository';
 import { MemberBook } from '../../database/entities/member-book.entity';
+import { MemberDto } from '../interfaces/api/member-dto';
+import { BookshelfNameDto } from '../interfaces/api/library-dtos';
 
+export interface VisitMemberContext {
+  member: MemberDto;
+  bookshelfNames: BookshelfNameDto[];
+  activeBookshelf?: Bookshelf;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -47,13 +53,36 @@ export class BookshelfService {
   });
   public disableBookSelection = signal(false);
 
+  //Visiting
+  public visitContext = signal<VisitMemberContext | undefined>(undefined);
+
+  public enterVisitMode(member: MemberDto, bookshelfNames: BookshelfNameDto[]): void {
+    this.visitContext.set({ member, bookshelfNames });
+    this.viewMode.set(ViewMode.VisitMember);
+  }
+
+  public exitVisitMode(): void {
+    if (this.visitContext() !== undefined) {
+      this.visitContext.set(undefined);
+    }
+    if (this.viewMode() === ViewMode.VisitMember) {
+      this.viewMode.set(ViewMode.View);
+    }
+  }
+
   //Bookshelves
   public activeBookshelf = computed(() => {
-    const selected = this.selectedBookshelf.hasValue() ? this.selectedBookshelf.value() : undefined;
-    const active = this.activeEditBookshelf();
     const mode = this.viewMode();
 
-    return (mode === ViewMode.View || mode === ViewMode.ViewMemberBook) ? selected : active;
+    if (mode === ViewMode.VisitMember) {
+      return this.visitContext()?.activeBookshelf;
+    }
+
+    if (mode === ViewMode.View || mode === ViewMode.ViewMemberBook) {
+      return this.selectedBookshelf.hasValue() ? this.selectedBookshelf.value() : undefined;
+    }
+
+    return this.activeEditBookshelf();
   });
   public selectedBookshelf = resource({
     params: () => {
