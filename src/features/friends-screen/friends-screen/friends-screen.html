@@ -1,4 +1,4 @@
-<ion-content>
+<ion-content [scrollY]="false">
   @if (!internetService.hasInternetConnection()) {
     <div class="h-full flex flex-col items-center justify-center px-6 text-center">
       <ion-icon name="cloud-offline-outline" class="size-14 text-(--ion-color-medium) mb-4"></ion-icon>

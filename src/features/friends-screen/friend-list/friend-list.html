@@ -1,4 +1,7 @@
-<div class="h-full flex flex-col">
+<ion-content class="h-full flex flex-col">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
   <!-- Error getting list -->
   @if(friendsResource.error()){
@@ -60,5 +63,5 @@
       }
     </ion-list>
   }
-</div>
+</ion-content>
 

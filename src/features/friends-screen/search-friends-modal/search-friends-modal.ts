@@ -2,7 +2,6 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { SegmentCustomEvent, SearchbarCustomEvent, IonModal, IonButton, IonIcon, IonItem, IonList, IonButtons, IonSearchbar, IonToolbar, IonContent, IonTitle, IonHeader, IonSpinner, IonLabel } from '@ionic/angular';
-import { MemberDto } from '../../../core/interfaces/api/member-dto';
 import { MemberFriendDto } from '../../../core/interfaces/api/member-friend-dto';
 import { FriendService } from '../../../core/services/friend-service';
 import { MemberService } from '../../../core/services/member-service';
@@ -15,7 +14,7 @@ import { FriendshipStatusBadge } from '../../../shared/friendship-status-badge/f
 import { FriendConnectionStatus } from '../../../core/enums/api/friend-connection-status';
 
 @Component({
-  imports: [IonModal, IonButton, IonIcon, MemberPictureComponent, IonItem, IonList, IonSearchbar, IonToolbar, IonContent, IonHeader, IonSpinner, IonLabel, DatePipe, FriendshipStatusBadge],
+  imports: [IonModal, IonButton, IonIcon, MemberPictureComponent, IonItem, IonList, IonSearchbar, IonToolbar, IonContent, IonHeader, IonSpinner, IonLabel, FriendshipStatusBadge],
   selector: 'app-search-friends-modal',
   styleUrl: './search-friends-modal.css',
   templateUrl: './search-friends-modal.html',
