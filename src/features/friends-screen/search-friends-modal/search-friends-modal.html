@@ -1,0 +1,105 @@
+<ion-modal #modal [isOpen]="isOpen()" (didDismiss)="closeModal()" [breakpoints]="[0, 1]" [initialBreakpoint]="1" style="--height: 80%" [expandToScroll]="false">
+  <ng-template>
+
+    <!-- Search bar -->
+    <ion-header class="ion-no-border">
+      <ion-toolbar>
+        <div class="px-2 mt-5">
+          <ion-searchbar placeholder="Szukaj..." style="--background: var(--ion-background-color-step-100);" (ionInput)="onSearch($event)" [debounce]="250" [value]="searchQuery()" (ionClear)="clearSearch()"></ion-searchbar>
+        </div>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content>
+      <div class="h-full flex flex-col">
+
+        <!-- Initial state -->
+        @if (!searchQuery()) {
+          <div class="flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <ion-icon name="people-outline" class="size-14 text-(--ion-color-medium) mb-4"></ion-icon>
+            <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Znajdź znajomych</h2>
+            <p class="text-sm text-(--ion-color-medium)">Wpisz nazwę użytkownika, aby znaleźć osoby i wysłać im zaproszenie do znajomych.</p>
+          </div>
+        }
+        <!-- Error -->
+        @else if (searchResultsResource.error()) {
+          <div class="flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <ion-icon name="alert-circle-outline" class="size-12 text-(--ion-color-danger) mb-4"></ion-icon>
+            <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Nie udało się wyszukać użytkowników</h2>
+            <p class="text-sm text-(--ion-color-medium)">Wystąpił problem podczas wyszukiwania. Spróbuj ponownie za chwilę.</p>
+          </div>
+        }
+        <!-- Loading -->
+        @else if (searchResultsResource.isLoading()) {
+          <div class="flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <ion-spinner name="crescent" color="primary" class="size-14 mb-4"></ion-spinner>
+            <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Wyszukiwanie użytkowników</h2>
+            <p class="text-sm text-(--ion-color-medium)">Chwilka, szukamy pasujących osób...</p>
+          </div>
+        }
+
+        <!-- No results -->
+        @else if (searchResultsResource.hasValue() && searchResultsResource.value()?.length === 0) {
+          <div class="flex-1 flex flex-col items-center justify-center px-6 text-center">
+            <ion-icon name="person-remove-outline" class="size-12 text-(--ion-color-medium) mb-4"></ion-icon>
+            <h2 class="text-lg font-bold text-(--ion-text-color) mb-2">Nie znaleziono użytkowników</h2>
+            <p class="text-sm text-(--ion-color-medium)">Nie znaleziono osób pasujących do "{{ searchQuery() }}". Spróbuj użyć innej nazwy.</p>
+          </div>
+        }
+        <!-- Search results -->
+        @else {
+          <ion-list lines="none">
+            @for (member of searchResultsResource.value(); track member.id) {
+              @let status = getEffectiveStatus(member);
+
+              <ion-item button (click)="openUserProfile(member.id, modal)" class="bottom-line">
+
+                <!-- Picture -->
+                <shared-member-picture [imageUrl]="member.imageUrl" class="w-14 h-14 mr-3" slot="start"></shared-member-picture>
+
+                
+                <ion-label class="py-2">
+                  <h2 class="font-bold!">{{ member.displayName }}</h2>
+
+                  @if (member.description; as description) {
+                    <p class="text-xs! line-clamp-2!">{{ description }}</p>
+                  }
+
+                  
+                  <div class="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                    <!-- Country -->
+                    @if (member.countryCode; as countryCode) {
+                      <div class="flex flex-row items-center gap-1.5">
+                        <img [src]="'/assets/flags/' + countryCode.toUpperCase() + '.svg'" class="w-5 h-3.5 object-cover rounded-sm" [alt]="countryCode">
+                        <span class="text-xs text-(--ion-color-medium)">{{ countryCode.toUpperCase() }}</span>
+                      </div>
+                    }
+                    <!-- Friendship status -->
+                    <shared-friendship-status-badge
+                      [status]="status"
+                      [modifiedAt]="member.friendshipStatusModifiedAt"
+                      [showDate]="status === FriendConnectionStatus.Friends ? true : false"
+                    />
+                  </div>
+                </ion-label>
+
+               <div slot="end" class="flex items-center ml-2">
+                  @if (status === FriendConnectionStatus.None) {
+                    <ion-button color="primary" fill="solid" size="medium" [disabled]="processingRequestId() === member.id" (click)="sendRequest(member.id, $event)">
+                      @if (processingRequestId() === member.id) {
+                        <ion-spinner name="crescent" class="size-4"></ion-spinner>
+                      }
+                      @else {
+                        <ion-icon slot="icon-only" name="person-add-outline"></ion-icon>
+                      }
+                    </ion-button>
+                  }
+                </div>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

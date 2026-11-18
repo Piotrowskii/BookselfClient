@@ -1,0 +1,12 @@
+@if (badgeConfig(); as config) {
+  <ion-badge [color]="config.color" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium text-xs">
+    <ion-icon [name]="config.icon" class="text-sm"></ion-icon>
+    <span>{{ config.label }}</span>
+
+    @if (config.showDate && modifiedAt(); as date) {
+      <span class="opacity-75 font-normal">
+        • {{ date | date:'dd.MM.yyyy' }}
+      </span>
+    }
+  </ion-badge>
+}

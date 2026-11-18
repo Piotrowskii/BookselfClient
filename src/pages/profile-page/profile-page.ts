@@ -1,4 +1,7 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { IonContent } from '@ionic/angular';
 import { ProfileScreen } from '../../features/profile-screen/profile-screen';
 
@@ -9,4 +12,8 @@ import { ProfileScreen } from '../../features/profile-screen/profile-screen';
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './profile-page.css',
 })
-export class ProfilePage {}
+export class ProfilePage {
+  private route = inject(ActivatedRoute);
+
+  protected userId = toSignal(this.route.paramMap.pipe(map(params => params.get('id'))));
+}
