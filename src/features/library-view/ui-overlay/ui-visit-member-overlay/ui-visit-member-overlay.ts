@@ -1,11 +1,11 @@
 import { Component, computed, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { BookshelfService } from '../../../../core/services/bookshelf-service';
 import { MemberService } from '../../../../core/services/member-service';
-import { Platform, IonCard, IonCardTitle, IonCardContent, IonButton, IonIcon, IonSpinner } from '@ionic/angular';
+import { Platform, IonCard, IonCardTitle, IonCardContent, IonButton, IonIcon, IonSpinner, IonFab, IonFabButton } from '@ionic/angular';
 import { LibraryService } from '../../../../core/services/library-service';
 import { Bookshelf } from '../../../../database/entities/bookshelf.entity';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, arrowForwardOutline, arrowUndo, closeOutline, personOutline } from 'ionicons/icons';
+import { arrowBackOutline, arrowForwardOutline, arrowUndo, closeOutline, exitOutline, personOutline } from 'ionicons/icons';
 import { finalize, of } from 'rxjs';
 import { SelectionType } from '../../../../enums/library/selection-type';
 import { SyncPayloadDto } from '../../../../core/interfaces/api/syncing-dtos';
@@ -16,7 +16,7 @@ import { Shelf } from '../../../../database/entities/shelf.entity';
 import { BookCard } from '../book-card/book-card';
 
 @Component({
-  imports: [IonCard, IonCardTitle, IonCardContent, IonButton, IonIcon, IonSpinner, BookCard],
+  imports: [IonCard, IonCardTitle, IonCardContent, IonButton, IonIcon, IonSpinner, BookCard, IonFab, IonFabButton],
   selector: 'library-ui-visit-member-overlay',
   styleUrl: './ui-visit-member-overlay.css',
   templateUrl: './ui-visit-member-overlay.html',
@@ -35,10 +35,9 @@ export class UiVisitMemberOverlay implements OnInit, OnDestroy{
   protected isLoadingBookshelf = signal(false);
   protected loadError = signal(false);
 
-  // TODO: change later so endopint return all bookshelves
   protected sortedBookshelfNames = computed(() => {
     const names = this.bookshelfService.visitContext()?.bookshelfNames ?? [];
-    return names;
+    return [...names].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   })
 
   protected currentBookshelfName = computed(() => {
@@ -56,7 +55,7 @@ export class UiVisitMemberOverlay implements OnInit, OnDestroy{
   });
 
   constructor(){
-    addIcons({arrowBackOutline, arrowForwardOutline, arrowUndo, closeOutline, personOutline});
+    addIcons({arrowBackOutline, arrowForwardOutline, arrowUndo, closeOutline, personOutline, exitOutline});
 
     const backButtonSub = this.platform.backButton.subscribeWithPriority(20, (processNextHandler) => {
       if (this.bookshelfService.selectedBookId()) {

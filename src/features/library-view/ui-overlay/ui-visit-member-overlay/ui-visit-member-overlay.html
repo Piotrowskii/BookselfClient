@@ -15,22 +15,20 @@
     </div>
   }
 
+  <!-- Exit visiting -->
+  @if (!bookshelfService.selectedBook()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="pointer-events-auto">
+      <ion-fab-button color="danger" (click)="exitVisit()">
+        <ion-icon name="exit-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+
   <!-- Top bar  -->
   @if (bookshelfService.selectedBookId() === undefined) {
-    <div class="fixed top-3 left-0 w-full flex flex-col gap-2 px-5">
+    <div class="fixed top-3 left-0 w-full flex flex-col gap-1 px-5">
 
-      <!-- Visiting banner + Exit button -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-(--ion-card-background,var(--ion-background-color)) shadow-sm text-xs font-medium text-(--ion-color-medium)">
-          <ion-icon name="person-outline" class="text-sm"></ion-icon>
-          <span class="truncate max-w-48">{{ bookshelfService.visitContext()?.member?.displayName }}</span>
-        </div>
-
-        <ion-button class="pointer-events-auto" size="small" color="medium" shape="round" (click)="exitVisit()">
-          <ion-icon name="close-outline" slot="start"></ion-icon>
-          Wróć
-        </ion-button>
-      </div>
+      
 
       <!-- Bookshelf switcher -->
       @if (sortedBookshelfNames().length > 0) {
@@ -53,16 +51,27 @@
           </ion-button>
         </div>
       }
+
+      <!-- Visiting banner + Exit button -->
+      <div class="flex items-center justify-center gap-2">
+        <div class="flex items-center gap-1.5 px-3 py-0.5 max-w-full rounded-full bg-(--ion-card-background,var(--ion-background-color)) border-2 border-(--ion-color-primary) shadow-sm text-sm">
+          <ion-icon name="person-outline" color="primary" class="flex-none"></ion-icon>
+          <span class="text-(--ion-color-medium)">Odwiedzasz:</span>
+          <span class="truncate min-w-0 font-semibold text-(--ion-color-primary)">
+            {{ bookshelfService.visitContext()?.member?.displayName }}
+          </span>
+        </div>
+      </div>
     </div>
   }
 
-  <!-- Empty state: member has no bookshelves -->
+  <!-- no bookshelves -->
   @if (sortedBookshelfNames().length === 0) {
     <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
       <ion-card class="p-4 text-center">
         <ion-card-title>Brak regałów</ion-card-title>
         <ion-card-content class="px-0!">
-          <p>Ten użytkownik nie udostępnił jeszcze żadnych regałów.</p>
+          <p>Ten użytkownik nie posiada jeszcze żadnych regałów.</p>
           <ion-button class="mt-4" size="small" (click)="exitVisit()">
             Wróć do swojej biblioteki
           </ion-button>
