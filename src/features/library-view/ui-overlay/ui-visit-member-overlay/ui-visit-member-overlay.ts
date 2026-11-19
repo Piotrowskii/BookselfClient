@@ -37,7 +37,7 @@ export class UiVisitMemberOverlay implements OnInit, OnDestroy{
 
   protected sortedBookshelfNames = computed(() => {
     const names = this.bookshelfService.visitContext()?.bookshelfNames ?? [];
-    return [...names].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return [...names].sort((a, b) => a.order - b.order);
   })
 
   protected currentBookshelfName = computed(() => {
