@@ -2,7 +2,7 @@ import { Component, input, output, inject, signal, computed } from '@angular/cor
 import { form, FormField, required, validateHttp, FormRoot } from '@angular/forms/signals'; 
 import { IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText, IonSpinner } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
-import { person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove } from 'ionicons/icons'; 
+import { person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove, library } from 'ionicons/icons'; 
 import { MemberDto } from '../../../../core/interfaces/api/member-dto'; 
 import { MemberUpdateDto } from '../../../../core/interfaces/api/member-update-dto'; 
 import { CountryDto } from '../../../../core/interfaces/api/country-dto'; 
@@ -15,10 +15,12 @@ import { FriendService } from '../../../../core/services/friend-service';
 import { SyncService } from '../../../../core/services/sync-service';
 import { allCountries } from '../../../../../public/assets/country-list';
 import { MemberPictureComponent } from '../../../../shared/member-picture/member-picture';
-import { firstValueFrom } from 'rxjs';
+import { finalize, firstValueFrom } from 'rxjs';
 import { IonInputHelpers } from '../../../../helpers/ion-input-helpers';
 import { MaskitoDirective } from '@maskito/angular';
 import { SyncRepository } from '../../../../database/repositories/sync-repository';
+import { Router } from '@angular/router';
+import { ToastService } from '../../../../core/services/toast-service';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -45,9 +47,12 @@ export class ProfileHeader {
   private friendService = inject(FriendService);
   private syncService = inject(SyncService);
   private syncRepository = inject(SyncRepository);
+  private toastService = inject(ToastService);
+  private router = inject(Router);
 
   protected FriendStatus = FriendConnectionStatus;
   protected isProcessingFriendAction = signal(false);
+  protected loadingMemberLibrary = signal(false);
 
   protected isEditing = signal(false);
   protected selectedCountry = signal<CountryDto | null>(null);
@@ -142,7 +147,7 @@ export class ProfileHeader {
   });
 
   constructor() {
-    addIcons({ person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove });
+    addIcons({ person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove, library });
   }
 
   protected sendFriendRequest(): void {
@@ -291,5 +296,28 @@ export class ProfileHeader {
 
   protected syncChanges(): void {
     this.syncService.synchronizeWithServer();
+  }
+
+  protected goToMemberLibrary(){
+    if(this.loadingMemberLibrary()) return;
+    this.loadingMemberLibrary.set(true);
+
+    const member = this.member();
+
+    this.memberService.getMemberBookshelfNames(member.id).pipe(
+      finalize(() => this.loadingMemberLibrary.set(false))
+    ).subscribe({
+      next: (bookshelfNames) => {
+        this.router.navigate(['home/library'], {
+          state: {
+            visitMember: member,
+            memberBookshelfNames: bookshelfNames
+          }
+        });
+      },
+      error: (err) => {
+        this.toastService.showToast("Błąd podczas ładowania biblioteki");
+      },
+    })
   }
 }

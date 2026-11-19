@@ -1,0 +1,96 @@
+<div class="flex flex-col gap-2 fixed bottom-0 w-full pb-3 px-3">
+  <!-- Unselect book -->
+  @if (libraryService.selectedObject()) {
+    <div class="self-end">
+      <ion-button class="normal-case pointer-events-auto" shape="round" (click)="unselectObject()" size="large">
+        <ion-icon name="arrow-undo" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  }
+
+  <!-- Book card  -->
+  @if (bookshelfService.selectedBook(); as book) {
+    <div class="w-full self-center md:w-2/3 xl:w-2/4 2xl:w-2/5 flex items-center justify-center">
+      <library-ui-book-card [book]="book.memberBook" class="min-w-full pointer-events-auto"></library-ui-book-card>
+    </div>
+  }
+
+  <!-- Exit visiting -->
+  @if (!bookshelfService.selectedBook()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end" class="pointer-events-auto">
+      <ion-fab-button color="danger" (click)="exitVisit()">
+        <ion-icon name="exit-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+
+  <!-- Top bar  -->
+  @if (bookshelfService.selectedBookId() === undefined) {
+    <div class="fixed top-3 left-0 w-full flex flex-col gap-1 px-5">
+
+      
+
+      <!-- Bookshelf switcher -->
+      @if (sortedBookshelfNames().length > 0) {
+        <div class="w-full flex flex-row justify-center items-center">
+          <ion-button class="normal-case pointer-events-auto" shape="round" (click)="changeBookshelf(-1)" [disabled]="disablePreviousButton()" size="medium">
+            <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+
+          <ion-card class="mx-2 text-center text-lg rounded-2xl flex-auto flex items-center justify-center px-3 py-2 gap-2">
+            @if (isLoadingBookshelf()) {
+              <ion-spinner name="crescent" class="size-5"></ion-spinner>
+            }
+            <ion-card-title class="line-clamp-1 truncate flex-1">
+              {{ currentBookshelfName()?.name }}
+            </ion-card-title>
+          </ion-card>
+
+          <ion-button class="pointer-events-auto" shape="round" (click)="changeBookshelf(1)" [disabled]="disableNextButton()" size="medium">
+            <ion-icon name="arrow-forward-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      }
+
+      <!-- Visiting banner -->
+      <div class="flex items-center justify-center gap-2">
+        <div class="flex items-center gap-1.5 px-3 py-0.5 max-w-full rounded-full bg-(--ion-card-background,var(--ion-background-color)) border-2 border-(--ion-color-primary) shadow-sm text-sm">
+          <ion-icon name="person-outline" color="primary" class="flex-none"></ion-icon>
+          <span class="text-(--ion-color-medium)">Odwiedzasz:</span>
+          <span class="truncate min-w-0 font-semibold text-(--ion-color-primary)">
+            {{ bookshelfService.visitContext()?.member?.displayName }}
+          </span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- no bookshelves -->
+  @if (sortedBookshelfNames().length === 0) {
+    <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+      <ion-card class="p-4 text-center">
+        <ion-card-title>Brak regałów</ion-card-title>
+        <ion-card-content class="px-0!">
+          <p>Ten użytkownik nie posiada jeszcze żadnych regałów.</p>
+          <ion-button class="mt-4" size="small" (click)="exitVisit()">
+            Wróć do swojej biblioteki
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  }
+  <!-- Error loading bookshelf -->
+  @else if (loadError()) {
+    <div class="fixed w-3/4 md:w-2/3 xl:w-2/4 2xl:w-2/5 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+      <ion-card class="p-4 text-center">
+        <ion-card-title>Nie udało się wczytać regału</ion-card-title>
+        <ion-card-content class="px-0!">
+          <p>Wystąpił błąd podczas pobierania regału użytkownika.</p>
+          <ion-button class="mt-4" size="small" (click)="retryLoad()">
+            Spróbuj ponownie
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  }
+</div>

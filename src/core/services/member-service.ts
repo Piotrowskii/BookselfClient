@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import { MemberDto } from '../interfaces/api/member-dto';
 import { Observable } from 'rxjs';
 import { UserService } from './user-service';
+import { BookshelfNameDto } from '../interfaces/api/library-dtos';
+import { SyncPayloadDto } from '../interfaces/api/syncing-dtos';
 
 @Injectable({
   providedIn: 'root'
@@ -41,9 +43,25 @@ export class MemberService {
     return `${this.environment.apiUrl()}Members?displayName=${encodeURIComponent(displayName)}`;
   }
 
-  private apiUrlWithPreferedLanguage(url: string){
+  public getMemberBookshelfNames(memberId: string): Observable<BookshelfNameDto[]> {
+    return this.http.get<BookshelfNameDto[]>(`${this.environment.apiUrl()}Bookshelves/member/${encodeURIComponent(memberId)}`,
+      { withCredentials: true }
+    );
+  }
+
+  public getMemberBookshelf(bookshelfId: string, memberId: string): Observable<SyncPayloadDto> {
+    return this.http.get<SyncPayloadDto>(this.apiUrlWithPreferedLanguage(`Bookshelves/${encodeURIComponent(bookshelfId)}?memberId=${encodeURIComponent(memberId)}`),
+      { withCredentials: true }
+    );
+  }
+
+  private apiUrlWithPreferedLanguage(url: string): string {
     const preferedBookSource = this.userService.preferedBookSource();
     const baseUrl = this.environment.apiUrl() + url;
-    return preferedBookSource !== undefined ? baseUrl + `?language=${preferedBookSource}` : baseUrl;
+    if (preferedBookSource === undefined) return baseUrl;
+
+    const separator = baseUrl.includes('?') ? '&' : '?';
+    return `${baseUrl}${separator}language=${preferedBookSource}`;
   }
+
 }
