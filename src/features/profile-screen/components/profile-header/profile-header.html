@@ -65,11 +65,18 @@
           }
         </div>
 
-        <div>
-          <ion-button expand="block" color="secondary" class="w-full" (click)="goToMemberLibrary()">
+        <!-- View library button -->
+        <div class="flex flex-col">
+          <ion-button expand="block" color="secondary" class="w-full" [disabled]="!canViewLibrary() || loadingMemberLibrary()" (click)="goToMemberLibrary()">
             <ion-icon slot="start" name="library" class="mr-2"></ion-icon>
-            Zobacz bilioteke
+            Zobacz bibliotekę
           </ion-button>
+
+          @if (!canViewLibrary()) {
+            <p class="text-xs text-center mt-1 mb-0 text-(--ion-color-medium)">
+              Ten użytkownik ukrył swoją bibliotekę
+            </p>
+          }
         </div>
       </div>
     }

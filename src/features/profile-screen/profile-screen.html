@@ -203,7 +203,17 @@
 
           </div>
         }
+        @else if (!shouldLoadMemberProfile()) {
+          <div class="w-full rounded-xl p-6 shadow-sm flex flex-col items-center text-center bg-(--ion-background-color-step-50)">
+            <ion-icon name="lock-closed-outline" color="medium" class="size-12"></ion-icon>
+            <h3 class="font-bold text-base m-0">Szczegóły profilu są ukryte</h3>
+            <p class="text-xs mt-1 mb-0 text-(--ion-color-medium)">
+              Ten użytkownik ograniczył widoczność swoich statystyk, osiągnięć oraz półek
+            </p>
+          </div>
+        }
       </div>
     }
+    
   }
 </ion-content>

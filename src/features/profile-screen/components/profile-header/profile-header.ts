@@ -21,6 +21,7 @@ import { MaskitoDirective } from '@maskito/angular';
 import { SyncRepository } from '../../../../database/repositories/sync-repository';
 import { Router } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast-service';
+import { ProfileVisibility } from '../../../../core/enums/api/profile-visibility';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -144,6 +145,11 @@ export class ProfileHeader {
     if (this.photoPreviewUrl()) return this.photoPreviewUrl();
     if (this.wantsToDeletePhoto()) return null;
     return this.member().imageUrl;
+  });
+
+  protected canViewLibrary = computed(() => {
+    if (this.isOwnProfile()) return true;
+    return this.member().preferences?.profileVisibility === ProfileVisibility.CanViewAll;
   });
 
   constructor() {
@@ -299,7 +305,7 @@ export class ProfileHeader {
   }
 
   protected goToMemberLibrary(){
-    if(this.loadingMemberLibrary()) return;
+    if(!this.canViewLibrary() || this.loadingMemberLibrary()) return;
     this.loadingMemberLibrary.set(true);
 
     const member = this.member();

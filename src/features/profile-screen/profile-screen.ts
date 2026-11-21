@@ -1,9 +1,9 @@
-import { Component, inject, computed, input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, computed, input, ChangeDetectionStrategy, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings } from 'ionicons/icons';
+import { personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings, lockClosedOutline } from 'ionicons/icons';
 import { UserService } from '../../core/services/user-service';
 import { InternetService } from '../../core/services/internet-service';
 import { MemberService } from '../../core/services/member-service';
@@ -14,6 +14,7 @@ import { BookCover } from '../../shared/book-cover/book-cover';
 import { SyncIcon } from '../sync/sync-icon/sync-icon';
 import { AchievementBadge } from './components/achievement-badge/achievement-badge';
 import { AchievementDto } from '../../core/interfaces/api/achievement-dto';
+import { ProfileVisibility } from '../../core/enums/api/profile-visibility';
 
 @Component({
   selector: 'app-profile-screen',
@@ -51,9 +52,17 @@ export class ProfileScreen {
     return this.memberService.getMemberUrl(id);
   });
 
+  protected shouldLoadMemberProfile = computed(() => {
+    if (this.isOwnProfile()) return true;
+    if (!this.memberInfo.hasValue()) return false;
+
+    const visibility = this.memberInfo.value()?.preferences?.profileVisibility;
+    return visibility !== ProfileVisibility.CantViewLibraryAndProfileInfo;
+  });
+
   protected memberDetails = httpResource<MemberProfileDto>(() => {
     const id = this.targetUserId();
-    if (!id || this.isOffline() || !this.isLoggedIn()) return undefined;
+    if (!id || this.isOffline() || !this.isLoggedIn() || !this.shouldLoadMemberProfile()) return undefined;
     return this.memberService.getMemberProfileUrl(id);
   });
 
@@ -79,7 +88,7 @@ export class ProfileScreen {
   });
 
   constructor() {
-    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings });
+    addIcons({ personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings, lockClosedOutline });
   }
 
   protected navigateToAuth(): void {
