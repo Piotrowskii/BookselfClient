@@ -22,6 +22,7 @@ import { FriendConnectionStatus } from '../../../core/enums/api/friend-connectio
 export class SearchFriendsModal {
   public isOpen = input(false);
   public onClose = output<void>();
+  public openMemberProfile = output<{memberId: string, status: FriendConnectionStatus}>();
 
   private friendService = inject(FriendService);
   private memberService = inject(MemberService);
@@ -67,9 +68,9 @@ export class SearchFriendsModal {
     this.searchQuery.set('');
   }
 
-  protected async openUserProfile(userId: string, modal: IonModal){
+  protected async openUserProfile(userId: string, status: FriendConnectionStatus, modal: IonModal){
     await modal.dismiss();
-    this.router.navigate(['/home/profile', userId]);
+    this.openMemberProfile.emit({memberId: userId, status: status})
   }
 
   protected sendRequest(userId: string, event: Event): void {

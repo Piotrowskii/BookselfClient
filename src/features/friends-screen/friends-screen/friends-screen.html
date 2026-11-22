@@ -43,11 +43,11 @@
 
       <ion-segment-view class="flex-1 h-full">
         <ion-segment-content id="first" class="h-full">
-          <app-friend-list class="block h-full"></app-friend-list>
+          <app-friend-list class="block h-full" (openMemberProfile)="openMemberProfile($event.memberId, $event.status)"></app-friend-list>
         </ion-segment-content>
 
         <ion-segment-content id="second" class="h-full">
-          <app-request-list class="block h-full"></app-request-list>
+          <app-request-list class="block h-full" (openMemberProfile)="openMemberProfile($event.memberId, $event.status)"></app-request-list>
         </ion-segment-content>
       </ion-segment-view>
     </div>
@@ -55,5 +55,5 @@
 </ion-content>
 
 @if (openSearchModal() && internetService.hasInternetConnection() && userService.currentMember()) {
-  <app-search-friends-modal [isOpen]="openSearchModal()" (onClose)="openSearchModal.set(false)"></app-search-friends-modal>
+  <app-search-friends-modal [isOpen]="openSearchModal()" (onClose)="openSearchModal.set(false)" (openMemberProfile)="openMemberProfile($event.memberId, $event.status)"></app-search-friends-modal>
 }

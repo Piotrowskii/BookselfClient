@@ -52,7 +52,7 @@
             @for (member of searchResultsResource.value(); track member.id) {
               @let status = getEffectiveStatus(member);
 
-              <ion-item button (click)="openUserProfile(member.id, modal)" class="bottom-line">
+              <ion-item button (click)="openUserProfile(member.id, member.friendshipStatus, modal)" class="bottom-line">
 
                 <!-- Picture -->
                 <shared-member-picture [imageUrl]="member.imageUrl" class="w-14 h-14 mr-3" slot="start"></shared-member-picture>

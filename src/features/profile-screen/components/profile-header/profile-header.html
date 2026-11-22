@@ -30,55 +30,60 @@
       </div>
     } @else {
 
-      <div class="flex flex-col gap-2">
-        <!-- Frienship buttons -->
-        <div class="flex w-full mt-4 gap-2">
-          @switch (friendshipStatus()) {
-            @case (FriendStatus.None) {
-              <ion-button expand="block" class="w-full" color="primary" [disabled]="isProcessingFriendAction()" (click)="sendFriendRequest()">
-                <ion-icon slot="start" name="person-add"></ion-icon>
-                Dodaj do znajomych
-              </ion-button>
-            }
-            @case (FriendStatus.PendingSentByMe) {
-              <ion-button expand="block" fill="outline" color="warning" class="w-full" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
-                <ion-icon slot="start" name="close"></ion-icon>
-                Anuluj zaproszenie
-              </ion-button>
-            }
-            @case (FriendStatus.PendingReceived) {
-              <ion-button expand="block" color="success" class="flex-1" [disabled]="isProcessingFriendAction()" (click)="acceptFriendRequest()">
-                <ion-icon slot="start" name="checkmark"></ion-icon>
-                Akceptuj
-              </ion-button>
-              <ion-button expand="block" fill="outline" color="danger" class="flex-1" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
-                <ion-icon slot="start" name="close"></ion-icon>
-                Odrzuć
-              </ion-button>
-            }
-            @case (FriendStatus.Friends) {
-              <ion-button expand="block" fill="outline" color="danger" class="w-full" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
-                <ion-icon slot="start" name="person-remove"></ion-icon>
-                Usuń ze znajomych
-              </ion-button>
-            }
-          }
-        </div>
-
-        <!-- View library button -->
-        <div class="flex flex-col">
-          <ion-button expand="block" color="secondary" class="w-full" [disabled]="!canViewLibrary() || loadingMemberLibrary()" (click)="goToMemberLibrary()">
-            <ion-icon slot="start" name="library" class="mr-2"></ion-icon>
-            Zobacz bibliotekę
+      <div class="flex flex-col gap-1.5 mt-3">
+  <div class="flex flex-wrap items-center gap-2 w-full">
+    
+    <!-- Friendship buttons -->
+    @switch (friendshipStatus()) {
+      @case (FriendStatus.None)
+      @case (undefined)
+      {
+        <ion-button size="small" color="primary" class="flex-1 m-0" [disabled]="isProcessingFriendAction()" (click)="sendFriendRequest()">
+          <ion-icon slot="start" name="person-add"></ion-icon>
+          Dodaj do znajomych
+        </ion-button>
+      }
+      @case (FriendStatus.PendingSentByMe) {
+        <ion-button size="small" fill="outline" color="warning" class="flex-1 m-0" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
+          <ion-icon slot="start" name="close"></ion-icon>
+          Anuluj zaproszenie
+        </ion-button>
+      }
+      @case (FriendStatus.PendingReceived) {
+        <div class="flex gap-1.5 flex-1">
+          <ion-button size="small" color="success" class="flex-1 m-0" [disabled]="isProcessingFriendAction()" (click)="acceptFriendRequest()">
+            <ion-icon slot="start" name="checkmark"></ion-icon>
+            Akceptuj
           </ion-button>
-
-          @if (!canViewLibrary()) {
-            <p class="text-xs text-center mt-1 mb-0 text-(--ion-color-medium)">
-              Ten użytkownik ukrył swoją bibliotekę
-            </p>
-          }
+          <ion-button size="small" fill="outline" color="danger" class="flex-1 m-0" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
+            <ion-icon slot="start" name="close"></ion-icon>
+            Odrzuć
+          </ion-button>
         </div>
-      </div>
+      }
+      @case (FriendStatus.Friends) {
+        <ion-button size="small" fill="outline" color="danger" class="flex-1 m-0" [disabled]="isProcessingFriendAction()" (click)="removeFriendOrRequest()">
+          <ion-icon slot="start" name="person-remove"></ion-icon>
+          Usuń ze znajomych
+        </ion-button>
+      }
+    }
+
+    <!-- View library button -->
+    <ion-button size="small" fill="outline" color="secondary" class="flex-1 m-0" [disabled]="!canViewLibrary() || loadingMemberLibrary()" (click)="goToMemberLibrary()">
+      <ion-icon slot="start" name="library"></ion-icon>
+      Zobacz bibliotekę
+    </ion-button>
+  </div>
+
+  <!-- Hidden library notice -->
+  @if (!canViewLibrary()) {
+    <p class="text-xs text-center m-0 text-(--ion-color-medium) flex items-center justify-center gap-1">
+      <ion-icon name="lock-closed-outline" class="text-xs"></ion-icon>
+      Ten użytkownik ukrył swoją bibliotekę
+    </p>
+  }
+</div>
     }
   }
   <!-- Editing profile  --> 

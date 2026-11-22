@@ -1,4 +1,4 @@
-import { Component, inject, computed, input, ChangeDetectionStrategy, effect } from '@angular/core';
+import { Component, inject, computed, input, ChangeDetectionStrategy, effect, signal, linkedSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import { IonContent, IonIcon, IonButton, IonSpinner } from '@ionic/angular';
@@ -15,6 +15,7 @@ import { SyncIcon } from '../sync/sync-icon/sync-icon';
 import { AchievementBadge } from './components/achievement-badge/achievement-badge';
 import { AchievementDto } from '../../core/interfaces/api/achievement-dto';
 import { ProfileVisibility } from '../../core/enums/api/profile-visibility';
+import { FriendConnectionStatus } from '../../core/enums/api/friend-connection-status';
 
 @Component({
   selector: 'app-profile-screen',
@@ -26,10 +27,16 @@ import { ProfileVisibility } from '../../core/enums/api/profile-visibility';
 export class ProfileScreen {
   // Odbieramy ID z ProfilePage
   public userId = input<string | null | undefined>(null);
+  public navigationFriendshipStatus = input<FriendConnectionStatus | null>(null);
 
   private router = inject(Router);
   private userService = inject(UserService);
   private memberService = inject(MemberService);
+
+  protected friendshipStatusOverride = linkedSignal<FriendConnectionStatus | null>(() => {
+    this.userId();
+    return this.navigationFriendshipStatus();
+  });
 
   protected internetService = inject(InternetService);
   protected isOffline = computed(() => !this.internetService.hasInternetConnection());
@@ -66,6 +73,10 @@ export class ProfileScreen {
     return this.memberService.getMemberProfileUrl(id);
   });
 
+  protected effectiveFriendshipStatus = computed<FriendConnectionStatus | undefined>(() => {
+    return this.navigationFriendshipStatus() ?? this.memberDetails.value()?.friendshipStatus; 
+  })
+
   protected sortedAndFilteredAchievements = computed(() => {
     let achievements: AchievementDto[] = [];
     if(this.memberDetails.hasValue()){
@@ -89,6 +100,14 @@ export class ProfileScreen {
 
   constructor() {
     addIcons({ personCircleOutline, logInOutline, wifiOutline, heart, settingsOutline, settings, lockClosedOutline });
+  }
+
+  protected onFriendshipStatusChanged(newStatus: FriendConnectionStatus): void {
+    this.friendshipStatusOverride.set(newStatus);
+    
+    if (this.shouldLoadMemberProfile()) {
+      this.memberDetails.reload();
+    }
   }
 
   protected navigateToAuth(): void {

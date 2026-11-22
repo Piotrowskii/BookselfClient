@@ -7,6 +7,8 @@ import { add, cloudOfflineOutline, personCircleOutline } from 'ionicons/icons';
 import { SearchFriendsModal } from '../search-friends-modal/search-friends-modal';
 import { InternetService } from '../../../core/services/internet-service';
 import { UserService } from '../../../core/services/user-service';
+import { Router } from '@angular/router';
+import { FriendConnectionStatus } from '../../../core/enums/api/friend-connection-status';
 
 
 @Component({
@@ -16,11 +18,19 @@ import { UserService } from '../../../core/services/user-service';
   templateUrl: './friends-screen.html',
 })
 export class FriendsScreen {
+  private router = inject(Router);
+
   protected openSearchModal = signal(false);
   protected internetService = inject(InternetService);
   protected userService = inject(UserService);
 
   constructor(){
     addIcons({add, cloudOfflineOutline, personCircleOutline});
+  }
+
+  protected openMemberProfile(memberId: string, status: FriendConnectionStatus = FriendConnectionStatus.Friends): void {
+    this.router.navigate(['/home/profile', memberId], {
+      state: { friendshipStatusOverride: status }
+    });
   }
 }

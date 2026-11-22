@@ -57,9 +57,9 @@
         <app-profile-header 
           [member]="info" 
           [isOwnProfile]="isOwnProfile()"
-          [friendshipStatus]="memberDetails.value()?.friendshipStatus"
+          [friendshipStatus]="effectiveFriendshipStatus()"
           (profileUpdated)="memberInfo.set($event)" 
-          (friendshipChanged)="memberDetails.reload()"
+          (friendshipChanged)="onFriendshipStatusChanged($event)"
           class="w-full">
         </app-profile-header>
 

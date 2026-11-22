@@ -61,7 +61,9 @@ export class FriendService {
   }
 
   public sendFriendRequest(targetId: string): Observable<void> {
-    return this.http.post<void>(`${this.environment.apiUrl()}Friends/request/${targetId}`, {}, { withCredentials: true });
+    return this.http.post<void>(`${this.environment.apiUrl()}Friends/request/${targetId}`, {}, { withCredentials: true }).pipe(
+      tap(() => this.reloadAll())
+    );
   }
 
   public acceptFriendRequest(requesterId: string): Observable<void> {

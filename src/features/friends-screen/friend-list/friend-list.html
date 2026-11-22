@@ -30,7 +30,7 @@
   @else {
     <ion-list lines="none">
       @for (friend of friendsResource.value(); track friend.id) {
-        <ion-item button (click)="openMemberProfile(friend.id)">
+        <ion-item button (click)="openMemberProfile.emit({memberId: friend.id, status: friend.friendshipStatus})">
           <shared-member-picture [imageUrl]="friend.imageUrl" class="w-14 h-14 mr-3" slot="start"></shared-member-picture>
 
           <ion-label class="py-2">
