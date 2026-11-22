@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, output, signal } from '@angular/core';
 import { FriendService } from '../../../core/services/friend-service';
 import { httpResource } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -10,6 +10,7 @@ import { MemberPictureComponent } from '../../../shared/member-picture/member-pi
 import { addIcons } from 'ionicons';
 import { alertCircleOutline, calendarOutline, checkmark, close, mailOpenOutline, personOutline } from 'ionicons/icons';
 import { DatePipe } from '@angular/common';
+import { FriendConnectionStatus } from '../../../core/enums/api/friend-connection-status';
 
 @Component({
   imports: [IonList, IonItem, MemberPictureComponent, IonLabel, IonIcon, IonSpinner, IonButton, DatePipe, IonContent, IonRefresher, IonRefresherContent],
@@ -18,6 +19,8 @@ import { DatePipe } from '@angular/common';
   templateUrl: './request-list.html',
 })
 export class RequestList {
+  public openMemberProfile = output<{memberId: string, status: FriendConnectionStatus}>();
+
   private friendService = inject(FriendService);
   private memberService = inject(MemberService);
   private userService = inject(UserService);
@@ -56,10 +59,5 @@ export class RequestList {
   protected removeOrReject(memberId: string, event: Event): void {
     event.stopPropagation();
     this.friendService.removeFriendOrRequest(memberId).subscribe();
-  }
-  
-
-  protected openMemberProfile(memberId: string): void {
-    this.router.navigate(['/home/profile', memberId]);
   }
 }

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon } from "@ionic/angular";
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { IonRouterOutlet, IonTabs, IonTabBar, IonTabButton, IonLabel, IonIcon, NavController } from "@ionic/angular";
 import { addIcons } from 'ionicons';
 import { book, flask, library, people, person, personOutline } from 'ionicons/icons';
 
@@ -11,7 +11,13 @@ import { book, flask, library, people, person, personOutline } from 'ionicons/ic
   styleUrl: './navigation-tabs.css',
 })
 export class NavigationTabs {
+  private navCtrl = inject(NavController);
+
   constructor() {
     addIcons({ library, book, people, person, flask });
+  }
+
+  protected goToOwnProfile(): void {
+    this.navCtrl.navigateRoot('/home/profile');
   }
 }

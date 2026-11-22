@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, output } from '@angular/core';
 import { FriendService } from '../../../core/services/friend-service';
 import { Router } from '@angular/router';
 import { IonItem, IonLabel, IonList, IonIcon, IonSpinner, RefresherCustomEvent, IonRefresher, IonRefresherContent, IonContent } from '@ionic/angular';
@@ -6,6 +6,7 @@ import { MemberPictureComponent } from '../../../shared/member-picture/member-pi
 import { addIcons } from 'ionicons';
 import { calendarOutline, personOutline } from 'ionicons/icons';
 import { FriendshipStatusBadge } from '../../../shared/friendship-status-badge/friendship-status-badge';
+import { FriendConnectionStatus } from '../../../core/enums/api/friend-connection-status';
 
 @Component({
   imports: [IonList, IonItem, MemberPictureComponent, IonLabel, IonIcon, IonSpinner, FriendshipStatusBadge, IonRefresher, IonRefresherContent, IonContent],
@@ -14,6 +15,8 @@ import { FriendshipStatusBadge } from '../../../shared/friendship-status-badge/f
   templateUrl: './friend-list.html',
 })
 export class FriendList implements OnInit{
+  public openMemberProfile = output<{memberId: string, status: FriendConnectionStatus}>();
+
   private friendService = inject(FriendService);
   private router = inject(Router);
 
@@ -44,9 +47,5 @@ export class FriendList implements OnInit{
       event.target.complete();
       this.activeRefresher = null;
     }
-  }
-
-  protected openMemberProfile(memberId: string): void {
-    this.router.navigate(['/home/profile', memberId]);
   }
 }

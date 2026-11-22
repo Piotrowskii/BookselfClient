@@ -1,4 +1,4 @@
-import { Component, input, output, inject, signal, computed } from '@angular/core';  
+import { Component, input, output, inject, signal, computed, effect } from '@angular/core';  
 import { form, FormField, required, validateHttp, FormRoot } from '@angular/forms/signals'; 
 import { IonIcon, IonButton, IonItem, IonInput, IonTextarea, IonList, IonLabel, IonText, IonSpinner } from '@ionic/angular'; 
 import { addIcons } from 'ionicons'; 
@@ -21,6 +21,7 @@ import { MaskitoDirective } from '@maskito/angular';
 import { SyncRepository } from '../../../../database/repositories/sync-repository';
 import { Router } from '@angular/router';
 import { ToastService } from '../../../../core/services/toast-service';
+import { ProfileVisibility } from '../../../../core/enums/api/profile-visibility';
 
 interface MemberUpdateModel {
   displayName: string;
@@ -39,7 +40,7 @@ export class ProfileHeader {
   public friendshipStatus = input<FriendConnectionStatus | undefined>(undefined);
 
   public profileUpdated = output<MemberDto>();
-  public friendshipChanged = output<void>();
+  public friendshipChanged = output<FriendConnectionStatus>();
 
   private environment = inject(Environment);
   private userService = inject(UserService);
@@ -146,6 +147,11 @@ export class ProfileHeader {
     return this.member().imageUrl;
   });
 
+  protected canViewLibrary = computed(() => {
+    if (this.isOwnProfile()) return true;
+    return this.member().preferences?.profileVisibility === ProfileVisibility.CanViewAll;
+  });
+
   constructor() {
     addIcons({ person, closeCircle, pencil, arrowUndo, trashBin, personAdd, checkmark, close, personRemove, library });
   }
@@ -155,7 +161,7 @@ export class ProfileHeader {
     this.friendService.sendFriendRequest(this.member().id).subscribe({
       next: () => {
         this.isProcessingFriendAction.set(false);
-        this.friendshipChanged.emit();
+        this.friendshipChanged.emit(FriendConnectionStatus.PendingSentByMe);
       },
       error: (err) => {
         console.error('Błąd wysyłania zaproszenia:', err);
@@ -169,7 +175,7 @@ export class ProfileHeader {
     this.friendService.acceptFriendRequest(this.member().id).subscribe({
       next: () => {
         this.isProcessingFriendAction.set(false);
-        this.friendshipChanged.emit();
+        this.friendshipChanged.emit(FriendConnectionStatus.Friends);
       },
       error: (err) => {
         console.error('Błąd akceptacji zaproszenia:', err);
@@ -183,7 +189,7 @@ export class ProfileHeader {
     this.friendService.removeFriendOrRequest(this.member().id).subscribe({
       next: () => {
         this.isProcessingFriendAction.set(false);
-        this.friendshipChanged.emit();
+        this.friendshipChanged.emit(FriendConnectionStatus.None);
       },
       error: (err) => {
         console.error('Błąd usuwania relacji:', err);
@@ -299,7 +305,7 @@ export class ProfileHeader {
   }
 
   protected goToMemberLibrary(){
-    if(this.loadingMemberLibrary()) return;
+    if(!this.canViewLibrary() || this.loadingMemberLibrary()) return;
     this.loadingMemberLibrary.set(true);
 
     const member = this.member();
