@@ -1,7 +1,7 @@
 # Bookself (nazwa robocza)
 Mobilna aplikacja do zarządzania księgozbiorem zbudowana w oparciu o Angular i Capacitor, zaprojektowana w architekturze offline-first z interaktywną wizualizacją regałów i książek w 3D. Łączy wygodną pracę bez dostępu do sieci z opcjonalną synchronizacją i funkcjami społecznościowymi.
 
-📋 Główne funkcję aplikacji:
+📋 Główne funkcje aplikacji:
 <ul>
   <li><strong>Lokalna lista książek</strong> - szybkie katalogowanie, wyszukiwanie i edycja zbiorów w trybie offline, z opcjonalną dwukierunkową synchronizacją.</li>
   <li><strong>Biblioteka 3D</strong> - interaktywna prezentacja regałów i książek w przestrzeni trójwymiarowej, zbudowana w oparciu o biblioteki <strong>Three.js</strong> oraz <strong>Angular Three</strong>.</li>
@@ -21,6 +21,7 @@ ng serve
 ng build
 
 # Opcjonalnie: synchronizacja i otwarcie projektu Android
+ng build # wymagane przed synchronizacją
 npx cap sync
 npx cap open android
 ```
