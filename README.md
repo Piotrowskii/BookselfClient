@@ -4,7 +4,7 @@
 # \[PL\] Bookself (nazwa robocza)
 Mobilna aplikacja do zarządzania księgozbiorem zbudowana w oparciu o **Angular** i **Capacitor**, zaprojektowana w architekturze offline-first z interaktywną wizualizacją regałów i książek w 3D. Łączy wygodną pracę bez dostępu do sieci z opcjonalną synchronizacją i funkcjami społecznościowymi.
 
-📋 Główne funkcje aplikacji:
+### 📋 Główne funkcje aplikacji:
 <ul>
   <li><strong>Lokalna lista książek</strong> - szybkie katalogowanie, wyszukiwanie i edycja zbiorów w trybie offline, z opcjonalną dwukierunkową synchronizacją.</li>
   <li><strong>Biblioteka 3D</strong> - interaktywna prezentacja regałów i książek w przestrzeni trójwymiarowej, zbudowana w oparciu o biblioteki <strong>Three.js</strong> oraz <strong>Angular Three</strong>.</li>
@@ -12,7 +12,7 @@ Mobilna aplikacja do zarządzania księgozbiorem zbudowana w oparciu o **Angular
   <li><strong>Profil i osiągnięcia</strong> - statystyki czytelnictwa, odznaki i motywacja do regularnego sięgania po książki.</li>
 </ul>
 
-🚀 Jak uruchomić:
+### 🚀 Jak uruchomić:
 ```bash
 # Instalacja zależności
 npm install
@@ -43,7 +43,7 @@ npx cap open android
 # \[EN\] Bookself *(working title)*
 A mobile book collection management app built with **Angular** and **Capacitor**, designed with an **offline-first** architecture and interactive **3D** bookshelf and book visualization. It combines convenient offline work with optional synchronization and social features.
 
-📋 Key features:
+### 📋 Key features:
 <ul>
   <li><strong>Local book list</strong> - fast cataloging, searching, and editing of collections offline, with optional two-way synchronization.</li>
   <li><strong>3D Library</strong> - interactive presentation of bookshelves and books in 3D space, built with <strong>Three.js</strong> and <strong>Angular Three</strong>.</li>
@@ -51,7 +51,7 @@ A mobile book collection management app built with **Angular** and **Capacitor**
   <li><strong>Profile and achievements</strong> - reading statistics, badges, and motivation to read regularly.</li>
 </ul>
 
-🚀 Getting started:
+### 🚀 Getting started:
 ```bash
 # Install dependencies
 npm install
