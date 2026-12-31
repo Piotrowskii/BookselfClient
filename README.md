@@ -1,7 +1,7 @@
 [English](#english) · [Polski](#polski)
 
 <a id="polski"></a>
-# \[PL\] Bookself (nazwa robocza)
+# \[PL\] Bookself *(nazwa robocza)*
 Mobilna aplikacja do zarządzania księgozbiorem zbudowana w oparciu o **Angular** i **Capacitor**, zaprojektowana w architekturze offline-first z interaktywną wizualizacją regałów i książek w 3D. Łączy wygodną pracę bez dostępu do sieci z opcjonalną synchronizacją i funkcjami społecznościowymi.
 
 ### 📋 Główne funkcje aplikacji:
